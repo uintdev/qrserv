@@ -597,12 +597,12 @@ fun DamBrowserScreen(
             showRefreshBar = false
             return@LaunchedEffect
         }
-        entries = null
         showRefreshBar = false
         showLoadingSpinner = false
         var shownAt: TimeSource.Monotonic.ValueTimeMark? = null
         val spinnerDelay = launch {
             delay(LoadingIndicatorDelay)
+            entries = null
             shownAt = TimeSource.Monotonic.markNow()
             showLoadingSpinner = true
         }
