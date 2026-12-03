@@ -38,7 +38,6 @@ import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
@@ -136,6 +135,7 @@ import dev.uint.qrserv.data.PageType
 import dev.uint.qrserv.net.HotspotFailure
 import dev.uint.qrserv.server.shareUrl
 import dev.uint.qrserv.ui.components.AppSegmentedListItem
+import dev.uint.qrserv.ui.components.CopyIcon
 import dev.uint.qrserv.ui.components.DetailsCardMaxWidth
 import dev.uint.qrserv.ui.components.HotspotButton
 import dev.uint.qrserv.ui.components.HotspotOption
@@ -153,6 +153,7 @@ import dev.uint.qrserv.ui.components.copyToClipboard
 import dev.uint.qrserv.ui.components.hotspotNote
 import dev.uint.qrserv.ui.components.qrCardShape
 import dev.uint.qrserv.ui.components.rememberAppHaptics
+import dev.uint.qrserv.ui.components.rememberCopyFeedback
 import dev.uint.qrserv.ui.components.rememberIsWideScreen
 import dev.uint.qrserv.ui.components.rememberMaxQrSize
 import dev.uint.qrserv.ui.components.selectableMenuItemColors
@@ -880,6 +881,7 @@ private fun FabRow(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen
     val shareLabel = stringResource(R.string.page_imported_share_sheet_label)
     val copyLabel = stringResource(R.string.page_imported_copy_link_label)
     val haptics = rememberAppHaptics()
+    val copyFeedback = rememberCopyFeedback()
     val importFab = @Composable {
         ActionTooltip(selectFileLabel, tooltipPosition) {
             FilledIconButton(
@@ -929,8 +931,15 @@ private fun FabRow(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen
     }
     val copyButton = @Composable {
         ActionTooltip(copyLabel, tooltipPosition) {
-            IconButton(onClick = { copyToClipboard(context, url, label = "URL") }, shapes = IconButtonDefaults.shapes(), enabled = sharing) {
-                Icon(Icons.Filled.ContentCopy, contentDescription = copyLabel)
+            IconButton(
+                onClick = {
+                    copyToClipboard(context, url, label = "URL")
+                    copyFeedback.copied()
+                },
+                shapes = IconButtonDefaults.shapes(),
+                enabled = sharing,
+            ) {
+                CopyIcon(copyFeedback, contentDescription = copyLabel)
             }
         }
     }

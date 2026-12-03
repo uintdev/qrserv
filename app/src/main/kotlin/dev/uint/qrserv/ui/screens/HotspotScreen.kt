@@ -20,7 +20,6 @@ import dev.uint.qrserv.ui.components.PageLoadingIndicator
 import dev.uint.qrserv.ui.components.AppSegmentedListItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.PortableWifiOff
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -71,7 +70,10 @@ import dev.uint.qrserv.ui.components.QrCodeImage
 import dev.uint.qrserv.ui.components.QrDetailsLayout
 import dev.uint.qrserv.ui.components.copyToClipboard
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import dev.uint.qrserv.ui.components.rememberCopyFeedback
 import dev.uint.qrserv.ui.components.rememberAppHaptics
+import dev.uint.qrserv.ui.components.CopyIcon
+import dev.uint.qrserv.ui.components.CopyFeedback
 import dev.uint.qrserv.ui.components.rememberIsWideScreen
 import dev.uint.qrserv.ui.components.rememberMaxQrSize
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
@@ -234,6 +236,8 @@ private fun HotspotDetailsList(
 ) {
     val context = LocalContext.current
     val haptics = rememberAppHaptics()
+    val networkCopyFeedback = rememberCopyFeedback()
+    val passwordCopyFeedback = rememberCopyFeedback()
     val colors: @Composable () -> ListItemColors = { ListItemDefaults.segmentedColors(containerColor = subtleContainerColor()) }
     val hasPassword = info.security != dev.uint.qrserv.net.HotspotSecurity.OPEN
     val securityName = info.securityName ?: stringResource(R.string.hotspot_security_open)
@@ -242,7 +246,10 @@ private fun HotspotDetailsList(
     var index = 0
     Column(modifier = Modifier.widthIn(max = DetailsCardMaxWidth)) {
         Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-            val copyNetwork = { copyToClipboard(context, info.ssid, sensitive = false) }
+            val copyNetwork = {
+                copyToClipboard(context, info.ssid, sensitive = false)
+                networkCopyFeedback.copied()
+            }
             AppSegmentedListItem(
                 onClick = copyNetwork,
                 shapes = ListItemDefaults.segmentedShapes(index++, count),
@@ -254,7 +261,7 @@ private fun HotspotDetailsList(
                 } else {
                     null
                 },
-                trailingContent = { CopyButton(stringResource(R.string.hotspot_copy_network), copyNetwork) },
+                trailingContent = { CopyButton(stringResource(R.string.hotspot_copy_network), networkCopyFeedback, copyNetwork) },
             ) {
                 MiddleEllipsisText(text = info.ssid, textAlign = TextAlign.Start)
             }
@@ -275,8 +282,9 @@ private fun HotspotDetailsList(
                                     ),
                                 )
                             }
-                            CopyButton(stringResource(R.string.hotspot_copy_password)) {
+                            CopyButton(stringResource(R.string.hotspot_copy_password), passwordCopyFeedback) {
                                 copyToClipboard(context, info.passphrase, sensitive = true)
+                                passwordCopyFeedback.copied()
                             }
                         }
                     },
@@ -325,8 +333,8 @@ private fun HotspotDetailsList(
 }
 
 @Composable
-private fun CopyButton(description: String, onClick: () -> Unit) {
+private fun CopyButton(description: String, feedback: CopyFeedback, onClick: () -> Unit) {
     IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
-        Icon(Icons.Filled.ContentCopy, contentDescription = description)
+        CopyIcon(feedback, contentDescription = description)
     }
 }
