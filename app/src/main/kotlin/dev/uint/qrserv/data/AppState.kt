@@ -25,9 +25,8 @@ enum class PageType {
 }
 
 /**
- * How likely a client on another device is to be able to reach an address. Declaration order is
- * the order the interface list is grouped and sorted in -- most reachable first -- so it is not
- * arbitrary; [dev.uint.qrserv.net.NetworkUtils.listInterfaces] sorts on it directly.
+ * How reachable an address is likely to be from another device. Declaration order is the list's sort order,
+ * most reachable first.
  */
 enum class AddressGroup { ROUTABLE, HOSTED, LINK_LOCAL, LOOPBACK }
 
@@ -86,11 +85,8 @@ fun readPersistedZipCompression(): ZipCompression =
         ?: ZipCompression.NONE
 
 /**
- * Progress of copying a selection in (a single large file, or zipping several into an archive).
- * [completedFiles]/[totalFiles] is shown as a count for multi-file imports, but the bar itself
- * is driven by [bytesCopied]/[totalBytes] -- file count alone stalls or jumps when one file dominates
- * the total size, and is meaningless (always 0 until the very end) for one file. Those two hold file
- * counts instead when the total size isn't known.
+ * Import progress. The bar follows [bytesCopied]/[totalBytes], which hold file counts when the total size
+ * isn't known; [completedFiles]/[totalFiles] is the count shown for several files.
  */
 data class ImportProgress(
     val completedFiles: Int,

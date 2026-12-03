@@ -6,9 +6,8 @@ import android.os.Build
 
 object ManifestUtils {
     /**
-     * Whether this build's own manifest declares MANAGE_EXTERNAL_STORAGE at all
-     * -- see StripPermissionTask in app/build.gradle.kts, in which case Direct
-     * Access Mode can never work here regardless of Android version or runtime grant state.
+     * Whether this build's manifest declares MANAGE_EXTERNAL_STORAGE; StripPermissionTask in
+     * app/build.gradle.kts removes it from some builds.
      */
     fun hasManageExternalStorageInManifest(context: Context): Boolean {
         val packageInfo = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
@@ -17,10 +16,8 @@ object ManifestUtils {
     }
 
     /**
-     * Whether this build is capable of Direct Access Mode at all: on Android 10 and earlier
-     * it doesn't need MANAGE_EXTERNAL_STORAGE to begin with, so the manifest check -- the only
-     * thing that can disqualify a build (see [hasManageExternalStorageInManifest]) -- is skipped
-     * entirely there.
+     * Whether this build can use Direct Access Mode. Android 10 and earlier don't need
+     * MANAGE_EXTERNAL_STORAGE, so the manifest doesn't matter there.
      */
     fun isDirectAccessModeEligible(context: Context): Boolean =
         Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q || hasManageExternalStorageInManifest(context)

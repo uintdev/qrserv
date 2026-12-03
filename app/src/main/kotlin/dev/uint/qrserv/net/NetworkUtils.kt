@@ -37,12 +37,9 @@ fun linkKindOf(interfaceName: String, reported: Map<String, LinkKind>): LinkKind
 object NetworkUtils {
 
     /**
-     * Returns the local addresses this device could be reached at, ordered by how likely a client
-     * on another device is to actually get through: a network this device joined first, then a
-     * network it hosts itself, then link-local, then loopback. Nothing is dropped -- unlikely is
-     * not impossible, and on a device where one of the lower groups is all there is, it is the
-     * only thing that could work. Within a group, Wi-Fi or Ethernet comes before a VPN, then mobile
-     * data; after that IPv4 comes before IPv6 and each sorts numerically.
+     * Local addresses, most likely to be reachable from another device first: a joined network, then one this
+     * device hosts, then link-local, then loopback. Within a group, Wi-Fi or Ethernet before a VPN before
+     * mobile data, then IPv4 before IPv6.
      */
     suspend fun listInterfaces(reported: Map<String, LinkKind> = emptyMap()): Result<List<InterfaceAddress>> = withContext(Dispatchers.IO) {
         val candidates = mutableListOf<Candidate>()
@@ -63,8 +60,7 @@ object NetworkUtils {
         }
 
         val addresses = rank(candidates)
-        // Whatever was collected before the failure still stands -- a partial list is a usable one.
-        // Only a failure that produced nothing is worth reporting as a failure at all.
+        // A partial list is still usable; only a failure with nothing collected is reported.
         if (addresses.isEmpty() && failure != null) Result.failure(failure) else Result.success(addresses)
     }
 
@@ -81,8 +77,7 @@ object NetworkUtils {
         val host = addr.hostAddress ?: return null
         return when (addr) {
             is Inet4Address -> Candidate(host, host, groupOf(addr, selfHosted(addr)), kind, isIpv6 = false, key = sortKey(addr))
-            // The scope id (e.g. "fe80::1%wlan0") names an interface on this device and carries no
-            // meaning on another one, so it is dropped from what gets shown and put in the URL.
+            // The scope id ("%wlan0") only means something on this device.
             is Inet6Address -> Candidate(host.substringBefore('%'), host, groupOf(addr, false), kind, isIpv6 = true, key = sortKey(addr))
             else -> null
         }
@@ -93,13 +88,13 @@ object NetworkUtils {
 
     private val ByReachability =
         compareBy<Candidate>({ it.group }, { it.kind }, { it.isIpv6 })
-            // IPv4 descending so a 192.168 address outranks a 10.x one, IPv6 ascending so a global
-            // address outranks a unique-local one -- each as it was before grouping existed.
+            // IPv4 descending, so 192.168 comes before 10.x; IPv6 ascending, so global comes before unique-
+            // local.
             .thenComparator { a, b -> if (a.isIpv6) a.key.compareTo(b.key) else b.key.compareTo(a.key) }
 
     /**
-     * This device's own Wi-Fi hotspot / Wi-Fi Direct group-owner address (e.g. 192.168.43.1,
-     * 192.168.49.1) rather than one-handed to it by another network's DHCP server.
+     * This device's own hotspot or Wi-Fi Direct group-owner address, rather than one from another network's
+     * DHCP.
      */
     private fun selfHosted(addr: Inet4Address): Boolean {
         val raw = addr.address
@@ -112,19 +107,13 @@ object NetworkUtils {
     private fun groupOf(addr: InetAddress, selfHosted: Boolean): AddressGroup = when {
         // Reaches nothing but this device.
         addr.isLoopbackAddress -> AddressGroup.LOOPBACK
-        // IPv4 (169.254/16) needs the client to have fallen back on the same link; IPv6
-        // (fe80::/10) needs that and a zone index, which has to be the client's own -- so there is
-        // nothing this end can put in the URL to make one resolvable.
+        // Only reachable from the same link, and IPv6 would need the client's own zone index in the URL.
         addr.isLinkLocalAddress -> AddressGroup.LINK_LOCAL
         selfHosted -> AddressGroup.HOSTED
         else -> AddressGroup.ROUTABLE
     }
 
-    /**
-     * Every byte as fixed-width hex, so comparing two keys as strings compares the addresses
-     * numerically. Comparing display forms would not: IPv4 is decimal, and hostAddress leaves IPv6
-     * groups unpadded, putting "...:78:..." before "...:9:..." though 0x78 is the larger.
-     */
+    /** Each byte as fixed-width hex, so string order is numeric order. */
     private fun sortKey(addr: InetAddress): String =
         addr.address.joinToString("") { "%02x".format(it.toInt() and 0xFF) }
 

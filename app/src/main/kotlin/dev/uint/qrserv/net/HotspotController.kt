@@ -200,10 +200,9 @@ class HotspotController(
         data class Failed(val reason: HotspotFailure) : Requested
     }
 
-    // The default local-only hotspot is 2.4 GHz at 20 MHz. From 36, apps may pick the band, and 5 GHz is
-    // several times faster -- but 2.4 GHz-only clients can't see it, and it can be refused (no usable
-    // channel, regulatory, a concurrent Wi-Fi connection). So: both bands where the device can run them
-    // together, else 5 GHz, else the default. A preferred band that's refused falls back the same way.
+    // From 36 the band can be chosen. 5 GHz is much faster, but 2.4 GHz-only clients can't see it and it can
+    // be refused, so: both bands where the device can run them together, else 5 GHz, else the default. A
+    // refused preferred band falls back the same way.
     @RequiresApi(33)
     private suspend fun requestReservationFor(band: HotspotBand?, selectable: List<HotspotBand>): Requested {
         if (Build.VERSION.SDK_INT >= 36 && band != null && band in selectable) {

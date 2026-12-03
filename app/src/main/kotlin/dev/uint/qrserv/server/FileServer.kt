@@ -1,6 +1,7 @@
 package dev.uint.qrserv.server
 
 import dev.uint.qrserv.data.FileInfo
+import dev.uint.qrserv.util.closeQuietly
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -63,9 +64,9 @@ class FileServer(
     @Volatile
     private var running = false
 
-    // Per client: a multi-connection downloader can finish the segment ending the file before the
-    // rest, and cancels a segment on purpose once it meets the next one (Chrome does both), so
-    // "finished" waits for the client's last transfer in flight, however that one ends.
+    // Per client: a multi-connection downloader can finish the last segment before the others, and cancels
+    // segments on purpose once they meet (Chrome does both), so "finished" waits for the client's last
+    // transfer in flight.
     private class ClientTransfers(var active: Int = 0, var reachedEnd: Boolean = false, var cutByStop: Boolean = false, var stalled: Boolean = false)
 
     private val clientTransfers = HashMap<String, ClientTransfers>()
@@ -134,8 +135,8 @@ class FileServer(
             return
         }
 
-        // Doubles as the readability probe. Called directly: CIO already runs handlers on Dispatchers.IO,
-        // and a withContext here could drop the opened stream unclosed if canceled as it returns.
+        // Doubles as the readability probe. Not in withContext: CIO already runs handlers on Dispatchers.IO,
+        // and a canceled withContext could drop the opened stream unclosed.
         val (stream, length) = try {
             openWithLength(file)
         } catch (error: IOException) {
@@ -181,8 +182,8 @@ class FileServer(
             if (range != null) {
                 call.response.header(HttpHeaders.ContentRange, "bytes $start-$end/$length")
                 try {
-                    // Already on Dispatchers.IO under CIO, so this costs nothing, but it says so. Unlike the
-                    // open above, it's safe to wrap: the stream is already inside the try that closes it.
+                    // Already on Dispatchers.IO under CIO; safe to wrap here, as the stream is inside the try
+                    // that closes it.
                     withContext(Dispatchers.IO) { stream.channel.position(start) }
                 } catch (error: IOException) {
                     if (isStillShared(info)) listener.onFileUnreadable(error)
@@ -232,7 +233,7 @@ class FileServer(
                 }
             }
         } finally {
-            runCatching { stream.close() }
+            stream.closeQuietly()
         }
     }
 

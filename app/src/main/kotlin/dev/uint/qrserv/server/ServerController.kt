@@ -123,8 +123,8 @@ class ServerController(
         }
 
         /**
-         * Stops the server slightly after the current request finishes, since these callbacks
-         * fire from inside the route handler before Ktor has flushed the (small, bodiless) response.
+         * Stops the server shortly after the current request, as these callbacks run before Ktor has flushed
+         * its response.
          */
         private fun stopDeferred() {
             CoroutineScope(Dispatchers.IO).launch {

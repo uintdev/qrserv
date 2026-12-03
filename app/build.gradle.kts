@@ -22,10 +22,8 @@ abstract class StripPermissionTask : DefaultTask() {
     @TaskAction
     fun stripPermission() {
         val content = mergedManifest.get().asFile.readText()
-        // Tolerant of whitespace/newlines anywhere in the tag, and of other attributes
-        // (e.g. tools:ignore="ScopedStorage", present in the source manifest -- attribute
-        // order and count can vary between the source manifest and however the merger
-        // ultimately formats it) appearing before or after android:name.
+        // Allows whitespace and other attributes (e.g. tools:ignore) before or after android:name, as the
+        // merger may reorder them.
         val attr = """\s+[\w:.-]+\s*=\s*"[^"]*""""
         val updated = content.replace(
             Regex(

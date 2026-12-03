@@ -223,8 +223,8 @@ class ServingService : Service() {
         fun notifyIdleStopped(context: Context, minutes: Int): Boolean {
             val manager = NotificationManagerCompat.from(context)
             if (!manager.areNotificationsEnabled() || !context.canPostNotifications()) return false
-            // Its own channel, so it can pop up without making the ongoing sharing notification do the
-            // same, and so it can be turned down on its own. No sound or vibration either way.
+            // Its own channel, so it can pop up without the ongoing notification doing the same, and can be
+            // turned down on its own.
             ensureStoppedChannel(context)
             val openApp = PendingIntent.getActivity(
                 context,

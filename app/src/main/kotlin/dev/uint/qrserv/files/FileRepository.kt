@@ -40,8 +40,7 @@ sealed class ImportResult {
     object InsufficientStorage : ImportResult()
     object Canceled : ImportResult()
     object Incomplete : ImportResult()
-    /** A picked file couldn't be read/archived, or a shared text file couldn't be written --
-     * for any reason other than [FileGone] (e.g. deleted between selection and confirmation). */
+    /** A picked file couldn't be read or archived, or shared text couldn't be written, other than [FileGone]. */
     data class SelectionFailed(val message: String) : ImportResult()
 }
 
@@ -56,21 +55,13 @@ internal fun importFailureResult(error: Throwable): ImportResult = when {
     else -> ImportResult.SelectionFailed(error.toString())
 }
 
-/**
- * Android reports a full disk as an ErrnoException wrapped in an IOException, so the errno name has
- * to be read out of the message and the whole cause chain has to be walked to find it. ENOSPC is
- * matched rather than the text beside it, being the part that isn't free to be reworded.
- */
+/** A full disk is an ErrnoException somewhere in the cause chain; matched on the stable "ENOSPC". */
 private fun isOutOfSpace(error: Throwable): Boolean =
     error.causeChain().any { it.message?.contains("ENOSPC") == true }
 
 /**
- * Reduces a provider-supplied name to a bare filename. DISPLAY_NAME is whatever the providing app
- * chose to return -- and a share intent can arrive from any installed app -- so it may carry path
- * separators, or be "." / ".." outright. File(dir, name) joins without normalizing and leaves the
- * OS to resolve the result at open time, which would put the write outside the cache directory
- * entirely. Backslashes go the same way: not separators on Android, but this name also becomes a
- * ZIP entry, read back by extractors on platforms where they are.
+ * Reduces a provider-supplied name to a bare filename. Any app can supply it, so it may contain path
+ * separators or be "." / "..". Backslashes go too, as the name can become a ZIP entry.
  */
 internal fun sanitizePickedName(rawName: String): String {
     val base = rawName
@@ -124,11 +115,7 @@ private fun entryNameWithin(prefix: String, name: String): String {
     return kept.append(extension).toString()
 }
 
-/**
- * Copies [input] to [output] in chunks, calling [onBytesCopied] with the running total no
- * more than once per 100ms (large files can churn through this loop thousands of times a
- * second, and there's no point re-rendering progress UI faster than that).
- */
+/** Copies [input] to [output], reporting the running total at most every [PROGRESS_REPORT_INTERVAL]. */
 internal suspend fun copyWithProgress(
     input: InputStream,
     output: OutputStream,
@@ -183,11 +170,7 @@ class FileRepository(private val context: Context) {
 
     fun directModeDetect(path: String): Boolean = path.startsWith(DIRECT_ACCESS_ROOT)
 
-    /**
-     * Resolves a content:// URI's display name and size via the ContentResolver. The name is
-     * sanitized here rather than at each use site, so nothing downstream -- a cache path, a ZIP
-     * entry, a Content-Disposition header -- ever sees the provider's raw string.
-     */
+    /** A content:// URI's display name, already sanitized, and size. */
     private fun resolveUriMeta(resolver: ContentResolver, uri: Uri): Pair<String, Long?> {
         var name = uri.lastPathSegment ?: "file"
         var size: Long? = null
@@ -236,8 +219,7 @@ class FileRepository(private val context: Context) {
             if (!isContainedIn(destFile, dir)) {
                 return@withContext ImportResult.SelectionFailed("Rejected file name: $rawName")
             }
-            // A byte-for-byte copy, so a reported size is exactly what it will occupy -- worth
-            // failing on now rather than after spending minutes filling the last with the disk.
+            // A byte-for-byte copy, so fail now rather than after filling the disk.
             if (size > 0 && !makeRoomFor(dir, size)) return@withContext ImportResult.InsufficientStorage
             val totalBytes = size.coerceAtLeast(1L)
             var finalBytes = 0L
@@ -250,8 +232,7 @@ class FileRepository(private val context: Context) {
                         control.attach(input)
                         FileOutputStream(partFile).use { output ->
                             finalBytes = copyWithProgress(input, output, control::dataArrived) { copied ->
-                                // A real size wasn't available from the content provider -- fall
-                                // back to the plain spinner rather than a meaningless bar/percentage.
+                                // Without a size, only the indeterminate indicator shows.
                                 if (size > 0) onProgress(ImportProgress(0, 1, copied, totalBytes))
                             }
                         }
@@ -269,17 +250,13 @@ class FileRepository(private val context: Context) {
             return@withContext finalizeSelection(rawName, destFile.path, dir.path)
         }
 
-        // Multiple files: streams each URI's content straight into the archive rather than
-        // copying every file locally first and zipping in a second pass -- this way onProgress
-        // reflects the entire operation, not just the fast tail end.
+        // Multiple files stream straight into the archive.
         val usedNames = mutableSetOf<String>()
         val archiveName = TokenGenerator.generate("1234567890ABCDEF", 8) + ".zip"
         val archiveFile = File(dir, archiveName)
         val archivedEntries = mutableListOf<ArchivedEntry>()
 
-        // Resolve names/sizes up front so progress reports bytes copied rather than files completed --
-        // otherwise a "1 of 3 done" count sits idle for the biggest file then blows through the rest.
-        // Each metadata query runs concurrently as an independent content-provider round trip.
+        // Sizes up front, so progress counts bytes rather than files.
         val metas = try {
             coroutineScope {
                 uris.map { uri -> async { uri to resolveUriMeta(resolver, uri) } }.awaitAll()

@@ -51,7 +51,7 @@ fun Context.directAccessSettingsIntents(): List<Intent> = listOf(
     Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
 )
 
-/** False where Direct Access Mode's permission can't be granted, as on builds (TV, Go, some OEMs) without its screens. */
+/** False where Direct Access Mode's permission can't be granted, as on builds without its screens. */
 fun Context.canGetDirectAccess(): Boolean =
     Build.VERSION.SDK_INT < 30 || hasDirectAccess() ||
         directAccessSettingsIntents().any { packageManager.resolveActivity(it, PackageManager.MATCH_DEFAULT_ONLY) != null }

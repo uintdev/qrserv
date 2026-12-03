@@ -9,6 +9,7 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
@@ -324,7 +325,7 @@ class FileServerTest {
                 assertEquals(1, counts.ended.get())
                 socket.soTimeout = 5000
                 val drain = ByteArray(1024 * 1024)
-                while (socket.getInputStream().read(drain) != -1) Unit
+                while (socket.getInputStream().read(drain) != -1) {}
             }
         } finally {
             stalling.stop()
@@ -388,7 +389,7 @@ class FileServerTest {
                 // The segment ending the file completes while the other is stuck.
                 val tail = get("bytes=${big.length() - 1024}-", tag)
                 assertEquals(206, tail.responseCode)
-                tail.inputStream.use { it.readBytes() }
+                tail.inputStream.use { it.copyTo(OutputStream.nullOutputStream()) }
                 val deadline = System.currentTimeMillis() + 5000
                 while (counts.ended.get() < 2 && System.currentTimeMillis() < deadline) Thread.sleep(20)
                 assertEquals(2, counts.ended.get())
@@ -419,7 +420,7 @@ class FileServerTest {
                 RandomAccessFile(big, "rw").use { it.setLength(1024L * 1024L) }
                 socket.soTimeout = 10000
                 val drain = ByteArray(1024 * 1024)
-                while (socket.getInputStream().read(drain) != -1) Unit
+                while (socket.getInputStream().read(drain) != -1) {}
             }
             val deadline = System.currentTimeMillis() + 5000
             while (counts.ended.get() == 0 && System.currentTimeMillis() < deadline) Thread.sleep(20)
@@ -463,8 +464,8 @@ class FileServerTest {
                 }
                 assertEquals(1, counts.ended.get())
             }
-            rangeGet(big.length() - 1024, tag).inputStream.use { it.readBytes() }
-            while (moving.read(buffer) != -1) Unit
+            rangeGet(big.length() - 1024, tag).inputStream.use { it.copyTo(OutputStream.nullOutputStream()) }
+            while (moving.read(buffer) != -1) {}
             moving.close()
             val deadline = System.currentTimeMillis() + 3000
             while (counts.finished.get() == 0 && System.currentTimeMillis() < deadline) Thread.sleep(20)

@@ -1,5 +1,6 @@
 package dev.uint.qrserv.util
 
+import java.io.Closeable
 import java.util.Collections
 import java.util.IdentityHashMap
 
@@ -10,5 +11,12 @@ internal fun Throwable.causeChain(): Sequence<Throwable> = sequence {
     while (current != null && seen.add(current)) {
         yield(current)
         current = current.cause
+    }
+}
+
+internal fun Closeable.closeQuietly() {
+    try {
+        close()
+    } catch (_: Exception) {
     }
 }

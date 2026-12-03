@@ -1,5 +1,6 @@
 package dev.uint.qrserv.files
 
+import dev.uint.qrserv.util.closeQuietly
 import java.io.Closeable
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -30,7 +31,7 @@ class ImportControl {
 
     internal fun attach(input: Closeable) {
         source = input
-        if (aborted) runCatching { input.close() }
+        if (aborted) input.closeQuietly()
     }
 
     /** Each file gets its own first-data allowance. */
@@ -49,6 +50,6 @@ class ImportControl {
     /** Closing the source ends a blocked read. */
     fun abort() {
         aborted = true
-        source?.let { runCatching { it.close() } }
+        source?.closeQuietly()
     }
 }
