@@ -1,7 +1,9 @@
 package dev.uint.qrserv.ui.screens
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -9,8 +11,10 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
@@ -317,54 +321,102 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                when {
-                    progressCardShown -> {
-                        Card(
-                            shape = MaterialTheme.shapes.extraLarge,
-                            colors = CardDefaults.cardColors(containerColor = subtleContainerColor()),
-                        ) {
-                            Box(modifier = Modifier.padding(20.dp)) {
-                                val progress = lastProgress.takeIf { operationShowedProgress }
-                                if (progress != null) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        LinearWavyProgressIndicator(
-                                            progress = { progressAnim.value },
-                                            modifier = Modifier.width(140.dp),
-                                        )
-                                        Spacer(Modifier.size(8.dp))
-                                        val label = if (progress.totalFiles > 1) {
+            val page = when {
+                progressCardShown -> MainPage.Progress
+                shownState.pageType == PageType.IMPORTED -> MainPage.Imported
+                shownState.pageType == PageType.UNHANDLED_ERROR -> MainPage.UnhandledError
+                else -> MainPage.Message(shownState.pageType)
+            }
+            val motionScheme = MaterialTheme.motionScheme
+            AnimatedContent(
+                targetState = PageSlot(page, shownState),
+                contentKey = { it.page },
+                contentAlignment = Alignment.Center,
+                transitionSpec = {
+                    (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(motionScheme.defaultSpatialSpec(), initialScale = PageEnterScale))
+                        .togetherWith(fadeOut(motionScheme.fastEffectsSpec()))
+                        .using(null)
+                },
+                label = "mainPage",
+                modifier = Modifier.fillMaxSize(),
+            ) { slot ->
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    when (slot.page) {
+                        MainPage.Progress -> {
+                            val leaving = transition.targetState == EnterExitState.PostExit
+                            val cancelHeld = remember { booleanArrayOf(false) }
+                            if (!leaving) cancelHeld[0] = cancelShownOnCard || uiState.importCancelable
+                            Card(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                colors = CardDefaults.cardColors(containerColor = subtleContainerColor()),
+                            ) {
+                                Box(modifier = Modifier.padding(20.dp)) {
+                                    val progress = lastProgress.takeIf { operationShowedProgress }
+                                    val labelHeld = remember { arrayOf("") }
+                                    if (progress != null) {
+                                        labelHeld[0] = if (progress.totalFiles > 1) {
                                             "${minOf(progress.completedFiles + 1, progress.totalFiles)}/${progress.totalFiles}"
                                         } else {
                                             "${(progressAnim.value * 100).toInt()}%"
                                         }
-                                        Text(label, style = MaterialTheme.typography.bodySmall)
                                     }
-                                } else {
-                                    LinearWavyProgressIndicator(modifier = Modifier.width(140.dp))
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        if (progress != null) {
+                                            LinearWavyProgressIndicator(
+                                                progress = { progressAnim.value },
+                                                modifier = Modifier.width(140.dp),
+                                            )
+                                        } else {
+                                            LinearWavyProgressIndicator(modifier = Modifier.width(140.dp))
+                                        }
+                                        AnimatedVisibility(
+                                            visible = progress != null,
+                                            enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
+                                            exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.defaultSpatialSpec()),
+                                        ) {
+                                            Text(
+                                                labelHeld[0],
+                                                style = MaterialTheme.typography.bodySmall,
+                                                modifier = Modifier.padding(top = 8.dp),
+                                            )
+                                        }
+                                    }
                                 }
-                            }
-                            if (cancelShownOnCard || uiState.importCancelable) {
-                                TextButton(
-                                    onClick = { viewModel.cancelImport() },
-                                    shapes = ButtonDefaults.shapes(),
-                                    enabled = uiState.importCancelable,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
-                                ) {
-                                    Text(stringResource(android.R.string.cancel))
+                                if (cancelHeld[0]) {
+                                    TextButton(
+                                        onClick = { viewModel.cancelImport() },
+                                        shapes = ButtonDefaults.shapes(),
+                                        enabled = uiState.importCancelable,
+                                        modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
+                                    ) {
+                                        Text(stringResource(android.R.string.cancel))
+                                    }
                                 }
                             }
                         }
+                        MainPage.Imported -> ImportedContent(slot.state, viewModel, isWideScreen, onOpenHotspot)
+                        MainPage.UnhandledError -> UnhandledErrorContent(slot.state, viewModel, isWideScreen)
+                        is MainPage.Message -> MessageForPageType(slot.state, viewModel)
                     }
-                    shownState.pageType == PageType.IMPORTED -> ImportedContent(shownState, viewModel, isWideScreen, onOpenHotspot)
-                    shownState.pageType == PageType.UNHANDLED_ERROR -> UnhandledErrorContent(shownState, viewModel, isWideScreen)
-                    else -> MessageForPageType(shownState, viewModel)
                 }
             }
             FabRow(uiState = shownState, viewModel = viewModel, isWideScreen = isWideScreen, modifier = Modifier.fillMaxSize())
         }
     }
 }
+
+private sealed interface MainPage {
+    data object Progress : MainPage
+    data object Imported : MainPage
+    data object UnhandledError : MainPage
+    data class Message(val type: PageType) : MainPage
+}
+
+// The outgoing page keeps the state it was last shown with.
+private data class PageSlot(val page: MainPage, val state: AppUiState)
+
+// From Material's fade through pattern.
+private const val PageEnterScale = 0.92f
 
 @Composable
 private fun MessageForPageType(uiState: AppUiState, viewModel: QRServViewModel) {

@@ -33,7 +33,9 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import dev.uint.qrserv.ui.components.ProvideAppHaptics
 import dev.uint.qrserv.ui.screens.AboutDialog
 import dev.uint.qrserv.ui.screens.DamBrowserScreen
@@ -50,6 +52,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 private enum class Screen { MAIN, SETTINGS, DAM_BROWSER, HOTSPOT }
+
+private const val ScreenEnterOffset = 0.1f
+private const val PeekShift = 0.03f
 
 // Same curve as AOSP's BackGestureInterpolator, PathInterpolator(0.1, 0.1, 0, 1).
 private val BackGestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
@@ -89,6 +94,8 @@ fun QRServApp(
 
     val context by rememberUpdatedState(LocalContext.current)
     val uiState by viewModel.uiState.collectAsState()
+    // A second animateTo would cancel the first, and the screen change after it.
+    var isPlayingBackTransition by remember { mutableStateOf(false) }
 
     // A share-sheet import can start while another screen is open, so return to MAIN. Only on the
     // false -> true edge, so opening another screen during an import still works.
@@ -96,7 +103,8 @@ fun QRServApp(
         if (uiState.actionButtonLoading) {
             // A band restart or stop is shown on the hotspot screen.
             val onHotspotScreen = screen == Screen.HOTSPOT && (uiState.hotspotStarting || uiState.hotspotStopping)
-            if (screen != Screen.MAIN && !onHotspotScreen) screen = Screen.MAIN
+            // A file picked in the browser starts loading while the browser is still closing.
+            if (screen != Screen.MAIN && !onHotspotScreen && !isPlayingBackTransition) screen = Screen.MAIN
             showAbout = false
         }
     }
@@ -140,8 +148,6 @@ fun QRServApp(
     val backProgressAnim = remember { Animatable(0f) }
     // Stays 0 during the drag; runs only once the gesture commits.
     val commitFadeAnim = remember { Animatable(0f) }
-    // A second animateTo would cancel the first, and the screen change after it.
-    var isPlayingBackTransition by remember { mutableStateOf(false) }
     // Progress at release; the commit interpolates from here on commitFadeAnim's timeline so shallow
     // releases don't rush.
     var commitStartProgress by remember { mutableFloatStateOf(0f) }
@@ -152,6 +158,16 @@ fun QRServApp(
             backProgressAnim.snapTo(0f)
             commitFadeAnim.snapTo(0f)
             isPlayingBackTransition = false
+        }
+    }
+
+    // Waits for a closing browser, whose end would otherwise replace the hotspot screen.
+    var hotspotScreenDue by remember { mutableStateOf(false) }
+    LaunchedEffect(hotspotScreenDue, isPlayingBackTransition) {
+        if (hotspotScreenDue && !isPlayingBackTransition) {
+            hotspotScreenDue = false
+            screen = Screen.HOTSPOT
+            viewModel.hotspot.onHotspotScreenOpened()
         }
     }
 
@@ -228,7 +244,7 @@ fun QRServApp(
             val scale = 1f - dragShrink * (1f - commitProgress)
             scaleX = scale
             scaleY = scale
-            val peekShift = size.width * 0.03f
+            val peekShift = size.width * PeekShift
             val dragOffset = (1f - backProgress) * peekShift
             translationX = -dragOffset * (1f - commitProgress)
         }
@@ -244,6 +260,33 @@ fun QRServApp(
                 alpha = ((1f - commitProgress) * maxScrimAlpha).coerceAtLeast(0f)
             }
             .background(Color.Black)
+    }
+
+    // The main screen drifts to where the back preview starts from.
+    val motionScheme = MaterialTheme.motionScheme
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val restoredScreen = remember { booleanArrayOf(true) }
+    val enterSlide = remember(screen) {
+        val shownAlready = restoredScreen[0] || screen == Screen.MAIN
+        restoredScreen[0] = false
+        Animatable(if (shownAlready) 1f else 0f)
+    }
+    val enterFade = remember(enterSlide) { Animatable(enterSlide.value) }
+    val behindFade = remember(enterSlide) { Animatable(enterSlide.value) }
+    LaunchedEffect(enterSlide) {
+        launch { enterSlide.animateTo(1f, motionScheme.defaultSpatialSpec()) }
+        launch { behindFade.animateTo(1f, motionScheme.fastEffectsSpec()) }
+        enterFade.animateTo(1f, motionScheme.defaultEffectsSpec())
+    }
+    val enterModifier = Modifier.graphicsLayer {
+        val direction = if (isRtl) -1f else 1f
+        translationX = (1f - enterSlide.value) * size.width * ScreenEnterOffset * direction
+        alpha = enterFade.value
+    }
+    val enterBehindModifier = Modifier.graphicsLayer {
+        val direction = if (isRtl) -1f else 1f
+        translationX = -enterSlide.value * size.width * PeekShift * direction
+        alpha = 1f - behindFade.value
     }
 
     // Back buttons play the same transition as a committed swipe.
@@ -265,14 +308,17 @@ fun QRServApp(
                 // Always composed, so the back transition doesn't remount it and flash.
                 MainScreen(
                     viewModel = viewModel,
-                    modifier = Modifier.padding(padding).then(if (showPeek) peekBackgroundModifier else Modifier),
+                    modifier = Modifier.padding(padding).then(
+                        when {
+                            showPeek -> peekBackgroundModifier
+                            screen != Screen.MAIN -> enterBehindModifier
+                            else -> Modifier
+                        },
+                    ),
                     onOpenSettings = { if (screen == Screen.MAIN) screen = Screen.SETTINGS },
                     onOpenAbout = { if (screen == Screen.MAIN) showAbout = true },
                     onOpenHotspot = { if (screen == Screen.MAIN) screen = Screen.HOTSPOT },
-                    onHotspotScreenDue = {
-                        screen = Screen.HOTSPOT
-                        viewModel.hotspot.onHotspotScreenOpened()
-                    },
+                    onHotspotScreenDue = { hotspotScreenDue = true },
                 )
                 if (showPeek) {
                     Box(modifier = Modifier.fillMaxSize().then(peekScrimModifier))
@@ -281,7 +327,7 @@ fun QRServApp(
                     Screen.MAIN -> Unit
                     Screen.SETTINGS -> SettingsScreen(
                         viewModel = viewModel,
-                        modifier = Modifier.padding(padding).then(predictiveBackModifier),
+                        modifier = Modifier.padding(padding).then(enterModifier).then(predictiveBackModifier),
                         onBack = {
                             playButtonBackTransition {
                                 screen = Screen.MAIN
@@ -290,14 +336,14 @@ fun QRServApp(
                     )
                     Screen.HOTSPOT -> HotspotScreen(
                         viewModel = viewModel,
-                        modifier = Modifier.padding(padding).then(predictiveBackModifier),
+                        modifier = Modifier.padding(padding).then(enterModifier).then(predictiveBackModifier),
                         onBack = { playButtonBackTransition { screen = Screen.MAIN } },
                     )
                     Screen.DAM_BROWSER -> DamBrowserScreen(
                         viewModel = viewModel,
-                        modifier = Modifier.padding(padding).then(predictiveBackModifier),
+                        modifier = Modifier.padding(padding).then(enterModifier).then(predictiveBackModifier),
                         onFileChosen = { path ->
-                            screen = Screen.MAIN
+                            playButtonBackTransition { screen = Screen.MAIN }
                             viewModel.onDirectAccessFileChosen(path)
                         },
                         onCancel = {
