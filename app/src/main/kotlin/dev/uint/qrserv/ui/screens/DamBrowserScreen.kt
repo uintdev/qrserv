@@ -8,12 +8,19 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +36,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -66,12 +74,16 @@ import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ripple
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -86,16 +98,19 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import android.widget.Toast
 import dev.uint.qrserv.R
@@ -108,6 +123,7 @@ import dev.uint.qrserv.ui.components.MenuCheckIcon
 import dev.uint.qrserv.ui.components.MiddleEllipsisText
 import dev.uint.qrserv.ui.components.StatusCard
 import dev.uint.qrserv.ui.components.TonalIconButton
+import dev.uint.qrserv.ui.components.rememberAppHaptics
 import dev.uint.qrserv.ui.components.selectableMenuItemColors
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
@@ -126,6 +142,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -541,7 +558,7 @@ private fun DamSortControlsRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DamBrowserScreen(
     viewModel: QRServViewModel,
@@ -559,6 +576,8 @@ fun DamBrowserScreen(
     var showRefreshBar by remember { mutableStateOf(false) }
     var loadedPath by remember { mutableStateOf<String?>(null) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
+    // Set by a pull, which shows its own indicator in place of the refresh bar.
+    var pullRefreshStartedAt by remember { mutableStateOf<TimeSource.Monotonic.ValueTimeMark?>(null) }
     // Kept across folders until the browser closes.
     var sortField by rememberSaveable { mutableStateOf(DamSortField.MODIFIED) }
     var sortOrder by rememberSaveable { mutableStateOf(DamSortOrder.DESCENDING) }
@@ -589,12 +608,14 @@ fun DamBrowserScreen(
         if (loadedPath == path && entries != null) {
             val barDelay = launch {
                 delay(LoadingIndicatorDelay)
-                showRefreshBar = true
+                showRefreshBar = pullRefreshStartedAt == null
             }
             val refreshed = withContext(Dispatchers.IO) { repo.listDirectory(path).map(::DamEntry) }
             barDelay.cancel()
+            pullRefreshStartedAt?.let { delay(LoadingIndicatorMinVisible - it.elapsedNow()) }
             entries = refreshed
             showRefreshBar = false
+            pullRefreshStartedAt = null
             return@LaunchedEffect
         }
         showRefreshBar = false
@@ -612,6 +633,7 @@ fun DamBrowserScreen(
         entries = listed
         loadedPath = path
         showLoadingSpinner = false
+        pullRefreshStartedAt = null
     }
 
     fun goUpOrCancel() {
@@ -675,77 +697,134 @@ fun DamBrowserScreen(
                 },
                 searchState = searchState,
             )
-            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                if (filteredSortedEntries == null) {
-                    if (showLoadingSpinner) PageLoadingIndicator()
-                } else if (filteredSortedEntries.isEmpty()) {
-                    if (searchQuery.isNotBlank()) {
-                        StatusCard(
-                            icon = Icons.Filled.SearchOff,
-                            label = stringResource(R.string.dam_browser_search_noresults_label),
-                            message = stringResource(R.string.dam_browser_search_noresults_msg),
-                        )
-                    } else {
-                        StatusCard(
-                            icon = Icons.Filled.FolderOff,
-                            label = stringResource(R.string.dam_browser_empty_folder_label),
-                            message = stringResource(R.string.dam_browser_empty_folder_msg),
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(MaterialTheme.shapes.large),
-                    ) {
-                        itemsIndexed(filteredSortedEntries, key = { _, entry -> entry.file.path }) { index, entry ->
-                            val isDirectory = entry.isDirectory
-                            AppSegmentedListItem(
-                                onClick = {
-                                    if (!cancelIfPermissionRevoked()) {
-                                        if (!entry.file.exists()) {
-                                            val messageRes = if (isDirectory) {
-                                                R.string.dam_browser_folder_gone
-                                            } else {
-                                                R.string.dam_browser_file_gone
-                                            }
-                                            Toast.makeText(context, messageRes, Toast.LENGTH_SHORT).show()
-                                        } else if (isDirectory) {
-                                            currentPath = entry.file.path
-                                        } else {
-                                            onFileChosen(entry.file.path)
-                                        }
-                                    }
-                                },
-                                supportingContent = {
-                                    if (!isDirectory) {
-                                        val sizeText = FileSizeFormatter.humanReadable(entry.length, LocalConfiguration.current.locales[0])
-                                        val modifiedText = formattedModifiedDate(entry.lastModified)
-                                        Text(if (modifiedText != null) "$sizeText · $modifiedText" else sizeText)
-                                    }
-                                },
-                                leadingContent = {
-                                    Icon(
-                                        if (isDirectory) Icons.Filled.Folder else iconForFileName(entry.name),
-                                        contentDescription = null,
-                                        tint = if (isDirectory) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            LocalContentColor.current
-                                        },
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                },
-                                shapes = ListItemDefaults.segmentedShapes(index, filteredSortedEntries.size),
-                                colors = { ListItemDefaults.segmentedColors(containerColor = subtleContainerColor()) },
-                            ) {
-                                MiddleEllipsisText(
-                                    text = entry.name,
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.fillMaxWidth(),
+            val pullState = rememberPullToRefreshState()
+            val pullRefreshing = pullRefreshStartedAt != null
+            val haptics = rememberAppHaptics()
+            val pullRefreshingNow by rememberUpdatedState(pullRefreshing)
+            LaunchedEffect(pullState) {
+                snapshotFlow { pullState.distanceFraction >= 1f }.distinctUntilChanged().collect { reached ->
+                    if (reached && !pullRefreshingNow) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                }
+            }
+            PullToRefreshBox(
+                isRefreshing = pullRefreshing,
+                onRefresh = {
+                    pullRefreshStartedAt = TimeSource.Monotonic.markNow()
+                    refreshTrigger++
+                },
+                state = pullState,
+                contentAlignment = Alignment.Center,
+                indicator = {
+                    PullToRefreshDefaults.LoadingIndicator(
+                        state = pullState,
+                        isRefreshing = pullRefreshing,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                },
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            ) {
+                val motionScheme = MaterialTheme.motionScheme
+                val slidePx = with(LocalDensity.current) { FolderSlideDistance.roundToPx() } *
+                    if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+                AnimatedContent(
+                    targetState = FolderSlot(if (filteredSortedEntries == null) null else loadedPath, filteredSortedEntries),
+                    contentKey = { it.path },
+                    contentAlignment = Alignment.Center,
+                    transitionSpec = {
+                        val from = initialState.path
+                        val to = targetState.path
+                        val direction = when {
+                            from == null || to == null -> 0
+                            to.startsWith("$from/") -> 1
+                            from.startsWith("$to/") -> -1
+                            else -> 0
+                        }
+                        if (direction == 0) {
+                            fadeIn(motionScheme.defaultEffectsSpec()).togetherWith(fadeOut(motionScheme.fastEffectsSpec())).using(null)
+                        } else {
+                            (slideInHorizontally(motionScheme.defaultSpatialSpec()) { slidePx * direction } + fadeIn(motionScheme.defaultEffectsSpec()))
+                                .togetherWith(
+                                    slideOutHorizontally(motionScheme.defaultSpatialSpec()) { -slidePx * direction } +
+                                        fadeOut(motionScheme.fastEffectsSpec()),
                                 )
+                                .using(null)
+                        }
+                    },
+                    label = "damFolder",
+                    modifier = Modifier.fillMaxSize(),
+                ) { slot ->
+                    val shown = slot.entries
+                    when {
+                        shown == null -> PullableCentered { if (showLoadingSpinner) PageLoadingIndicator() }
+                        shown.isEmpty() -> PullableCentered {
+                            if (searchQuery.isNotBlank()) {
+                                StatusCard(
+                                    icon = Icons.Filled.SearchOff,
+                                    label = stringResource(R.string.dam_browser_search_noresults_label),
+                                    message = stringResource(R.string.dam_browser_search_noresults_msg),
+                                )
+                            } else {
+                                StatusCard(
+                                    icon = Icons.Filled.FolderOff,
+                                    label = stringResource(R.string.dam_browser_empty_folder_label),
+                                    message = stringResource(R.string.dam_browser_empty_folder_msg),
+                                )
+                            }
+                        }
+                        else -> LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .clip(MaterialTheme.shapes.large),
+                        ) {
+                            itemsIndexed(shown, key = { _, entry -> entry.file.path }) { index, entry ->
+                                val isDirectory = entry.isDirectory
+                                AppSegmentedListItem(
+                                    onClick = {
+                                        if (slot.path == currentPath && !cancelIfPermissionRevoked()) {
+                                            if (!entry.file.exists()) {
+                                                val messageRes = if (isDirectory) {
+                                                    R.string.dam_browser_folder_gone
+                                                } else {
+                                                    R.string.dam_browser_file_gone
+                                                }
+                                                Toast.makeText(context, messageRes, Toast.LENGTH_SHORT).show()
+                                            } else if (isDirectory) {
+                                                currentPath = entry.file.path
+                                            } else {
+                                                onFileChosen(entry.file.path)
+                                            }
+                                        }
+                                    },
+                                    supportingContent = {
+                                        if (!isDirectory) {
+                                            val sizeText = FileSizeFormatter.humanReadable(entry.length, LocalConfiguration.current.locales[0])
+                                            val modifiedText = formattedModifiedDate(entry.lastModified)
+                                            Text(if (modifiedText != null) "$sizeText · $modifiedText" else sizeText)
+                                        }
+                                    },
+                                    leadingContent = {
+                                        Icon(
+                                            if (isDirectory) Icons.Filled.Folder else iconForFileName(entry.name),
+                                            contentDescription = null,
+                                            tint = if (isDirectory) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                LocalContentColor.current
+                                            },
+                                            modifier = Modifier.size(24.dp),
+                                        )
+                                    },
+                                    shapes = ListItemDefaults.segmentedShapes(index, slot.entries.size),
+                                    colors = { ListItemDefaults.segmentedColors(containerColor = subtleContainerColor()) },
+                                ) {
+                                    MiddleEllipsisText(
+                                        text = entry.name,
+                                        textAlign = TextAlign.Start,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
                             }
                         }
                     }
@@ -757,6 +836,23 @@ fun DamBrowserScreen(
 }
 
 private val LoadingIndicatorDelay = 300.milliseconds
+
+// From Material's shared axis pattern.
+private val FolderSlideDistance = 30.dp
+
+// The outgoing folder keeps its list while the next slides in. Null path while loading.
+private data class FolderSlot(val path: String?, val entries: List<DamEntry>?)
+
+// Scrollable, so a pull to refresh also works without a list.
+@Composable
+private fun PullableCentered(content: @Composable BoxScope.() -> Unit) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val height = maxHeight
+        Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Box(modifier = Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center, content = content)
+        }
+    }
+}
 
 private val LoadingIndicatorMinVisible = 500.milliseconds
 
