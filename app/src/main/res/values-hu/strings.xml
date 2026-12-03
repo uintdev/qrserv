@@ -33,9 +33,8 @@
     <string name="page_info_unhandlederror_hint">Tartsa lenyomva a részletek megosztásához</string>
 
     <string name="page_imported_share_sheet_label">Megosztás</string>
+    <string name="page_imported_copy_link_label">Hivatkozás másolása</string>
     <string name="page_imported_share_clipboard">Átmásolva</string>
-    <string name="page_imported_size">Méret</string>
-    <string name="page_imported_port">Port</string>
     <plurals name="page_imported_archive_morefiles">
         <item quantity="one">+%1$d további</item>
         <item quantity="other">+%1$d további</item>
@@ -155,6 +154,7 @@
     <string name="dam_browser_refresh">Frissítés</string>
     <string name="dam_browser_search_placeholder">Keresés</string>
     <string name="dam_browser_search_clear">Keresés törlése</string>
+    <string name="dam_browser_search_close">Keresés bezárása</string>
     <string name="dam_browser_search_noresults_label">Nincs találat</string>
     <string name="dam_browser_search_noresults_msg">Nincs a keresésednek megfelelő fájl vagy mappa</string>
     <string name="dam_browser_file_gone">Ez a fájl már nem létezik. Koppintson a Frissítés gombra.</string>

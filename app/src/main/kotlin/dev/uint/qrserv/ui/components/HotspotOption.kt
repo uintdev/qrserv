@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WifiLock
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,11 +53,13 @@ fun HotspotOption(availability: HotspotAvailability, starting: Boolean, onClick:
 fun HotspotButton(icon: ImageVector, text: String, enabled: Boolean, loading: Boolean, onClick: () -> Unit) {
     FilledTonalButton(
         onClick = { if (!loading) onClick() },
+        shapes = ButtonDefaults.shapes(),
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
+        contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight, hasStartIcon = true),
     ) {
         if (loading) {
-            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+            SmallWavyProgressIndicator(18.dp)
         } else {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         }

@@ -5,14 +5,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -45,6 +46,12 @@ fun QrCodeImage(data: String, size: Dp, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(size)
             .background(Color.White)
-            .padding(20.dp),
+            .padding(size * QrMarginFraction),
     )
 }
+
+private const val QrMarginFraction = 0.136f
+
+private const val QrCornerFraction = 0.16f
+
+fun qrCardShape(size: Dp): Shape = RoundedCornerShape(size * QrCornerFraction)

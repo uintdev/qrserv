@@ -35,9 +35,8 @@
     <string name="page_info_unhandlederror_hint">Нажмите и удерживайте, чтобы поделиться деталями</string>
 
     <string name="page_imported_share_sheet_label">Поделиться</string>
+    <string name="page_imported_copy_link_label">Копировать ссылку</string>
     <string name="page_imported_share_clipboard">Скопировано</string>
-    <string name="page_imported_size">Размер</string>
-    <string name="page_imported_port">Порт</string>
     <plurals name="page_imported_archive_morefiles">
         <item quantity="one">+%1$d ещё</item>
         <item quantity="few">+%1$d ещё</item>
@@ -159,6 +158,7 @@
     <string name="dam_browser_refresh">Обновить</string>
     <string name="dam_browser_search_placeholder">Поиск</string>
     <string name="dam_browser_search_clear">Очистить поиск</string>
+    <string name="dam_browser_search_close">Закрыть поиск</string>
     <string name="dam_browser_search_noresults_label">Нет результатов</string>
     <string name="dam_browser_search_noresults_msg">Нет файлов или папок, соответствующих вашему запросу</string>
     <string name="dam_browser_file_gone">Этот файл больше не существует. Нажмите «Обновить», чтобы обновить список.</string>

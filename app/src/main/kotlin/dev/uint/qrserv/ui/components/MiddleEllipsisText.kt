@@ -21,12 +21,8 @@ import androidx.compose.ui.unit.TextUnit
 import java.text.BreakIterator
 
 /**
- * Truncates [text] from the middle ("start…end") rather than the end, so both the beginning and
- * end (e.g. a filename's extension) stay visible. Compose has no built-in middle-ellipsis overflow
- * mode, so this measures candidate strings directly via [widthOf] and picks the longest one that
- * fits [maxWidthPx] in a single binary-search pass -- unlike re-measuring via onTextLayout over
- * several recompositions, which renders each intermediate candidate as a real frame (visible as
- * the text flickering/shuffling while it converges).
+ * Truncates [text] in the middle ("start…end"), keeping the longest candidate that fits
+ * [maxWidthPx], found by binary search.
  */
 fun middleEllipsis(text: String, maxWidthPx: Int, widthOf: (String) -> Int): String {
     if (widthOf(text) <= maxWidthPx) return text
@@ -34,8 +30,7 @@ fun middleEllipsis(text: String, maxWidthPx: Int, widthOf: (String) -> Int): Str
     val boundaries = graphemeBoundaries(text)
     val clusterCount = if (boundaries != null) boundaries.size - 1 else text.length
 
-    // [keep] counts grapheme clusters rather than chars, so both cuts land on a boundary. A null
-    // [boundaries] means cluster index and char index are the same thing (see below).
+    // Counts grapheme clusters, so cuts land on a boundary.
     fun offsetOf(cluster: Int): Int = boundaries?.get(cluster) ?: cluster
 
     fun candidate(keep: Int): String {
@@ -44,11 +39,7 @@ fun middleEllipsis(text: String, maxWidthPx: Int, widthOf: (String) -> Int): Str
         val suffixClusters = keep - prefixClusters
         var prefixEnd = offsetOf(prefixClusters)
         var suffixStart = offsetOf(clusterCount - suffixClusters)
-        // What BreakIterator considers one cluster depends on the ICU version behind it, and the
-        // one shipped with older Android predates the emoji ZWJ rule -- so a family emoji can
-        // still be cut between its members. Rather than depend on that, drop a joiner left
-        // dangling against the ellipsis and skip any mark stranded at the head of the suffix.
-        // Both only ever shrink the result, so a candidate that fit still fits.
+        // Older ICU versions can split ZWJ sequences, so drop dangling joiners and stranded marks.
         while (prefixEnd > 0 && text[prefixEnd - 1] == '\u200D') prefixEnd--
         while (suffixStart < text.length && text[suffixStart].isStrandedMark()) suffixStart++
         return text.substring(0, prefixEnd) + "…" + text.substring(suffixStart)
@@ -63,7 +54,7 @@ fun middleEllipsis(text: String, maxWidthPx: Int, widthOf: (String) -> Int): Str
     return candidate(low)
 }
 
-/** A joiner, or a mark that renders onto whatever precedes it -- meaningless at the start of a cut. */
+/** A joiner, or a mark that attaches to the character before it. */
 private fun Char.isStrandedMark(): Boolean = this == '\u200D' || when (Character.getType(this)) {
     Character.NON_SPACING_MARK.toInt(),
     Character.COMBINING_SPACING_MARK.toInt(),
@@ -72,28 +63,17 @@ private fun Char.isStrandedMark(): Boolean = this == '\u200D' || when (Character
     else -> false
 }
 
-/**
- * Kept per thread rather than built per call: this runs for every visible row of the Direct Access
- * Mode browser, and constructing a BreakIterator clones ICU's compiled rule data each time.
- * BreakIterator isn't thread-safe, hence one instance per thread rather than a shared singleton.
- */
+/** Creating a BreakIterator is costly and it isn't thread-safe, so one per thread. */
 private val graphemeIterator = object : ThreadLocal<BreakIterator>() {
     override fun initialValue(): BreakIterator = BreakIterator.getCharacterInstance()
 }
 
 /**
- * Every grapheme-cluster boundary in [text], from 0 through its length -- or null when every char
- * is already a cluster of its own, letting the common case skip the ICU pass and the array both.
- *
- * Truncation has to land on a boundary: take()/takeLast() count UTF-16 chars, and one char is not
- * one character on screen. An emoji is a surrogate pair, so an odd cut leaves half of it behind as
- * a replacement glyph; a flag, a skin-toned emoji or a ZWJ sequence spans several code points; and
- * an accent written as a combining mark -- Russian NFD "й"/"ё", Japanese dakuten, Indic vowel signs
- * -- would be sheared off the letter it belongs to.
+ * Every grapheme-cluster boundary in [text], from 0 through its length, or null when every char is
+ * its own cluster.
  */
 private fun graphemeBoundaries(text: String): IntArray? {
-    // Nothing below U+0300 combines and no surrogate comes close to it, so each such char stands
-    // alone. CR is the one exception, since CR LF counts as a single cluster.
+    // Nothing below U+0300 combines, except CR LF.
     if (text.all { it.code < 0x0300 && it != '\r' }) return null
 
     val iterator = graphemeIterator.get() ?: BreakIterator.getCharacterInstance()
@@ -107,23 +87,15 @@ private fun graphemeBoundaries(text: String): IntArray? {
     return boundaries.toIntArray()
 }
 
-/**
- * Like [middleEllipsis], but keeps a filename's extension (from the last '.') fully intact rather
- * than treating it as just more trailing characters up for grabs -- otherwise the binary search
- * has no notion of "extension" and can just as easily land mid-suffix (".md5" clipped to ".m").
- * Only the base name before the extension gets shortened.
- */
+/** Like [middleEllipsis], but only shortens the base name, keeping the extension whole. */
 fun middleEllipsisFilename(name: String, maxWidthPx: Int, widthOf: (String) -> Int): String {
     val dotIndex = name.lastIndexOf('.')
-    // No extension to carve out (or a leading dot with nothing before it, e.g. ".gitignore") --
-    // fall back to plain middle-ellipsis over the whole name.
+    // No extension, or a dotfile like ".gitignore".
     if (dotIndex <= 0) return middleEllipsis(name, maxWidthPx, widthOf)
 
     val base = name.substring(0, dotIndex)
     val extension = name.substring(dotIndex)
     val availableForBase = maxWidthPx - widthOf(extension)
-    // The extension alone doesn't leave any sensible room for the base name -- nothing left to
-    // carve intelligently, so fall back rather than return just the bare extension.
     if (availableForBase <= 0) return middleEllipsis(name, maxWidthPx, widthOf)
 
     return middleEllipsis(base, availableForBase, widthOf) + extension
@@ -142,24 +114,13 @@ fun MiddleEllipsisText(
     val textMeasurer = rememberTextMeasurer()
     val style = LocalTextStyle.current.merge(TextStyle(fontSize = fontSize))
 
-    // Measured via onSizeChanged (the real, final laid-out width), not a BoxWithConstraints read of
-    // incoming constraints -- inside some parents (e.g. Material3's ListItem) that bound doesn't
-    // match this Text's actual width, letting the untruncated tail spill out and get hard-clipped
-    // by real layout instead of our own ellipsis. Starts at 0 until the first size callback arrives.
+    // From onSizeChanged: incoming constraints don't match the real width inside some parents.
     var maxWidthPx by remember { mutableIntStateOf(0) }
-    // Bumped whenever the real Text below reports overflow at the current budget -- TextMeasurer's
-    // standalone measurement doesn't always match the real laid-out width (observed with this app's
-    // variable font), so this self-corrects from the real layout's verdict instead of trusting the
-    // upfront estimate. Keyed on the width too, since a correction earned at one width means
-    // nothing at another (a rotation, or a row recycled into a different column).
+    // TextMeasurer doesn't always agree with the real layout, so overflow shrinks the budget.
     var overflowCorrectionPx by remember(text, maxWidthPx) { mutableIntStateOf(0) }
     var corrections by remember(text, maxWidthPx) { mutableIntStateOf(0) }
     var gaveUp by remember(text, maxWidthPx) { mutableStateOf(false) }
-    // Nothing is painted until the string has stopped changing. The width isn't known on the first
-    // pass and a correction can take another, so painting eagerly meant the name appeared at one
-    // length and then visibly re-truncated itself. Read from the graphicsLayer block, i.e. in the
-    // draw phase -- so flipping it costs a repaint, not a recomposition, and a value settled during
-    // the layout phase is picked up by the very same frame rather than the next one.
+    // Hidden until the string settles, so it doesn't visibly re-truncate.
     var layoutFits by remember(text) { mutableStateOf(false) }
 
     fun fitted(correctionPx: Int): String {
@@ -181,16 +142,11 @@ fun MiddleEllipsisText(
         onTextLayout = { result ->
             layoutFits = !result.didOverflowWidth
             if (maxWidthPx > 0 && result.didOverflowWidth && !gaveUp) {
-                // Never leave it invisible because the two measurements can't be reconciled:
-                // a hair of clipping beats a name that never appears.
+                // A little clipping beats a name that never appears.
                 if (corrections >= MaxOverflowCorrections) {
                     gaveUp = true
                 } else {
-                    // Correct by however much it actually overflowed, rather than by a blind
-                    // fraction of the width -- a one-pixel disagreement between TextMeasurer
-                    // and real layout used to cost an 8% cut, which is what made the
-                    // adjustment big enough to notice. The trailing term guarantees progress
-                    // even if the overflow can't be read off the layout.
+                    // Shrinks by the actual overflow; the extra term guarantees progress.
                     val overflowPx = if (result.lineCount > 0) {
                         (result.getLineRight(0) - maxWidthPx).toInt().coerceAtLeast(0)
                     } else {

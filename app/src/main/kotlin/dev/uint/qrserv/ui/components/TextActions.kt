@@ -37,5 +37,7 @@ fun copyToClipboard(context: Context, text: String, sensitive: Boolean = false, 
         }
     }
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
-    Toast.makeText(context, context.getString(R.string.page_imported_share_clipboard), Toast.LENGTH_SHORT).show()
+    if (Build.VERSION.SDK_INT < 33) {
+        Toast.makeText(context, context.getString(R.string.page_imported_share_clipboard), Toast.LENGTH_SHORT).show()
+    }
 }

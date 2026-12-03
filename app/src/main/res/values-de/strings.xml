@@ -33,9 +33,8 @@
     <string name="page_info_unhandlederror_hint">Zum Teilen der Details gedrückt halten</string>
 
     <string name="page_imported_share_sheet_label">Teilen</string>
+    <string name="page_imported_copy_link_label">Link kopieren</string>
     <string name="page_imported_share_clipboard">Kopiert</string>
-    <string name="page_imported_size">Größe</string>
-    <string name="page_imported_port">Port</string>
     <plurals name="page_imported_archive_morefiles">
         <item quantity="one">+%1$d weitere</item>
         <item quantity="other">+%1$d weitere</item>
@@ -155,6 +154,7 @@
     <string name="dam_browser_refresh">Aktualisieren</string>
     <string name="dam_browser_search_placeholder">Suche</string>
     <string name="dam_browser_search_clear">Suche löschen</string>
+    <string name="dam_browser_search_close">Suche schließen</string>
     <string name="dam_browser_search_noresults_label">Keine Ergebnisse</string>
     <string name="dam_browser_search_noresults_msg">Keine Dateien oder Ordner entsprechen Ihrer Suche</string>
     <string name="dam_browser_file_gone">Diese Datei existiert nicht mehr. Tippen Sie auf „Aktualisieren“.</string>

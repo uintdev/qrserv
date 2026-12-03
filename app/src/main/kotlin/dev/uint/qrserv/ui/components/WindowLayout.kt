@@ -9,6 +9,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
@@ -19,13 +20,9 @@ import java.util.WeakHashMap
 
 @Composable
 fun rememberIsWideScreen(): Boolean {
-    // containerSize/containerDpSize reflects the actual hosting window, unlike
-    // Configuration.screenWidthDp/screenHeightDp which can be stale or mismatched in
-    // multi-window/embedded scenarios.
+    // The real hosting window, unlike Configuration's screen size in multi-window.
     val containerDpSize = LocalWindowInfo.current.containerDpSize
-    // On a foldable opened flat on a table, the hinge runs horizontally and the screen is
-    // effectively split top/bottom -- same reachability problem as a wide/short window, so both
-    // trigger the same adaptive treatment below.
+    // A half-open foldable with a horizontal hinge gets the side-by-side layout too.
     val activity = LocalActivity.current
     val isTabletopPosture by produceState(initialValue = false, activity) {
         if (activity == null) return@produceState
@@ -37,17 +34,22 @@ fun rememberIsWideScreen(): Boolean {
             }
             .collect { value = it }
     }
-    // A width breakpoint (not aspect ratio) -- this needs to stay true for a tablet in portrait
-    // too, which is still comfortably wide despite being taller than it is wide. Covers a phone
-    // rotated to landscape, a tablet in either orientation, and a foldable unfolded to its large
-    // display, all alike.
+    // Side by side only where height is scarce: landscape at medium width and up.
     val windowSizeClass = remember(containerDpSize) {
         WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(
             widthDp = containerDpSize.width.value,
             heightDp = containerDpSize.height.value,
         )
     }
-    return windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) || isTabletopPosture
+    val landscape = containerDpSize.width > containerDpSize.height
+    return (landscape && windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)) || isTabletopPosture
+}
+
+/** Large windows get a larger QR code, still shrunk by [QrDetailsLayout] when space runs short. */
+@Composable
+fun rememberMaxQrSize(): Dp {
+    val size = LocalWindowInfo.current.containerDpSize
+    return if (minOf(size.width, size.height) >= 600.dp) 240.dp else 208.dp
 }
 
 @Composable

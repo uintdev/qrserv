@@ -34,9 +34,8 @@
     <string name="page_info_unhandlederror_hint">Tieni premuto per condividere i dettagli</string>
 
     <string name="page_imported_share_sheet_label">Condividi</string>
+    <string name="page_imported_copy_link_label">Copia link</string>
     <string name="page_imported_share_clipboard">Copiato</string>
-    <string name="page_imported_size">Dimensione</string>
-    <string name="page_imported_port">Porta</string>
     <plurals name="page_imported_archive_morefiles">
         <item quantity="one">+%1$d in più</item>
         <item quantity="many">+%1$d in più</item>
@@ -157,6 +156,7 @@
     <string name="dam_browser_refresh">Aggiorna</string>
     <string name="dam_browser_search_placeholder">Cerca</string>
     <string name="dam_browser_search_clear">Cancella ricerca</string>
+    <string name="dam_browser_search_close">Chiudi ricerca</string>
     <string name="dam_browser_search_noresults_label">Nessun risultato</string>
     <string name="dam_browser_search_noresults_msg">Nessun file o cartella corrisponde alla tua ricerca</string>
     <string name="dam_browser_file_gone">Questo file non esiste più. Tocca Aggiorna per aggiornare l\'elenco.</string>

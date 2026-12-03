@@ -38,9 +38,8 @@
     <string name="page_info_unhandlederror_hint">לחץ והחזק כדי לשתף את הפרטים</string>
 
     <string name="page_imported_share_sheet_label">שתף</string>
+    <string name="page_imported_copy_link_label">העתק קישור</string>
     <string name="page_imported_share_clipboard">הועתק</string>
-    <string name="page_imported_size">גודל</string>
-    <string name="page_imported_port">פורט</string>
     <plurals name="page_imported_archive_morefiles">
         <item quantity="one">+%1$d נוסף</item>
         <item quantity="two">+%1$d נוספים</item>
@@ -161,6 +160,7 @@
     <string name="dam_browser_refresh">רענון</string>
     <string name="dam_browser_search_placeholder">חיפוש</string>
     <string name="dam_browser_search_clear">נקה חיפוש</string>
+    <string name="dam_browser_search_close">סגירת החיפוש</string>
     <string name="dam_browser_search_noresults_label">אין תוצאות</string>
     <string name="dam_browser_search_noresults_msg">אין קבצים או תיקיות התואמים את החיפוש שלך</string>
     <string name="dam_browser_file_gone">קובץ זה כבר לא קיים. הקש על רענון כדי לעדכן את הרשימה.</string>

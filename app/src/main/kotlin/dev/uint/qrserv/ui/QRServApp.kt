@@ -50,16 +50,10 @@ import kotlinx.coroutines.launch
 
 private enum class Screen { MAIN, SETTINGS, DAM_BROWSER, HOTSPOT }
 
-// android.view.animation.BackGestureInterpolator's exact curve (PathInterpolator(0.1, 0.1, 0, 1)):
-// a cubic bezier with control points (0.1, 0.1) and (0, 1), same parameterization as Android's
-// PathInterpolator(x1, y1, x2, y2).
+// Same curve as AOSP's BackGestureInterpolator, PathInterpolator(0.1, 0.1, 0, 1).
 private val BackGestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
 
-/**
- * Plays the same "commit" finish -- position/scale/shadow spring plus the front-loaded fade --
- * that a completed predictive-back gesture plays, but callable directly for a plain back-button
- * tap, which never goes through PredictiveBackHandler's progress Flow at all.
- */
+/** The finish of a committed back gesture, also played for back-button taps. */
 private suspend fun playBackCommitAnimation(
     backProgressAnim: Animatable<Float, AnimationVector1D>,
     commitFadeAnim: Animatable<Float, AnimationVector1D>,
@@ -95,18 +89,13 @@ fun QRServApp(
     val context by rememberUpdatedState(LocalContext.current)
     val uiState by viewModel.uiState.collectAsState()
 
-    // A sharesheet import can start while Settings/DAM browser is active (e.g. resumed via
-    // onNewIntent) -- fall back to MAIN so it doesn't show either screen over an import it didn't
-    // start. Edge-triggered on loading's false->true transition, not a continuous gate -- otherwise
-    // navigating to Settings/DAM browser during an already-running import (which didn't interrupt
-    // either screen) would be suppressed too, stuck showing MAIN until the import finished.
+    // A share-sheet import can start while another screen is open, so return to MAIN. Only on the
+    // false -> true edge, so opening another screen during an import still works.
     LaunchedEffect(uiState.actionButtonLoading) {
         if (uiState.actionButtonLoading) {
             // A band restart or stop is shown on the hotspot screen.
             val onHotspotScreen = screen == Screen.HOTSPOT && (uiState.hotspotStarting || uiState.hotspotStopping)
             if (screen != Screen.MAIN && !onHotspotScreen) screen = Screen.MAIN
-            // Same reasoning as above, but the About dialog isn't part of the screen enum -- it can
-            // be open regardless of `screen` -- so it needs its own guard.
             showAbout = false
         }
     }
@@ -148,20 +137,15 @@ fun QRServApp(
 
     val scope = rememberCoroutineScope()
     val backProgressAnim = remember { Animatable(0f) }
-    // Distinct from backProgressAnim: stays 0 during the live drag and only animates once the
-    // gesture commits, so the fade is part of the finish, not the whole drag.
+    // Stays 0 during the drag; runs only once the gesture commits.
     val commitFadeAnim = remember { Animatable(0f) }
-    // Guards against a second tap (or a lingering cancel spring) launching another animateTo on
-    // the same Animatable, which would cancel the first mid-flight -- including the screen change after it.
+    // A second animateTo would cancel the first, and the screen change after it.
     var isPlayingBackTransition by remember { mutableStateOf(false) }
-    // Frozen snapshot of backProgressAnim.value at commit time. A spring's settling time is fixed
-    // regardless of distance, so animating from the live value would make shallow releases rush;
-    // interpolating from this snapshot via commitFadeAnim's own timeline keeps commit motion consistent.
+    // Progress at release; the commit interpolates from here on commitFadeAnim's timeline so shallow
+    // releases don't rush.
     var commitStartProgress by remember { mutableFloatStateOf(0f) }
 
-    // screen = Screen.MAIN flips PredictiveBackHandler's enabled to false, canceling its own
-    // coroutine -- so resetting these inline right after that assignment risks landing on that
-    // cancellation point. A separate LaunchedEffect keyed on the same value sidesteps the race.
+    // Not reset inline after `screen = MAIN`: that disables PredictiveBackHandler and cancels its coroutine.
     LaunchedEffect(screen) {
         if (screen == Screen.MAIN) {
             backProgressAnim.snapTo(0f)
@@ -172,16 +156,12 @@ fun QRServApp(
 
     PredictiveBackHandler(enabled = screen != Screen.MAIN) { progress ->
         try {
-            // Tracks finger speed at release so the commit spring can inherit it instead of
-            // always starting from rest.
+            // Finger speed at release, carried into the commit spring.
             var lastProgress = 0f
             var lastTimeNanos = System.nanoTime()
             var releaseVelocity = 0f
             progress.collect { event ->
-                // event.swipeEdge is ignored -- this always animates as a left-edge swipe regardless of
-                // where the gesture started. The raw progress is run through BackGestureEasing first (AOSP's
-                // own BackGestureInterpolator does the same), which is why the drag visually "settles" onto
-                // its end state well before your finger reaches the screen edge, rather than tracking linearly.
+                // Always animates as a left-edge swipe, whichever edge the gesture started from.
                 val easedProgress = BackGestureEasing.transform(event.progress)
                 val now = System.nanoTime()
                 val deltaSeconds = (now - lastTimeNanos) / 1_000_000_000f
@@ -192,12 +172,7 @@ fun QRServApp(
                 lastTimeNanos = now
                 backProgressAnim.snapTo(easedProgress)
             }
-            // Gesture committed: the touch can release at any progress short of 1f, so this finishes the
-            // motion smoothly before swapping screens rather than jumping to the end state. Safe to await
-            // directly here since PredictiveBackHandler is still enabled/uncanceled at this point.
-            // DampingRatioLowBouncy matches AOSP's postCommitFlingSpring, meant to overshoot slightly rather
-            // than glide to a stop. Velocity ceiling lowered from 6f -- that much velocity produced an
-            // aggressive overshoot instead of a smooth one.
+            // Higher velocities overshoot too hard.
             val commitVelocity = releaseVelocity.coerceIn(0.5f, 2.5f)
             commitStartProgress = backProgressAnim.value
             playBackCommitAnimation(backProgressAnim, commitFadeAnim, commitVelocity)
@@ -205,32 +180,20 @@ fun QRServApp(
             if (screen == Screen.DAM_BROWSER) viewModel.onImportCanceled()
             screen = Screen.MAIN
         } catch (_: CancellationException) {
-            // Gesture canceled -- springs back rather than snapping. This coroutine is itself being
-            // canceled right now, so the animation must run in a separate scope, or it'd never play.
-            // commitFadeAnim never left 0 during a cancel, so it needs no reset here.
+            // This coroutine is being canceled, so the spring back runs in another scope.
             scope.launch {
                 backProgressAnim.animateTo(0f, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow))
             }
         }
     }
-    // Only the 0/nonzero threshold crossing needs to trigger recomposition -- the continuous value
-    // is read directly inside the graphicsLayer blocks instead, so a live drag (touching these dozens
-    // of times a second) doesn't recompose the whole app every frame.
+    // Progress itself is read in the graphicsLayer blocks, so dragging doesn't recompose.
     val showPeek by remember { derivedStateOf { screen != Screen.MAIN && backProgressAnim.value > 0f } }
 
-    // Mimics the system's predictive-back preview: outgoing screen shrinks/rounds while sliding to
-    // the left edge (pivoting from that edge, not center), lifting off peekScrimModifier's flat
-    // backdrop rather than casting a real shadow. Reading backProgressAnim/commitFadeAnim directly
-    // inside this draw-phase graphicsLayer (rather than hoisted vals) means the Modifier is safe to
-    // build once and reuse -- values still update live on every draw.
+    // Like the system's back preview: the screen shrinks and rounds while sliding right.
     val predictiveBackShape = remember { RoundedCornerShape(28.dp) }
     val predictiveBackModifier = remember {
         Modifier.graphicsLayer {
-            // commitFadeAnim stays at 0 for the entire live drag and only animates once the
-            // gesture is committed.
             val commitProgress = commitFadeAnim.value.coerceIn(0f, 1f)
-            // Live drag tracks backProgressAnim directly; once committed, interpolates from the frozen
-            // commitStartProgress snapshot (see above) via commitProgress's own timeline instead.
             val backProgress = if (commitProgress > 0f) {
                 commitStartProgress + (1f - commitStartProgress) * commitProgress
             } else {
@@ -240,76 +203,52 @@ fun QRServApp(
             val scale = 1f - backProgress * 0.1f
             scaleX = scale
             scaleY = scale
-            // Small on purpose -- just enough of a gap on the left edge to peek the destination
-            // screen (peekBackgroundModifier below) underneath, not a wide reveal.
             val dragShift = backProgress * (size.width * 0.12f)
-            // On commit, a further short push onward (continuing the same direction it was
-            // dragged) as it fades, rather than stopping dead where the drag left it.
             val commitFlick = commitProgress * (size.width * 0.18f)
             translationX = dragShift + commitFlick
-            // Fixed corner radius (not animated in) avoids re-tessellating the clip outline every frame.
-            // No shadowElevation -- depth comes from peekScrimModifier's flat backdrop instead of a real
-            // drop shadow.
+            // Fixed radius, so the clip outline isn't rebuilt every frame.
             shape = predictiveBackShape
             clip = true
-            // Light front-load -- snappier than a fully linear fade, without flickering.
             alpha = (1f - commitProgress * 1.4f).coerceAtLeast(0f)
         }
     }
 
-    // The screen being backed out *to* also shrinks slightly as you drag -- both layers receding
-    // together reads as real depth, ending up smaller than the foreground at the same point.
+    // The screen underneath also shrinks a little while dragging.
     val peekBackgroundModifier = remember {
         Modifier.graphicsLayer {
             val commitProgress = commitFadeAnim.value.coerceIn(0f, 1f)
-            // Same frozen-snapshot reasoning as commitStartProgress above.
             val backProgress = if (commitProgress > 0f) {
                 commitStartProgress + (1f - commitStartProgress) * commitProgress
             } else {
                 backProgressAnim.value
             }
-            // Anchored to the left edge (matching the foreground's shift) so this fills the gap left
-            // behind, rather than uniformly shrinking from center which read as a generic dim.
             transformOrigin = TransformOrigin(0f, 0.5f)
             val dragShrink = backProgress * 0.14f
-            // Smoothly resizes back to its original full size once the gesture is committed,
-            // rather than staying shrunk at whatever the drag happened to leave it at.
             val scale = 1f - dragShrink * (1f - commitProgress)
             scaleX = scale
             scaleY = scale
             val peekShift = size.width * 0.03f
             val dragOffset = (1f - backProgress) * peekShift
-            // Same commit-driven resolution as the scale above, so position and size finish
-            // settling together.
             translationX = -dragOffset * (1f - commitProgress)
         }
     }
-    // Matches the system's own scrim: noticeably heavier in dark theme than in light theme,
-    // rather than one flat intensity regardless of which palette is active.
+    // Heavier in dark theme, like the system's scrim.
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val maxScrimAlpha = if (isDarkTheme) 0.275f else 0.125f
-    // Alpha applied via graphicsLayer (draw-phase, deferred) rather than Color.copy(alpha=...),
-    // which would be a composition-time read and recompose the whole app every frame.
     val peekScrimModifier = remember(maxScrimAlpha) {
         Modifier
             .graphicsLayer {
-                // Fixed at maxScrimAlpha during the drag -- not tied to backProgressAnim, so only the sizes
-                // change while dragging, not the backdrop. Clears once committed, deliberately slower than
-                // predictiveBackModifier's own fade so the backdrop lingers a beat after the foreground has
-                // already faded, rather than both clearing in lockstep.
+                // Constant while dragging; clears more slowly than the screen fades.
                 val commitProgress = commitFadeAnim.value.coerceIn(0f, 1f)
                 alpha = ((1f - commitProgress) * maxScrimAlpha).coerceAtLeast(0f)
             }
             .background(Color.Black)
     }
 
-    // Shared by SettingsScreen's onBack and DamBrowserScreen's onCancel -- a button tap plays the
-    // same commit transition as a swipe, always from the left, guarded against double-taps.
+    // Back buttons play the same transition as a committed swipe.
     fun playButtonBackTransition(onSettled: () -> Unit) {
         if (isPlayingBackTransition) return
         isPlayingBackTransition = true
-        // A button tap has no prior drag at all, so this always starts the commit motion from
-        // scratch -- same as a swipe committed the instant it crossed the edge.
         commitStartProgress = 0f
         scope.launch {
             playBackCommitAnimation(backProgressAnim, commitFadeAnim)
@@ -317,14 +256,10 @@ fun QRServApp(
         }
     }
 
-    // Each screen owns its own Scaffold/TopAppBar and handles insets itself -- this outer one is
-    // just a shared background, so it shouldn't reserve space for system bars too (double-up).
+    // Each screen handles its own insets.
     Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            // Single always-present composition for both "at rest" and "peeking" states -- previously two
-            // separate MainScreen call sites, which meant a back transition mounted a brand-new instance
-            // right as the old one's fade/scrim reached fully invisible, showing up as a brief black flash
-            // where only the swap itself was visible.
+            // Always composed, so the back transition doesn't remount it and flash.
             MainScreen(
                 viewModel = viewModel,
                 modifier = Modifier.padding(padding).then(if (showPeek) peekBackgroundModifier else Modifier),
@@ -363,8 +298,6 @@ fun QRServApp(
                         viewModel.onDirectAccessFileChosen(path)
                     },
                     onCancel = {
-                        // Only reached when goUpOrCancel() is already at the browser's root -- i.e. genuinely
-                        // exiting rather than navigating up a folder in place.
                         playButtonBackTransition {
                             viewModel.onImportCanceled()
                             screen = Screen.MAIN

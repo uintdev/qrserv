@@ -142,7 +142,7 @@ androidComponents {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
 
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
@@ -171,10 +171,10 @@ dependencies {
     // Android's own org.json is a stub in local unit tests. This is Android's implementation, from AOSP, rather
     // than the reference org.json, which differs in places (e.g. optString on a JSON null).
     testImplementation("com.vaadin.external.google:android-json:0.0.20131108.vaadin1")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    debugImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

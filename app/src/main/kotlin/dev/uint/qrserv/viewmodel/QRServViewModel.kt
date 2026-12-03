@@ -75,6 +75,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -1124,12 +1125,23 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(zipCompression = compression) }
     }
 
-    fun setThemeMode(mode: ThemeMode) {
+    private var themeChange: Job? = null
+
+    /** [after] lets a closing dialog finish first, as its window can't change theme with the app's. */
+    fun setThemeMode(mode: ThemeMode, after: Duration = Duration.ZERO) {
         Preferences.writeString(Preferences.PREF_THEME_MODE, mode.name)
-        _uiState.update { it.copy(themeMode = mode) }
+        applyThemeMode(mode, after)
     }
 
-    fun restoreDefaults() {
+    private fun applyThemeMode(mode: ThemeMode, after: Duration) {
+        themeChange?.cancel()
+        themeChange = viewModelScope.launch {
+            delay(after)
+            _uiState.update { it.copy(themeMode = mode) }
+        }
+    }
+
+    fun restoreDefaults(themeAfter: Duration = Duration.ZERO) {
         Preferences.clearSettings()
         _uiState.update {
             it.copy(
@@ -1140,9 +1152,9 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                 hotspotBand = null,
                 idleStopMinutes = DEFAULT_IDLE_STOP_MINUTES,
                 savedPort = 0,
-                themeMode = ThemeMode.SYSTEM,
             )
         }
+        applyThemeMode(ThemeMode.SYSTEM, themeAfter)
         postToast(R.string.settings_general_defaults_success)
     }
 

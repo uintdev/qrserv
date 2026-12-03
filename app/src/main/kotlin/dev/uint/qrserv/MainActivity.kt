@@ -16,11 +16,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.runtime.SideEffect
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.net.toUri
@@ -151,12 +154,15 @@ class MainActivity : ComponentActivity() {
             // windowLightStatusBar/windowLightNavigationBar in themes.xml are static, resolved once
             // at window creation -- they never react to a mid-session theme switch, so this keeps them live.
             val view = LocalView.current
-            SideEffect {
-                val insetsController = WindowCompat.getInsetsController(window, view)
-                insetsController.isAppearanceLightStatusBars = !darkTheme
-                insetsController.isAppearanceLightNavigationBars = !darkTheme
-            }
+            val configuration = LocalConfiguration.current
             QRServTheme(darkTheme = darkTheme) {
+                val shownDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                DisposableEffect(shownDarkTheme, configuration) {
+                    val insetsController = WindowCompat.getInsetsController(window, view)
+                    insetsController.isAppearanceLightStatusBars = !shownDarkTheme
+                    insetsController.isAppearanceLightNavigationBars = !shownDarkTheme
+                    onDispose {}
+                }
                 QRServApp(
                     viewModel = viewModel,
                     onOpenSafPicker = ::openSafPicker,
@@ -407,11 +413,8 @@ private inline fun <T> readExtras(intent: Intent, read: Intent.() -> T): T? =
     }
 
 /**
- * Whether a URI handed over by another app is one this app is willing to open. ContentResolver
- * resolves file:// and android.resource:// just as happily as content://, and the StrictMode guard
- * that's meant to stop an app passing out a file:// URI runs in the *sender's* process -- nothing
- * enforces it here. Without this, any app willing to relax its own VM policy could point QRServ at
- * a file it can't read itself and have it copied out and served on the network under QRServ's uid.
+ * Only content:// URIs. ContentResolver also opens file:// ones, and nothing on this side stops
+ * another app pointing QRServ at a file only QRServ can read, which would then be served.
  */
 private fun isAcceptableShareUri(uri: Uri): Boolean =
     uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)

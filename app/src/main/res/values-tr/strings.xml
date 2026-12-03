@@ -33,9 +33,8 @@
     <string name="page_info_unhandlederror_hint">Ayrıntıları paylaşmak için basılı tutun</string>
 
     <string name="page_imported_share_sheet_label">Paylaş</string>
+    <string name="page_imported_copy_link_label">Bağlantıyı kopyala</string>
     <string name="page_imported_share_clipboard">Kopyalandı</string>
-    <string name="page_imported_size">Boyut</string>
-    <string name="page_imported_port">Port</string>
     <plurals name="page_imported_archive_morefiles">
         <item quantity="one">+%1$d daha</item>
         <item quantity="other">+%1$d daha</item>
@@ -155,6 +154,7 @@
     <string name="dam_browser_refresh">Yenile</string>
     <string name="dam_browser_search_placeholder">Ara</string>
     <string name="dam_browser_search_clear">Aramayı temizle</string>
+    <string name="dam_browser_search_close">Aramayı kapat</string>
     <string name="dam_browser_search_noresults_label">Sonuç yok</string>
     <string name="dam_browser_search_noresults_msg">Aramanızla eşleşen dosya veya klasör yok</string>
     <string name="dam_browser_file_gone">Bu dosya artık mevcut değil. Listeyi güncellemek için Yenile\'ye dokunun.</string>

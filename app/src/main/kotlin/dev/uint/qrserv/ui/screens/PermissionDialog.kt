@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,7 +44,7 @@ fun PermissionDialog(
             tonalElevation = AlertDialogDefaults.TonalElevation,
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
-                Text(title, style = MaterialTheme.typography.headlineSmall)
+                Text(title, style = MaterialTheme.typography.headlineSmallEmphasized)
                 Spacer(Modifier.height(16.dp))
                 Text(text, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(20.dp))
@@ -52,10 +53,10 @@ fun PermissionDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End),
                 ) {
                     val buttonPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                    TextButton(onClick = onDismiss, contentPadding = buttonPadding) {
+                    TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes(), contentPadding = buttonPadding) {
                         Text(dismissLabel)
                     }
-                    TextButton(onClick = onConfirm, contentPadding = buttonPadding) {
+                    TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes(), contentPadding = buttonPadding) {
                         Text(confirmLabel)
                     }
                 }

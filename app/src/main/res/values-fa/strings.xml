@@ -33,9 +33,8 @@
     <string name="page_info_unhandlederror_hint">برای هم‌رسانی جزئیات، لمس کرده و نگه دارید</string>
 
     <string name="page_imported_share_sheet_label">هم‌رسانی</string>
+    <string name="page_imported_copy_link_label">رونویسی پیوند</string>
     <string name="page_imported_share_clipboard">رونویسی شد</string>
-    <string name="page_imported_size">اندازه</string>
-    <string name="page_imported_port">پورت</string>
     <plurals name="page_imported_archive_morefiles">
         <item quantity="one">+%1$d مورد دیگر</item>
         <item quantity="other">+%1$d مورد دیگر</item>
@@ -155,6 +154,7 @@
     <string name="dam_browser_refresh">تازه‌سازی</string>
     <string name="dam_browser_search_placeholder">جستجو</string>
     <string name="dam_browser_search_clear">پاک کردن جستجو</string>
+    <string name="dam_browser_search_close">بستن جستجو</string>
     <string name="dam_browser_search_noresults_label">بدون نتیجه</string>
     <string name="dam_browser_search_noresults_msg">هیچ فایل یا پوشه‌ای با جستجوی شما مطابقت ندارد</string>
     <string name="dam_browser_file_gone">این فایل دیگر وجود ندارد. برای به‌روزرسانی فهرست، تازه‌سازی را لمس کنید.</string>
