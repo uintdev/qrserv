@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.uint.qrserv.ui.components.ProvideAppHaptics
 import dev.uint.qrserv.ui.screens.AboutDialog
 import dev.uint.qrserv.ui.screens.DamBrowserScreen
 import dev.uint.qrserv.ui.screens.HotspotPermissionDialog
@@ -256,89 +257,92 @@ fun QRServApp(
         }
     }
 
-    // Each screen handles its own insets.
-    Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { padding ->
-        Box(modifier = Modifier.fillMaxSize()) {
-            // Always composed, so the back transition doesn't remount it and flash.
-            MainScreen(
-                viewModel = viewModel,
-                modifier = Modifier.padding(padding).then(if (showPeek) peekBackgroundModifier else Modifier),
-                onOpenSettings = { if (screen == Screen.MAIN) screen = Screen.SETTINGS },
-                onOpenAbout = { if (screen == Screen.MAIN) showAbout = true },
-                onOpenHotspot = { if (screen == Screen.MAIN) screen = Screen.HOTSPOT },
-                onHotspotScreenDue = {
-                    screen = Screen.HOTSPOT
-                    viewModel.hotspot.onHotspotScreenOpened()
-                },
-            )
-            if (showPeek) {
-                Box(modifier = Modifier.fillMaxSize().then(peekScrimModifier))
-            }
-            when (screen) {
-                Screen.MAIN -> Unit
-                Screen.SETTINGS -> SettingsScreen(
+    val hapticsEnabled = remember(viewModel) { { viewModel.uiState.value.hapticsEnabled } }
+    ProvideAppHaptics(hapticsEnabled) {
+        // Each screen handles its own insets.
+        Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { padding ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                // Always composed, so the back transition doesn't remount it and flash.
+                MainScreen(
                     viewModel = viewModel,
-                    modifier = Modifier.padding(padding).then(predictiveBackModifier),
-                    onBack = {
-                        playButtonBackTransition {
+                    modifier = Modifier.padding(padding).then(if (showPeek) peekBackgroundModifier else Modifier),
+                    onOpenSettings = { if (screen == Screen.MAIN) screen = Screen.SETTINGS },
+                    onOpenAbout = { if (screen == Screen.MAIN) showAbout = true },
+                    onOpenHotspot = { if (screen == Screen.MAIN) screen = Screen.HOTSPOT },
+                    onHotspotScreenDue = {
+                        screen = Screen.HOTSPOT
+                        viewModel.hotspot.onHotspotScreenOpened()
+                    },
+                )
+                if (showPeek) {
+                    Box(modifier = Modifier.fillMaxSize().then(peekScrimModifier))
+                }
+                when (screen) {
+                    Screen.MAIN -> Unit
+                    Screen.SETTINGS -> SettingsScreen(
+                        viewModel = viewModel,
+                        modifier = Modifier.padding(padding).then(predictiveBackModifier),
+                        onBack = {
+                            playButtonBackTransition {
+                                screen = Screen.MAIN
+                            }
+                        },
+                    )
+                    Screen.HOTSPOT -> HotspotScreen(
+                        viewModel = viewModel,
+                        modifier = Modifier.padding(padding).then(predictiveBackModifier),
+                        onBack = { playButtonBackTransition { screen = Screen.MAIN } },
+                    )
+                    Screen.DAM_BROWSER -> DamBrowserScreen(
+                        viewModel = viewModel,
+                        modifier = Modifier.padding(padding).then(predictiveBackModifier),
+                        onFileChosen = { path ->
                             screen = Screen.MAIN
-                        }
-                    },
-                )
-                Screen.HOTSPOT -> HotspotScreen(
-                    viewModel = viewModel,
-                    modifier = Modifier.padding(padding).then(predictiveBackModifier),
-                    onBack = { playButtonBackTransition { screen = Screen.MAIN } },
-                )
-                Screen.DAM_BROWSER -> DamBrowserScreen(
-                    viewModel = viewModel,
-                    modifier = Modifier.padding(padding).then(predictiveBackModifier),
-                    onFileChosen = { path ->
-                        screen = Screen.MAIN
-                        viewModel.onDirectAccessFileChosen(path)
-                    },
-                    onCancel = {
-                        playButtonBackTransition {
-                            viewModel.onImportCanceled()
-                            screen = Screen.MAIN
-                        }
-                    },
-                )
-            }
+                            viewModel.onDirectAccessFileChosen(path)
+                        },
+                        onCancel = {
+                            playButtonBackTransition {
+                                viewModel.onImportCanceled()
+                                screen = Screen.MAIN
+                            }
+                        },
+                    )
+                }
 
-            if (showAbout) {
-                AboutDialog(onDismiss = { showAbout = false })
-            }
-            uiState.hotspotDialog?.let { dialog ->
-                HotspotPermissionDialog(
-                    dialog = dialog,
-                    onDismiss = viewModel.hotspot::onHotspotDialogDismissed,
-                    onContinue = {
-                        viewModel.hotspot.onHotspotDialogContinue()
-                        onLaunchNearbyPrompt()
-                    },
-                    onOpenSettings = { onOpenAppSettings(viewModel.hotspot::onAppSettingsMissing) },
-                )
-            }
-            uiState.localNetworkDialog?.let { dialog ->
-                LocalNetworkPermissionDialog(
-                    dialog = dialog,
-                    onDismiss = viewModel::onLocalNetworkDialogDismissed,
-                    onContinue = {
-                        viewModel.onLocalNetworkDialogContinue()
-                        onLaunchLocalNetworkPrompt()
-                    },
-                    onOpenSettings = { onOpenAppSettings(viewModel::onLocalNetworkSettingsMissing) },
-                )
-            }
-            if (uiState.notificationPermissionPending) {
-                NotificationPermissionDialog(
-                    onDismiss = viewModel::onNotificationDialogDismissed,
-                    onContinue = {
-                        viewModel.onNotificationPermissionRequested()
-                        onRequestNotificationPermission()
-                    },
-                )
+                if (showAbout) {
+                    AboutDialog(onDismiss = { showAbout = false })
+                }
+                uiState.hotspotDialog?.let { dialog ->
+                    HotspotPermissionDialog(
+                        dialog = dialog,
+                        onDismiss = viewModel.hotspot::onHotspotDialogDismissed,
+                        onContinue = {
+                            viewModel.hotspot.onHotspotDialogContinue()
+                            onLaunchNearbyPrompt()
+                        },
+                        onOpenSettings = { onOpenAppSettings(viewModel.hotspot::onAppSettingsMissing) },
+                    )
+                }
+                uiState.localNetworkDialog?.let { dialog ->
+                    LocalNetworkPermissionDialog(
+                        dialog = dialog,
+                        onDismiss = viewModel::onLocalNetworkDialogDismissed,
+                        onContinue = {
+                            viewModel.onLocalNetworkDialogContinue()
+                            onLaunchLocalNetworkPrompt()
+                        },
+                        onOpenSettings = { onOpenAppSettings(viewModel::onLocalNetworkSettingsMissing) },
+                    )
+                }
+                if (uiState.notificationPermissionPending) {
+                    NotificationPermissionDialog(
+                        onDismiss = viewModel::onNotificationDialogDismissed,
+                        onContinue = {
+                            viewModel.onNotificationPermissionRequested()
+                            onRequestNotificationPermission()
+                        },
+                    )
+                }
             }
         }
     }

@@ -70,6 +70,8 @@ import dev.uint.qrserv.ui.components.qrCardShape
 import dev.uint.qrserv.ui.components.QrCodeImage
 import dev.uint.qrserv.ui.components.QrDetailsLayout
 import dev.uint.qrserv.ui.components.copyToClipboard
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import dev.uint.qrserv.ui.components.rememberAppHaptics
 import dev.uint.qrserv.ui.components.rememberIsWideScreen
 import dev.uint.qrserv.ui.components.rememberMaxQrSize
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
@@ -231,6 +233,7 @@ private fun HotspotDetailsList(
     onStop: () -> Unit,
 ) {
     val context = LocalContext.current
+    val haptics = rememberAppHaptics()
     val colors: @Composable () -> ListItemColors = { ListItemDefaults.segmentedColors(containerColor = subtleContainerColor()) }
     val hasPassword = info.security != dev.uint.qrserv.net.HotspotSecurity.OPEN
     val securityName = info.securityName ?: stringResource(R.string.hotspot_security_open)
@@ -306,7 +309,10 @@ private fun HotspotDetailsList(
         }
         Spacer(Modifier.size(if (compact) 8.dp else 16.dp))
         OutlinedButton(
-            onClick = onStop,
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                onStop()
+            },
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth(),
             contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight, hasStartIcon = true),

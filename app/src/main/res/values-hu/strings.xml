@@ -201,6 +201,8 @@
     <string name="settings_client_zip_normal">Normál</string>
     <string name="settings_subheading_general">Általános</string>
     <string name="settings_general_theme_list_title">Téma</string>
+    <string name="settings_general_haptics_list_title">Haptikus visszajelzés</string>
+    <string name="settings_general_haptics_list_subtitle">Rezgés másoláskor, kapcsoláskor stb.</string>
     <string name="settings_general_theme_option_system">Rendszer alapértelmezett</string>
     <string name="settings_general_theme_option_dark">Sötét</string>
     <string name="settings_general_theme_option_light">Világos</string>

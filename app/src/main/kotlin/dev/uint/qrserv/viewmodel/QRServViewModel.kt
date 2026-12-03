@@ -259,6 +259,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                 damBuildIneligible = !damEligible,
                 damDeviceUnsupported = damEligible && !damSupported,
                 themeMode = themeMode,
+                hapticsEnabled = Preferences.readBool(Preferences.PREF_HAPTICS, default = true),
                 vpnLockdown = NetworkUtils.isVpnLockdownEnabled(application),
             )
         }
@@ -1120,6 +1121,12 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(fiuEnabled = newValue) }
     }
 
+    fun toggleHaptics() {
+        val newValue = !_uiState.value.hapticsEnabled
+        Preferences.writeBool(Preferences.PREF_HAPTICS, newValue)
+        _uiState.update { it.copy(hapticsEnabled = newValue) }
+    }
+
     fun setZipCompression(compression: ZipCompression) {
         Preferences.writeString(Preferences.PREF_ZIP_COMPRESSION, compression.name)
         _uiState.update { it.copy(zipCompression = compression) }
@@ -1152,6 +1159,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                 hotspotBand = null,
                 idleStopMinutes = DEFAULT_IDLE_STOP_MINUTES,
                 savedPort = 0,
+                hapticsEnabled = true,
             )
         }
         applyThemeMode(ThemeMode.SYSTEM, themeAfter)

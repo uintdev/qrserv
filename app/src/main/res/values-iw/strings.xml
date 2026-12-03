@@ -209,6 +209,8 @@
     <string name="settings_client_zip_normal">רגילה</string>
     <string name="settings_subheading_general">כללי</string>
     <string name="settings_general_theme_list_title">ערכת נושא</string>
+    <string name="settings_general_haptics_list_title">משוב רטט</string>
+    <string name="settings_general_haptics_list_subtitle">רטט בהעתקה, בהחלפת מתגים ועוד</string>
     <string name="settings_general_theme_option_system">ברירת מחדל של המערכת</string>
     <string name="settings_general_theme_option_dark">כהה</string>
     <string name="settings_general_theme_option_light">בהיר</string>

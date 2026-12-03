@@ -202,6 +202,8 @@
     <string name="settings_client_zip_normal">Normal</string>
     <string name="settings_subheading_general">General</string>
     <string name="settings_general_theme_list_title">Theme</string>
+    <string name="settings_general_haptics_list_title">Haptic feedback</string>
+    <string name="settings_general_haptics_list_subtitle">Vibrate on copy, toggles and more</string>
     <string name="settings_general_theme_option_system">System default</string>
     <string name="settings_general_theme_option_dark">Dark</string>
     <string name="settings_general_theme_option_light">Light</string>

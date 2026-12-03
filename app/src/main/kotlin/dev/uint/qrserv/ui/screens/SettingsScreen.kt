@@ -1,6 +1,7 @@
 package dev.uint.qrserv.ui.screens
 
 import android.os.Build
+import android.os.Vibrator
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
@@ -49,12 +50,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -67,25 +69,26 @@ import androidx.compose.ui.unit.dp
 import dev.uint.qrserv.BuildConfig
 import dev.uint.qrserv.R
 import dev.uint.qrserv.data.IdleStopOptions
-import dev.uint.qrserv.data.ZipCompression
 import dev.uint.qrserv.data.ThemeMode
+import dev.uint.qrserv.data.ZipCompression
 import dev.uint.qrserv.net.HotspotBand
 import dev.uint.qrserv.net.labelRes
 import dev.uint.qrserv.ui.components.AppSegmentedListItem
 import dev.uint.qrserv.ui.components.BackNavigationIcon
 import dev.uint.qrserv.ui.components.SmallWavyProgressIndicator
 import dev.uint.qrserv.ui.components.openLink
-import dev.uint.qrserv.ui.theme.recessedGroupColor
+import dev.uint.qrserv.ui.components.rememberAppHaptics
 import dev.uint.qrserv.ui.theme.ReducedDialogScrim
+import dev.uint.qrserv.ui.theme.recessedGroupColor
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
-import dev.uint.qrserv.util.openAppLanguageSettings
 import dev.uint.qrserv.util.ManifestUtils
 import dev.uint.qrserv.util.RELEASES_URL
 import dev.uint.qrserv.util.UpdateCheckFailure
 import dev.uint.qrserv.util.UpdateCheckResult
 import dev.uint.qrserv.util.UpdateCheckState
+import dev.uint.qrserv.util.openAppLanguageSettings
 import dev.uint.qrserv.viewmodel.QRServViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -107,6 +110,13 @@ fun SettingsScreen(
     val context = LocalContext.current
     // The GitHub version only, told apart from the Play version the same way About does.
     val canCheckForUpdates = remember { ManifestUtils.hasManageExternalStorageInManifest(context) }
+    val canVibrate = remember { context.getSystemService(Vibrator::class.java)?.hasVibrator() == true }
+    val haptics = rememberAppHaptics()
+
+    fun toggle(wasOn: Boolean, action: () -> Unit) {
+        action()
+        haptics.performHapticFeedback(if (wasOn) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+    }
 
     DisposableEffect(viewModel) {
         onDispose { viewModel.cancelUpdateCheck() }
@@ -181,12 +191,12 @@ fun SettingsScreen(
                     colors = groupItemColors,
                 ) { Text(stringResource(R.string.settings_server_port_list_title)) }
                 AppSegmentedListItem(
-                    onClick = { viewModel.toggleAllInterfaces() },
+                    onClick = { toggle(uiState.allInterfacesEnabled, viewModel::toggleAllInterfaces) },
                     supportingContent = { Text(stringResource(R.string.settings_server_allinterfaces_list_subtitle)) },
                     trailingContent = {
                         SettingsSwitch(
                             checked = uiState.allInterfacesEnabled,
-                            onCheckedChange = { viewModel.toggleAllInterfaces() },
+                            onCheckedChange = { toggle(uiState.allInterfacesEnabled, viewModel::toggleAllInterfaces) },
                         )
                     },
                     shapes = ListItemDefaults.segmentedShapes(1, 3),
@@ -238,7 +248,7 @@ fun SettingsScreen(
                     else -> null
                 }
                 AppSegmentedListItem(
-                    onClick = { viewModel.toggleDam() },
+                    onClick = { toggle(uiState.damEnabled, viewModel::toggleDam) },
                     enabled = damUnavailableRes == null,
                     supportingContent = {
                         Text(
@@ -256,7 +266,7 @@ fun SettingsScreen(
                     trailingContent = {
                         SettingsSwitch(
                             checked = uiState.damEnabled,
-                            onCheckedChange = { viewModel.toggleDam() },
+                            onCheckedChange = { toggle(uiState.damEnabled, viewModel::toggleDam) },
                             enabled = damUnavailableRes == null,
                         )
                     },
@@ -264,12 +274,12 @@ fun SettingsScreen(
                     colors = groupItemColors,
                 ) { Text(stringResource(R.string.settings_client_dam_list_title)) }
                 AppSegmentedListItem(
-                    onClick = { viewModel.toggleFiu() },
+                    onClick = { toggle(uiState.fiuEnabled, viewModel::toggleFiu) },
                     supportingContent = { Text(stringResource(R.string.settings_client_fiu_list_subtitle)) },
                     trailingContent = {
                         SettingsSwitch(
                             checked = uiState.fiuEnabled,
-                            onCheckedChange = { viewModel.toggleFiu() },
+                            onCheckedChange = { toggle(uiState.fiuEnabled, viewModel::toggleFiu) },
                         )
                     },
                     shapes = ListItemDefaults.segmentedShapes(1, 3),
@@ -288,7 +298,8 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_subheading_general))
             SettingsGroup {
                 val showLanguage = Build.VERSION.SDK_INT >= 33
-                val updateIndex = if (showLanguage) 2 else 1
+                val hapticsIndex = if (showLanguage) 2 else 1
+                val updateIndex = hapticsIndex + if (canVibrate) 1 else 0
                 val generalCount = updateIndex + if (canCheckForUpdates) 2 else 1
                 AppSegmentedListItem(
                     onClick = { showThemeDialog = true },
@@ -303,6 +314,20 @@ fun SettingsScreen(
                         shapes = ListItemDefaults.segmentedShapes(1, generalCount),
                         colors = groupItemColors,
                     ) { Text(stringResource(R.string.settings_general_language_list_title)) }
+                }
+                if (canVibrate) {
+                    AppSegmentedListItem(
+                        onClick = { toggle(uiState.hapticsEnabled, viewModel::toggleHaptics) },
+                        supportingContent = { Text(stringResource(R.string.settings_general_haptics_list_subtitle)) },
+                        trailingContent = {
+                            SettingsSwitch(
+                                checked = uiState.hapticsEnabled,
+                                onCheckedChange = { toggle(uiState.hapticsEnabled, viewModel::toggleHaptics) },
+                            )
+                        },
+                        shapes = ListItemDefaults.segmentedShapes(hapticsIndex, generalCount),
+                        colors = groupItemColors,
+                    ) { Text(stringResource(R.string.settings_general_haptics_list_title)) }
                 }
                 if (canCheckForUpdates) {
                     val checking = updateCheck == UpdateCheckState.Checking
@@ -412,6 +437,7 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                         viewModel.restoreDefaults(themeAfter = DialogExitDuration)
                         showRestoreConfirm = false
                     },
@@ -610,6 +636,7 @@ private fun <T> ChoiceDialog(
     description: (@Composable (T) -> String)? = null,
     note: String? = null,
 ) {
+    val haptics = rememberAppHaptics()
     BasicAlertDialog(onDismissRequest = onDismiss) {
         ReducedDialogScrim()
         Surface(
@@ -634,6 +661,7 @@ private fun <T> ChoiceDialog(
                             selected = selected,
                             onClick = {
                                 if (!selected) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                     onSelect(option)
                                     onDismiss()
                                 }

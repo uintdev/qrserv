@@ -128,6 +128,7 @@ data class AppUiState(
     /** Raw exception detail shown (and copyable) on [PageType.UNHANDLED_ERROR]. */
     val errorDetail: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val hapticsEnabled: Boolean = true,
     /** Null when following the system. */
     val appLanguage: String? = null,
     val notificationPermissionPending: Boolean = false,

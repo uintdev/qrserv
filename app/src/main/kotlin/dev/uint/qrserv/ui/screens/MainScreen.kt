@@ -109,6 +109,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -151,6 +152,7 @@ import dev.uint.qrserv.ui.components.TonalIconButton
 import dev.uint.qrserv.ui.components.copyToClipboard
 import dev.uint.qrserv.ui.components.hotspotNote
 import dev.uint.qrserv.ui.components.qrCardShape
+import dev.uint.qrserv.ui.components.rememberAppHaptics
 import dev.uint.qrserv.ui.components.rememberIsWideScreen
 import dev.uint.qrserv.ui.components.rememberMaxQrSize
 import dev.uint.qrserv.ui.components.selectableMenuItemColors
@@ -877,6 +879,7 @@ private fun FabRow(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen
     val shutdownLabel = stringResource(R.string.fab_shutdownserver_label)
     val shareLabel = stringResource(R.string.page_imported_share_sheet_label)
     val copyLabel = stringResource(R.string.page_imported_copy_link_label)
+    val haptics = rememberAppHaptics()
     val importFab = @Composable {
         ActionTooltip(selectFileLabel, tooltipPosition) {
             FilledIconButton(
@@ -903,7 +906,10 @@ private fun FabRow(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen
     val stopButton = @Composable {
         ActionTooltip(shutdownLabel, tooltipPosition) {
             FilledIconButton(
-                onClick = { viewModel.onShutdownClicked() },
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    viewModel.onShutdownClicked()
+                },
                 shapes = IconButtonDefaults.shapes(),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,

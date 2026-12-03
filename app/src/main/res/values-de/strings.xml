@@ -201,6 +201,8 @@
     <string name="settings_client_zip_normal">Normal</string>
     <string name="settings_subheading_general">Allgemein</string>
     <string name="settings_general_theme_list_title">Design</string>
+    <string name="settings_general_haptics_list_title">Haptisches Feedback</string>
+    <string name="settings_general_haptics_list_subtitle">Vibrieren beim Kopieren, Umschalten usw.</string>
     <string name="settings_general_theme_option_system">Systemstandard</string>
     <string name="settings_general_theme_option_dark">Dunkel</string>
     <string name="settings_general_theme_option_light">Hell</string>
