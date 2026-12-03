@@ -1,14 +1,19 @@
 package dev.uint.qrserv.ui.screens
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,48 +21,31 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.WifiTethering
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Lan
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.ListItemColors
-import androidx.compose.ui.graphics.vector.ImageVector
-import dev.uint.qrserv.ui.components.AppSegmentedListItem
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.VerticalFloatingToolbar
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.onClick
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lan
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PortableWifiOff
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
@@ -65,61 +53,73 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SignalWifiOff
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TimerOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WifiLock
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
-import dev.uint.qrserv.ui.components.MenuGroup
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.VerticalFloatingToolbar
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -133,26 +133,28 @@ import dev.uint.qrserv.data.AppUiState
 import dev.uint.qrserv.data.ImportProgress
 import dev.uint.qrserv.data.PageType
 import dev.uint.qrserv.net.HotspotFailure
+import dev.uint.qrserv.server.shareUrl
+import dev.uint.qrserv.ui.components.AppSegmentedListItem
 import dev.uint.qrserv.ui.components.DetailsCardMaxWidth
 import dev.uint.qrserv.ui.components.HotspotButton
 import dev.uint.qrserv.ui.components.HotspotOption
 import dev.uint.qrserv.ui.components.KeepScreenOn
 import dev.uint.qrserv.ui.components.MenuCheckIcon
+import dev.uint.qrserv.ui.components.MenuGroup
 import dev.uint.qrserv.ui.components.MiddleEllipsisText
-import dev.uint.qrserv.ui.components.qrCardShape
 import dev.uint.qrserv.ui.components.QrCodeImage
 import dev.uint.qrserv.ui.components.QrDetailsLayout
+import dev.uint.qrserv.ui.components.SmallWavyProgressIndicator
 import dev.uint.qrserv.ui.components.StatusCard
 import dev.uint.qrserv.ui.components.StatusIcon
 import dev.uint.qrserv.ui.components.TonalIconButton
 import dev.uint.qrserv.ui.components.copyToClipboard
 import dev.uint.qrserv.ui.components.hotspotNote
+import dev.uint.qrserv.ui.components.qrCardShape
 import dev.uint.qrserv.ui.components.rememberIsWideScreen
 import dev.uint.qrserv.ui.components.rememberMaxQrSize
 import dev.uint.qrserv.ui.components.selectableMenuItemColors
-import dev.uint.qrserv.ui.components.SmallWavyProgressIndicator
 import dev.uint.qrserv.ui.components.shareText
-import dev.uint.qrserv.server.shareUrl
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
@@ -160,11 +162,11 @@ import dev.uint.qrserv.util.FileSizeFormatter
 import dev.uint.qrserv.util.iconForFileName
 import dev.uint.qrserv.viewmodel.QRServViewModel
 import dev.uint.qrserv.viewmodel.hotspotFailureMessageRes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -725,6 +727,8 @@ private val PinnedListShortMinHeight = 96.dp
 
 private val MenuWindowMargin = 48.dp
 
+private const val AnchorSettleMaxFrames = 6
+
 private fun addressGroupLabel(group: AddressGroup): Int = when (group) {
     AddressGroup.ROUTABLE -> R.string.page_imported_iface_group_network
     AddressGroup.HOSTED -> R.string.page_imported_iface_group_tethering
@@ -747,11 +751,25 @@ private fun AddressItem(uiState: AppUiState, viewModel: QRServViewModel, shapes:
     var expanded by remember { mutableStateOf(false) }
     val density = LocalDensity.current
     var anchorBounds by remember { mutableStateOf<Rect?>(null) }
-    val windowHeightPx = LocalWindowInfo.current.containerSize.height
+    val windowSize = LocalWindowInfo.current.containerSize
+    var settledWindowSize by remember { mutableStateOf(windowSize) }
+    val anchorSettling = settledWindowSize != windowSize
+    val windowHeightPx = windowSize.height
     val barsTopPx = WindowInsets.systemBars.getTop(density)
     val barsBottomPx = WindowInsets.systemBars.getBottom(density)
 
     val shownInterfaces = remember(expanded) { uiState.interfaces }
+
+    LaunchedEffect(windowSize) {
+        var previous = anchorBounds
+        for (frame in 0 until AnchorSettleMaxFrames) {
+            withFrameNanos { }
+            val current = anchorBounds
+            if (current == previous) break
+            previous = current
+        }
+        settledWindowSize = windowSize
+    }
 
     Box(modifier = Modifier.onGloballyPositioned { anchorBounds = it.boundsInWindow() }) {
         val group = uiState.interfaces.firstOrNull { it.address == uiState.selectedIp }?.group
@@ -769,7 +787,8 @@ private fun AddressItem(uiState: AppUiState, viewModel: QRServViewModel, shapes:
         DropdownMenuPopup(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = if (anchorWidth != null) Modifier.width(anchorWidth) else Modifier,
+            modifier = (if (anchorWidth != null) Modifier.width(anchorWidth) else Modifier)
+                .alpha(if (anchorSettling) 0f else 1f),
         ) {
             val (menuMaxHeight, pinned) = anchorBounds?.let { bounds ->
                 with(density) {

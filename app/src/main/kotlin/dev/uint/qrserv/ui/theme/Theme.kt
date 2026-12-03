@@ -44,13 +44,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
@@ -336,19 +336,27 @@ fun pressedContainerColor(interactionSource: InteractionSource, rest: Color): Co
  */
 @Composable
 fun reducedBottomInsetContentWindowInsets(): WindowInsets {
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
     val combined = WindowInsets.systemBars.union(WindowInsets.displayCutout)
-    val horizontalPx = maxOf(
-        combined.getLeft(density, layoutDirection),
-        combined.getRight(density, layoutDirection),
+    return remember(combined) { SymmetricNoBottomInsets(combined).add(WindowInsets(top = 8.dp, bottom = 16.dp)) }
+}
+
+private class SymmetricNoBottomInsets(private val insets: WindowInsets) : WindowInsets {
+    private fun horizontal(density: Density, layoutDirection: LayoutDirection) = maxOf(
+        insets.getLeft(density, layoutDirection),
+        insets.getRight(density, layoutDirection),
     )
-    return WindowInsets(
-        left = horizontalPx,
-        top = combined.getTop(density),
-        right = horizontalPx,
-        bottom = 0,
-    ).add(WindowInsets(top = 8.dp, bottom = 16.dp))
+
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = horizontal(density, layoutDirection)
+
+    override fun getTop(density: Density) = insets.getTop(density)
+
+    override fun getRight(density: Density, layoutDirection: LayoutDirection) = horizontal(density, layoutDirection)
+
+    override fun getBottom(density: Density) = 0
+
+    override fun equals(other: Any?) = other is SymmetricNoBottomInsets && other.insets == insets
+
+    override fun hashCode() = insets.hashCode()
 }
 
 /** Transparent, so the bar shows the screen's background rather than a panel of its own. */
