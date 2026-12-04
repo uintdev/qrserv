@@ -41,6 +41,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -93,13 +94,15 @@ fun HotspotScreen(
     DisposableEffect(Unit) {
         onDispose { viewModel.hotspot.onCompatibleBandWarningDismissed() }
     }
-    // QRServApp closes this screen on the same change, except during a band restart.
-    val info = uiState.hotspot
-    if (info == null && !uiState.hotspotStarting) return
+    // Once the hotspot ends, QRServApp closes this screen, so its last details stay up while it animates out.
+    val lastInfo = remember { arrayOf(uiState.hotspot) }
+    uiState.hotspot?.let { lastInfo[0] = it }
+    val closing = uiState.hotspot == null && !uiState.hotspotStarting
+    val info = if (closing) lastInfo[0] ?: return else uiState.hotspot
 
     KeepScreenOn()
 
-    if (info != null) uiState.compatibleBandWarning?.let { warning ->
+    if (info != null && !closing) uiState.compatibleBandWarning?.let { warning ->
         CompatibleBandWarningDialog(
             warning = warning,
             // Before 36 the band can't be requested, so the restart comes back on the same one.

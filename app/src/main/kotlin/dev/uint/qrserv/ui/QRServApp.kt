@@ -109,10 +109,6 @@ fun QRServApp(
         }
     }
 
-    LaunchedEffect(uiState.hotspot, uiState.hotspotStarting) {
-        if (uiState.hotspot == null && !uiState.hotspotStarting && screen == Screen.HOTSPOT) screen = Screen.MAIN
-    }
-
     LaunchedEffect(uiState.nearbyPermissionRequest) {
         if (uiState.nearbyPermissionRequest) onRequestNearbyPermission()
     }
@@ -297,6 +293,12 @@ fun QRServApp(
         scope.launch {
             playBackCommitAnimation(backProgressAnim, commitFadeAnim)
             onSettled()
+        }
+    }
+
+    LaunchedEffect(uiState.hotspot, uiState.hotspotStarting) {
+        if (uiState.hotspot == null && !uiState.hotspotStarting && screen == Screen.HOTSPOT) {
+            playButtonBackTransition { if (screen == Screen.HOTSPOT) screen = Screen.MAIN }
         }
     }
 
