@@ -206,7 +206,7 @@
     <string name="settings_subheading_general">Général</string>
     <string name="settings_general_theme_list_title">Thème</string>
     <string name="settings_general_haptics_list_title">Retour haptique</string>
-    <string name="settings_general_haptics_list_subtitle">Vibrer lors des copies, bascules, etc.</string>
+    <string name="settings_general_haptics_list_subtitle">Vibrer en copiant, en changeant d\'option, etc.</string>
     <string name="settings_general_theme_option_system">Système par défaut</string>
     <string name="settings_general_theme_option_dark">Sombre</string>
     <string name="settings_general_theme_option_light">Clair</string>

@@ -202,7 +202,7 @@
     <string name="settings_subheading_general">Genel</string>
     <string name="settings_general_theme_list_title">Tema</string>
     <string name="settings_general_haptics_list_title">Dokunsal geri bildirim</string>
-    <string name="settings_general_haptics_list_subtitle">Kopyalama, açma/kapama ve daha fazlasında titreşim</string>
+    <string name="settings_general_haptics_list_subtitle">Kopyalama, açma/kapama gibi işlemlerde titreşim</string>
     <string name="settings_general_theme_option_system">Sistem varsayılanı</string>
     <string name="settings_general_theme_option_dark">Koyu</string>
     <string name="settings_general_theme_option_light">Açık</string>

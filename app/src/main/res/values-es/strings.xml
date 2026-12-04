@@ -205,7 +205,7 @@
     <string name="settings_client_zip_normal">Normal</string>
     <string name="settings_subheading_general">General</string>
     <string name="settings_general_theme_list_title">Tema</string>
-    <string name="settings_general_haptics_list_title">Respuesta háptica</string>
+    <string name="settings_general_haptics_list_title">Respuesta táctil</string>
     <string name="settings_general_haptics_list_subtitle">Vibrar al copiar, al cambiar opciones y más</string>
     <string name="settings_general_theme_option_system">Predeterminado del sistema</string>
     <string name="settings_general_theme_option_dark">Oscuro</string>

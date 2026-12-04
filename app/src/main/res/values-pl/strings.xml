@@ -209,7 +209,7 @@
     <string name="settings_client_zip_normal">Normalna</string>
     <string name="settings_subheading_general">Ogólne</string>
     <string name="settings_general_theme_list_title">Motyw</string>
-    <string name="settings_general_haptics_list_title">Reakcja haptyczna</string>
+    <string name="settings_general_haptics_list_title">Reakcje haptyczne</string>
     <string name="settings_general_haptics_list_subtitle">Wibracja przy kopiowaniu, przełączaniu itp.</string>
     <string name="settings_general_theme_option_system">Domyślny systemowy</string>
     <string name="settings_general_theme_option_dark">Ciemny</string>
