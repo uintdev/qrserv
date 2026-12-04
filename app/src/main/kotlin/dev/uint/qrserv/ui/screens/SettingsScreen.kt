@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -63,6 +64,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -541,6 +543,7 @@ private fun PortDialog(
 
     val parsedValue: Int? = text.toIntOrNull()
     val valid = text.isEmpty() || (parsedValue != null && parsedValue in portMin..portMax)
+    fun save() = onSave(if (text.isEmpty()) null else parsedValue)
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -587,7 +590,8 @@ private fun PortDialog(
                     },
                     label = { Text(stringResource(R.string.settings_server_port_list_title)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (valid) save() }),
                     isError = !valid,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -600,7 +604,7 @@ private fun PortDialog(
             Button(
                 enabled = valid,
                 shapes = ButtonDefaults.shapes(),
-                onClick = { onSave(if (text.isEmpty()) null else parsedValue) },
+                onClick = ::save,
             ) { Text(stringResource(R.string.settings_server_port_dialog_submit)) }
         },
         dismissButton = {
