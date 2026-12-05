@@ -78,6 +78,11 @@
     <string name="notification_action_stop">Arrêter</string>
     <string name="notification_starting_hotspot">Démarrage du point d\'accès privé…</string>
     <string name="notification_hotspot_detail">Point d\'accès privé · %1$s</string>
+    <plurals name="notification_downloads_active">
+        <item quantity="one">%d téléchargement en cours</item>
+        <item quantity="many">%d de téléchargements en cours</item>
+        <item quantity="other">%d téléchargements en cours</item>
+    </plurals>
     <string name="hotspot_share_button">Partager via un point d\'accès privé</string>
     <string name="shortcut_share_file_short">Partager</string>
     <string name="shortcut_share_file_long">Partager un fichier</string>

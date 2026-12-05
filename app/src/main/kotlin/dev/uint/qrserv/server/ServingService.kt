@@ -27,10 +27,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 
 class ServingService : Service() {
 
@@ -50,7 +52,7 @@ class ServingService : Service() {
         }
 
         // Must come first: a startForegroundService() that doesn't reach startForeground() in time crashes.
-        promote(ServingState.notice.value)
+        promote(ServingState.notice.value, ServingState.activeTransfers.value)
         if (!observing) {
             observing = true
             observe()
@@ -62,9 +64,21 @@ class ServingService : Service() {
 
     private fun observe() {
         scope.launch {
-            ServingState.notice.collect { notice ->
-                if (notice == null) stopCleanly() else post(notice)
+            ServingState.notice.collect { notice -> if (notice == null) stopCleanly() }
+        }
+        scope.launch {
+            combine(ServingState.notice, ServingState.activeTransfers) { notice, transfers ->
+                notice to (if (notice is ServingNotice.Sharing) transfers else 0)
             }
+                .distinctUntilChanged()
+                .conflate()
+                .collect { (notice, transfers) ->
+                    // Posting after stopCleanly() would leave the notification behind.
+                    if (notice == null || ServingState.notice.value == null) return@collect
+                    post(notice, transfers)
+                    // Android drops updates past about 5 a second, which could lose the last one.
+                    delay(NOTIFICATION_UPDATE_INTERVAL)
+                }
         }
         scope.launch {
             combine(
@@ -87,11 +101,11 @@ class ServingService : Service() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        ServingState.notice.value?.let(::post)
+        ServingState.notice.value?.let { post(it, ServingState.activeTransfers.value) }
     }
 
-    private fun post(notice: ServingNotice) {
-        notifyIfAllowed(NOTIFICATION_ID) { buildNotification(notice) }
+    private fun post(notice: ServingNotice, transfers: Int) {
+        notifyIfAllowed(NOTIFICATION_ID) { buildNotification(notice, transfers) }
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -104,9 +118,9 @@ class ServingService : Service() {
         super.onDestroy()
     }
 
-    private fun promote(notice: ServingNotice?) {
+    private fun promote(notice: ServingNotice?, transfers: Int) {
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(notice), type)
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(notice, transfers), type)
     }
 
     private fun stopCleanly() {
@@ -129,7 +143,7 @@ class ServingService : Service() {
         }
     }
 
-    private fun buildNotification(notice: ServingNotice?): Notification {
+    private fun buildNotification(notice: ServingNotice?, transfers: Int): Notification {
         ensureChannel()
         val openApp = PendingIntent.getActivity(
             this,
@@ -169,6 +183,9 @@ class ServingService : Service() {
                             ?: notice.address,
                     )
                     .addAction(0, getString(R.string.notification_action_stop), stop)
+                if (transfers > 0) {
+                    builder.setSubText(resources.getQuantityString(R.plurals.notification_downloads_active, transfers, transfers))
+                }
             }
 
             ServingNotice.StartingHotspot -> {
@@ -177,7 +194,14 @@ class ServingService : Service() {
 
             else -> {
                 builder.setContentTitle(getString(R.string.notification_preparing_title))
-                if ((notice as? ServingNotice.Preparing)?.cancelable == true) {
+                val preparing = notice as? ServingNotice.Preparing
+                val percent = preparing?.percent
+                if (percent != null) {
+                    builder.setProgress(100, percent, false).setContentText(preparing.fileCount ?: "$percent%")
+                } else if (preparing?.cancelable == true) {
+                    builder.setProgress(0, 0, true)
+                }
+                if (preparing?.cancelable == true) {
                     builder.addAction(0, getString(R.string.notification_action_stop), stop)
                 }
             }
@@ -198,6 +222,8 @@ class ServingService : Service() {
         // Safety net against a lost release.
         private val WAKE_LOCK_TIMEOUT = 1.hours
         private val WAKE_LOCK_RENEW = WAKE_LOCK_TIMEOUT / 2
+
+        private val NOTIFICATION_UPDATE_INTERVAL = 250.milliseconds
 
         private fun ensureChannel(context: Context) {
             NotificationManagerCompat.from(context).createNotificationChannel(

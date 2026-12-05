@@ -95,6 +95,17 @@ data class ImportProgress(
     val totalBytes: Long,
 ) {
     val isFinal: Boolean get() = completedFiles >= totalFiles
+
+    // From file counts when final: a Float fraction of a large file can stop just short of 1.
+    val fraction: Float
+        get() = when {
+            isFinal -> 1f
+            totalBytes > 0 -> (bytesCopied.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
+            else -> 0f
+        }
+
+    val fileCountLabel: String?
+        get() = if (totalFiles > 1) "${minOf(completedFiles + 1, totalFiles)}/$totalFiles" else null
 }
 
 data class FileInfo(

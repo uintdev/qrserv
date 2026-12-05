@@ -214,19 +214,9 @@ fun MainScreen(
             lastProgress = progress
             progressBarPending = true
             operationShowedProgress = true
-            // From file counts: a Float fraction of a large file can stop just short of 1.
-            val isFinal = progress.isFinal
-            val fraction = if (progress.totalBytes > 0) {
-                (progress.bytesCopied.toFloat() / progress.totalBytes.toFloat()).coerceIn(0f, 1f)
-            } else {
-                0f
-            }
             // A little longer than the 100 ms between updates, so steps run together.
-            progressAnim.animateTo(
-                if (isFinal) 1f else fraction,
-                animationSpec = tween(durationMillis = 150, easing = LinearEasing),
-            )
-            if (isFinal || !uiState.actionButtonLoading) progressBarPending = false
+            progressAnim.animateTo(progress.fraction, animationSpec = tween(durationMillis = 150, easing = LinearEasing))
+            if (progress.isFinal || !uiState.actionButtonLoading) progressBarPending = false
         }
     }
     // Waits for the progress bar too: its fill to 100% outlives the loading state.
@@ -362,11 +352,7 @@ fun MainScreen(
                                     val progress = progressHeld[0]
                                     val labelHeld = remember { arrayOf("") }
                                     if (progress != null) {
-                                        labelHeld[0] = if (progress.totalFiles > 1) {
-                                            "${minOf(progress.completedFiles + 1, progress.totalFiles)}/${progress.totalFiles}"
-                                        } else {
-                                            "${(progressAnim.value * 100).toInt()}%"
-                                        }
+                                        labelHeld[0] = progress.fileCountLabel ?: "${(progressAnim.value * 100).toInt()}%"
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         if (progress != null) {

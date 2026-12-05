@@ -323,7 +323,11 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun servingNoticeFor(state: AppUiState): ServingNotice? = when {
         state.hotspotStarting -> ServingNotice.StartingHotspot
-        state.actionButtonLoading -> ServingNotice.Preparing(state.importCancelable)
+        state.actionButtonLoading -> ServingNotice.Preparing(
+            cancelable = state.importCancelable,
+            percent = state.importProgress?.let { (it.fraction * 100).toInt() },
+            fileCount = state.importProgress?.fileCountLabel,
+        )
         state.serverRunning && !state.serverPoweringDown -> {
             ServingNotice.Sharing(state.fileInfo.name, "${NetworkUtils.urlHost(state.selectedIp)}:${state.port}", state.hotspot?.ssid)
         }
