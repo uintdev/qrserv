@@ -410,7 +410,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     fun purgeStaleCacheOnLaunch() {
         if (launchCacheHandled) return
         launchCacheHandled = true
-        launchPurge = viewModelScope.launch(Dispatchers.IO) { deletePickerCache() }
+        purgeInBackground()
     }
 
     fun onImportClicked() {
@@ -599,7 +599,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         handleImportOutcome(result, sharing, forHotspot)
         importRunning = false
         if (result !is ImportResult.Success) {
-            if (_uiState.value.serverRunning) fileRepo.pruneCacheKeeping(_uiState.value.fileInfo.path) else deletePickerCache()
+            purgeInBackground(_uiState.value.fileInfo.path.takeIf { _uiState.value.serverRunning })
         }
         setLoading(false)
     }
@@ -613,7 +613,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 stopFileObserver()
                 _uiState.update { it.copy(fileInfo = result.fileInfo) }
-                fileRepo.pruneCacheKeeping(result.fileInfo.path)
+                purgeInBackground(result.fileInfo.path)
                 startServing(result.fileInfo, forHotspot = forHotspot)
             }
             ImportResult.EmptySelection -> hotspot.abandonIdle()
@@ -638,9 +638,9 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     // Told again, as the hotspot can have ended long before the copy did.
-    private suspend fun discardHotspotImport() {
+    private fun discardHotspotImport() {
         postToast(R.string.hotspot_lost_stopped)
-        deletePickerCache()
+        purgeInBackground()
     }
 
     private suspend fun importFailed(sharing: Boolean, page: PageType, @StringRes toastRes: Int, detail: String = "") {
@@ -886,7 +886,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             val stoppedPage = page ?: pageAfterStop
             pageAfterStop = PageType.LANDING
             // A running import writes there too.
-            if (!importRunning) withContext(Dispatchers.IO) { deletePickerCache() }
+            if (!importRunning) purgeInBackground()
             hotspot.stopSession()
             _uiState.update {
                 it.copy(
@@ -898,8 +898,12 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private suspend fun deletePickerCache() {
-        CacheManager.deleteCache(fileRepo.pickerDir())
+    private fun purgeInBackground(keep: String? = null) {
+        val previous = launchPurge
+        launchPurge = viewModelScope.launch(Dispatchers.IO) {
+            previous?.join()
+            CacheManager.deleteCache(fileRepo.pickerDir(), keep)
+        }
     }
 
     private suspend fun showPortInUse() {
@@ -1210,7 +1214,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         clearSessionMarker()
         // viewModelScope's collector is already canceled.
         ServingState.setNotice(null)
-        CoroutineScope(Dispatchers.IO).launch { deletePickerCache() }
+        CoroutineScope(Dispatchers.IO).launch { CacheManager.deleteCache(fileRepo.pickerDir()) }
     }
 }
 

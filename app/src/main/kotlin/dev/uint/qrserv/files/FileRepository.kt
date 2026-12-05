@@ -340,10 +340,6 @@ class FileRepository(private val context: Context) {
         finalizeSelection(fileName, destFile.path, dir.path)
     }
 
-    suspend fun pruneCacheKeeping(keep: String) {
-        CacheManager.deleteCache(pickerDir(), keep)
-    }
-
     /** Finalizes a single-file selection (multi-file selections are archived directly in [importUris]). */
     private fun finalizeSelection(name: String, path: String, pickerDirPath: String): ImportResult {
         val f = File(path)
