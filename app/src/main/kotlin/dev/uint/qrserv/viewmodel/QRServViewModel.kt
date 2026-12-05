@@ -141,7 +141,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
 
     private var launchCacheHandled = false
 
-    private var launchPurge: Job? = null
+    private var pendingPurge: Job? = null
 
     private var importRunning = false
 
@@ -531,7 +531,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(importCancelable = true) }
         viewModelScope.launch {
             // The purge would otherwise take the new file too.
-            launchPurge?.join()
+            pendingPurge?.join()
             // Its own job, as a provider can block this for good, and the result mustn't wait for that.
             val work = viewModelScope.launch(Dispatchers.IO) { outcome.complete(import(control)) }
             val watchdog = launch {
@@ -899,8 +899,8 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun purgeInBackground(keep: String? = null) {
-        val previous = launchPurge
-        launchPurge = viewModelScope.launch(Dispatchers.IO) {
+        val previous = pendingPurge
+        pendingPurge = viewModelScope.launch(Dispatchers.IO) {
             previous?.join()
             CacheManager.deleteCache(fileRepo.pickerDir(), keep)
         }
