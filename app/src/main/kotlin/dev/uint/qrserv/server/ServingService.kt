@@ -50,6 +50,10 @@ class ServingService : Service() {
             if (!ServingState.requestStop()) stopCleanly()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_CANCEL_IMPORT) {
+            ServingState.requestCancelImport()
+            return START_NOT_STICKY
+        }
 
         // Must come first: a startForegroundService() that doesn't reach startForeground() in time crashes.
         promote(ServingState.notice.value, ServingState.activeTransfers.value)
@@ -174,6 +178,12 @@ class ServingService : Service() {
             Intent(this, ServingService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
+        val cancelImport = PendingIntent.getService(
+            this,
+            2,
+            Intent(this, ServingService::class.java).setAction(ACTION_CANCEL_IMPORT),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
         when (notice) {
             is ServingNotice.Sharing -> {
                 builder
@@ -196,13 +206,17 @@ class ServingService : Service() {
                 builder.setContentTitle(getString(R.string.notification_preparing_title))
                 val preparing = notice as? ServingNotice.Preparing
                 val percent = preparing?.percent
-                if (percent != null) {
-                    builder.setProgress(100, percent, false).setContentText(preparing.fileCount ?: "$percent%")
-                } else if (preparing?.cancelable == true) {
-                    builder.setProgress(0, 0, true)
+                if (percent != null || preparing?.cancelable == true) {
+                    val style = NotificationCompat.ProgressStyle()
+                    if (percent != null) style.setProgress(percent) else style.setProgressIndeterminate(true)
+                    builder.setStyle(style).setRequestPromotedOngoing(true)
+                    if (percent != null) {
+                        val label = preparing.fileCount ?: "$percent%"
+                        builder.setContentText(label).setShortCriticalText(label)
+                    }
                 }
                 if (preparing?.cancelable == true) {
-                    builder.addAction(0, getString(R.string.notification_action_stop), stop)
+                    builder.addAction(0, getString(android.R.string.cancel), cancelImport)
                 }
             }
         }
@@ -218,6 +232,7 @@ class ServingService : Service() {
         private const val IDLE_STOPPED_NOTIFICATION_ID = 2
         private const val IMPORT_FAILED_NOTIFICATION_ID = 3
         private const val ACTION_STOP = "dev.uint.qrserv.action.STOP_SHARING"
+        private const val ACTION_CANCEL_IMPORT = "dev.uint.qrserv.action.CANCEL_IMPORT"
 
         // Safety net against a lost release.
         private val WAKE_LOCK_TIMEOUT = 1.hours

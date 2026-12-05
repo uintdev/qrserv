@@ -26,6 +26,9 @@ object ServingState {
     private val _stopRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val stopRequests: SharedFlow<Unit> = _stopRequests.asSharedFlow()
 
+    private val _cancelImportRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val cancelImportRequests: SharedFlow<Unit> = _cancelImportRequests.asSharedFlow()
+
     fun setNotice(notice: ServingNotice?) {
         _notice.value = notice
     }
@@ -41,4 +44,8 @@ object ServingState {
     /** False when nothing is listening; the caller then has to stop the service itself. */
     fun requestStop(): Boolean =
         _stopRequests.subscriptionCount.value > 0 && _stopRequests.tryEmit(Unit)
+
+    fun requestCancelImport() {
+        _cancelImportRequests.tryEmit(Unit)
+    }
 }

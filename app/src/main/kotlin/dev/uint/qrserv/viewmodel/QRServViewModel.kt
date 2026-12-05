@@ -278,6 +278,9 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             ServingState.stopRequests.collect { onShutdownClicked() }
         }
+        viewModelScope.launch {
+            ServingState.cancelImportRequests.collect { cancelImport() }
+        }
         // A forgotten share -- and a private hotspot, which Android never times out -- would otherwise keep
         // the file available long after it's needed. Any change -- a share starting or switching network, a
         // request, a download ending, the setting -- restarts the timer.

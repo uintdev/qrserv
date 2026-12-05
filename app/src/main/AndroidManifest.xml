@@ -16,6 +16,7 @@
     <!-- Following IP address changes while sharing -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- Private hotspot (API 33+); never used for location -->
     <uses-permission
         android:name="android.permission.NEARBY_WIFI_DEVICES"
