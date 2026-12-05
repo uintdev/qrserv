@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -111,6 +112,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInWindow
@@ -257,6 +259,10 @@ fun MainScreen(
     LaunchedEffect(uiState.importCancelable, progressCardShown) {
         if (uiState.importCancelable) cancelShownOnCard = true else if (!progressCardShown) cancelShownOnCard = false
     }
+    // Cleared as the card goes, so the next one doesn't open on this one's 100%.
+    LaunchedEffect(progressCardShown) {
+        if (!progressCardShown && !uiState.actionButtonLoading) operationShowedProgress = false
+    }
 
     var menuExpanded by remember { mutableStateOf(false) }
     val isWideScreen = rememberIsWideScreen()
@@ -351,7 +357,9 @@ fun MainScreen(
                                 colors = CardDefaults.cardColors(containerColor = subtleContainerColor()),
                             ) {
                                 Box(modifier = Modifier.padding(20.dp)) {
-                                    val progress = lastProgress.takeIf { operationShowedProgress }
+                                    val progressHeld = remember { arrayOfNulls<ImportProgress>(1) }
+                                    if (!leaving) progressHeld[0] = lastProgress.takeIf { operationShowedProgress }
+                                    val progress = progressHeld[0]
                                     val labelHeld = remember { arrayOf("") }
                                     if (progress != null) {
                                         labelHeld[0] = if (progress.totalFiles > 1) {
@@ -369,17 +377,16 @@ fun MainScreen(
                                         } else {
                                             LinearWavyProgressIndicator(modifier = Modifier.width(140.dp))
                                         }
-                                        AnimatedVisibility(
-                                            visible = progress != null,
-                                            enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
-                                            exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.defaultSpatialSpec()),
-                                        ) {
-                                            Text(
-                                                labelHeld[0],
-                                                style = MaterialTheme.typography.bodySmall,
-                                                modifier = Modifier.padding(top = 8.dp),
-                                            )
-                                        }
+                                        val labelAlpha by animateFloatAsState(
+                                            targetValue = if (progress != null) 1f else 0f,
+                                            animationSpec = motionScheme.defaultEffectsSpec(),
+                                            label = "importProgressLabel",
+                                        )
+                                        Text(
+                                            labelHeld[0],
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.padding(top = 8.dp).graphicsLayer { alpha = labelAlpha },
+                                        )
                                     }
                                 }
                                 if (cancelHeld[0]) {
