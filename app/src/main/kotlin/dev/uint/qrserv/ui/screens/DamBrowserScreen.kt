@@ -6,7 +6,7 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -331,9 +331,11 @@ private val SearchPillHeight = 40.dp
 
 private val SearchToggleGap = 12.dp
 
-private val SearchOpenTravel = 168.dp
+// As the menus open from 80% of their size.
+private const val SearchClosedWidthFraction = 0.8f
 
-private val SearchOpenSpring = spring<Float>(dampingRatio = 0.6f, stiffness = 500f)
+// One side fades in once the other is this faint, so the two never overlap.
+private const val SearchHandoffAlpha = 0.1f
 
 private val DefaultSearchToggleWidth = 48.dp
 
@@ -439,24 +441,26 @@ private fun DamSortControlsRow(
     var fieldMenuExpanded by remember { mutableStateOf(false) }
     val motionScheme = MaterialTheme.motionScheme
     var searchSettled by remember { mutableStateOf(isSearchVisible) }
-    val progress = animateFloatAsState(
-        targetValue = if (isSearchVisible) 1f else 0f,
-        animationSpec = if (isSearchVisible) SearchOpenSpring else motionScheme.defaultSpatialSpec(),
-        label = "damSearchProgress",
-    )
+    val initial = if (isSearchVisible) 1f else 0f
+    val progress = remember { Animatable(initial) }
+    val fieldAlpha = remember { Animatable(initial) }
+    val controlsAlpha = remember { Animatable(1f - initial) }
     LaunchedEffect(isSearchVisible) {
         if (isSearchVisible) {
+            launch { controlsAlpha.animateTo(0f, motionScheme.fastEffectsSpec()) }
+            snapshotFlow { controlsAlpha.value }.first { it <= SearchHandoffAlpha }
+            launch { fieldAlpha.animateTo(1f, motionScheme.fastEffectsSpec()) }
+            launch { progress.animateTo(1f, motionScheme.fastSpatialSpec()) }
             snapshotFlow { progress.value }.first { it >= 1f }
             searchSettled = true
         } else {
             searchSettled = false
+            launch { progress.animateTo(0f, motionScheme.fastSpatialSpec()) }
+            launch { fieldAlpha.animateTo(0f, motionScheme.fastEffectsSpec()) }
+            snapshotFlow { fieldAlpha.value }.first { it <= SearchHandoffAlpha }
+            controlsAlpha.animateTo(1f, motionScheme.fastEffectsSpec())
         }
     }
-    val controlsAlpha = animateFloatAsState(
-        targetValue = if (isSearchVisible) 0f else 1f,
-        animationSpec = if (isSearchVisible) motionScheme.fastEffectsSpec() else motionScheme.defaultEffectsSpec(),
-        label = "damSearchControls",
-    )
     val density = LocalDensity.current
     var toggleWidth by remember { mutableStateOf(DefaultSearchToggleWidth) }
     BoxWithConstraints(
@@ -535,18 +539,17 @@ private fun DamSortControlsRow(
         }
         DamSearchField(
             expanded = isSearchVisible && searchSettled,
-            alpha = progress,
+            alpha = fieldAlpha.asState(),
             state = searchState,
             modifier = Modifier
                 .padding(end = toggleWidth + SearchToggleGap)
                 .layout { measurable, constraints ->
-                    val travel = SearchOpenTravel.toPx().coerceAtMost(constraints.maxWidth.toFloat())
-                    val start = constraints.maxWidth - travel
-                    val width = (start + travel * progress.value).roundToInt().coerceAtLeast(0)
+                    val fraction = SearchClosedWidthFraction + (1f - SearchClosedWidthFraction) * progress.value
+                    val width = (constraints.maxWidth * fraction).roundToInt().coerceAtLeast(0)
                     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
                     val slotWidth = width.coerceAtMost(constraints.maxWidth)
                     layout(slotWidth, placeable.height) {
-                        if (isSearchVisible || progress.value > 0f) placeable.placeRelative(slotWidth - width, 0)
+                        if (isSearchVisible || fieldAlpha.value > 0f) placeable.placeRelative(slotWidth - width, 0)
                     }
                 },
         )
