@@ -204,7 +204,8 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         override suspend fun switchToHotspot(info: HotspotInfo) = this@QRServViewModel.switchToHotspot(info)
         override fun linkKinds(): Map<String, LinkKind> = this@QRServViewModel.linkKinds.byInterface()
         override fun withLocalNetwork(action: () -> Unit) = this@QRServViewModel.withLocalNetwork(action)
-        override fun endShare() {
+        override fun endShare(@StringRes reason: Int) {
+            notifySharingStoppedIfAway(reason)
             viewModelScope.launch {
                 withContext(Dispatchers.IO) { serverController.stop() }
                 onServerStopped()
@@ -231,10 +232,12 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         },
         permissionDeniedCallback = {
             postToast(R.string.page_info_permissiondenied_msg)
+            notifySharingStoppedIfAway(R.string.page_info_permissiondenied_msg)
             onServerStopped()
         },
         serverGoneCallback = {
             postToast(R.string.server_info_gone)
+            notifySharingStoppedIfAway(R.string.server_info_gone)
             onServerStopped()
         },
     )
@@ -265,6 +268,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         }
         reportAbruptSessionEnd()
 
+        viewModelScope.launch { notifyProblemPagesWhileAway() }
         viewModelScope.launch {
             uiState.map(::servingNoticeFor).distinctUntilChanged().collect { notice ->
                 val wasIdle = ServingState.notice.value == null
@@ -651,8 +655,8 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private suspend fun importFailed(sharing: Boolean, page: PageType, @StringRes toastRes: Int, detail: String = "") {
-        if (!appInForeground) ServingService.notifyImportFailed(getApplication(), toastRes)
         if (sharing) {
+            if (!appInForeground) ServingService.notifyProblem(getApplication(), toastRes)
             postToast(toastRes)
             return
         }
@@ -905,6 +909,28 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private fun notifySharingStoppedIfAway(@StringRes reason: Int) {
+        if (!appInForeground) ServingService.notifyProblem(getApplication(), R.string.page_info_idlestopped_label, reason)
+    }
+
+    private suspend fun notifyProblemPagesWhileAway() {
+        _uiState.map { it.pageType }.distinctUntilChanged().collect { page ->
+            if (appInForeground) return@collect
+            val (title, text) = when (page) {
+                PageType.NO_CONNECTION -> R.string.page_info_noconnection_label to R.string.page_info_noconnection_msg
+                PageType.INTERFACE_LOOKUP_ERROR -> R.string.page_info_interfacelookuperror_label to R.string.page_info_interfacelookuperror_msg
+                PageType.FILE_REMOVED -> R.string.page_info_fileremoved_label to R.string.page_info_fileremoved_msg
+                PageType.FILE_MODIFIED -> R.string.page_info_filemodified_label to R.string.page_info_filemodified_msg
+                PageType.FILE_INCOMPLETE -> R.string.page_info_incomplete_label to R.string.page_info_incomplete_msg
+                PageType.INSUFFICIENT_STORAGE -> R.string.page_info_insufficientstorage_label to R.string.page_info_insufficientstorage_msg
+                PageType.PORT_IN_USE -> R.string.page_info_portinuse_label to R.string.page_info_portinuse_msg
+                PageType.UNHANDLED_ERROR -> R.string.page_info_unhandlederror_label to R.string.page_info_unhandlederror_msg
+                PageType.LANDING, PageType.IMPORTED, PageType.HOTSPOT_FAILED, PageType.IDLE_STOPPED -> return@collect
+            }
+            ServingService.notifyProblem(getApplication(), title, text)
+        }
+    }
+
     private fun purgeInBackground(keep: String? = null) {
         val previous = pendingPurge
         pendingPurge = viewModelScope.launch(Dispatchers.IO) {
@@ -964,6 +990,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                             // makes scoped storage report it as gone, which looks identical to a
                             // real delete/move at this level.
                             postToast(R.string.page_info_permissiondenied_msg)
+                            notifySharingStoppedIfAway(R.string.page_info_permissiondenied_msg)
                             onServerStopped()
                         } else {
                             _uiState.update { it.copy(pageType = PageType.FILE_REMOVED) }

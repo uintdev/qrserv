@@ -230,7 +230,7 @@ class ServingService : Service() {
         private const val IDLE_STOPPED_CHANNEL_ID = "sharing_stopped"
         private const val NOTIFICATION_ID = 1
         private const val IDLE_STOPPED_NOTIFICATION_ID = 2
-        private const val IMPORT_FAILED_NOTIFICATION_ID = 3
+        private const val PROBLEM_NOTIFICATION_ID = 3
         private const val ACTION_STOP = "dev.uint.qrserv.action.STOP_SHARING"
         private const val ACTION_CANCEL_IMPORT = "dev.uint.qrserv.action.CANCEL_IMPORT"
 
@@ -285,8 +285,8 @@ class ServingService : Service() {
             }
         }
 
-        /** For an import that failed with the app out of view. */
-        fun notifyImportFailed(context: Context, @StringRes message: Int) {
+        /** For a failed import or share with the app out of view. */
+        fun notifyProblem(context: Context, @StringRes title: Int, @StringRes text: Int? = null) {
             ensureStoppedChannel(context)
             val openApp = PendingIntent.getActivity(
                 context,
@@ -294,10 +294,11 @@ class ServingService : Service() {
                 Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-            context.notifyIfAllowed(IMPORT_FAILED_NOTIFICATION_ID) {
+            context.notifyIfAllowed(PROBLEM_NOTIFICATION_ID) {
                 NotificationCompat.Builder(context, IDLE_STOPPED_CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle(context.getString(message))
+                    .setContentTitle(context.getString(title))
+                    .setContentText(text?.let(context::getString))
                     .setContentIntent(openApp)
                     .setAutoCancel(true)
                     .setCategory(NotificationCompat.CATEGORY_STATUS)
@@ -308,7 +309,7 @@ class ServingService : Service() {
         fun start(context: Context) {
             // A new share makes the last one's notices stale.
             NotificationManagerCompat.from(context).cancel(IDLE_STOPPED_NOTIFICATION_ID)
-            NotificationManagerCompat.from(context).cancel(IMPORT_FAILED_NOTIFICATION_ID)
+            NotificationManagerCompat.from(context).cancel(PROBLEM_NOTIFICATION_ID)
             try {
                 ContextCompat.startForegroundService(context, Intent(context, ServingService::class.java))
             } catch (_: IllegalStateException) {

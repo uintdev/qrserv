@@ -57,7 +57,7 @@ class HotspotSession internal constructor(
 
         /** Runs [action] once other devices can reach the server; not at all if that's refused. */
         fun withLocalNetwork(action: () -> Unit)
-        fun endShare()
+        fun endShare(@StringRes reason: Int)
     }
 
     private enum class Intent {
@@ -371,13 +371,12 @@ class HotspotSession internal constructor(
     }
 
     internal fun onLost(loss: HotspotLoss) {
-        host.postToast(
-            when (loss) {
-                HotspotLoss.STOPPED -> R.string.hotspot_lost_stopped
-                HotspotLoss.WIFI_CONTROL_REVOKED -> R.string.hotspot_lost_wificontrol
-            },
-        )
-        if (uiState.value.serverRunning) host.endShare() else stopSession()
+        val reason = when (loss) {
+            HotspotLoss.STOPPED -> R.string.hotspot_lost_stopped
+            HotspotLoss.WIFI_CONTROL_REVOKED -> R.string.hotspot_lost_wificontrol
+        }
+        host.postToast(reason)
+        if (uiState.value.serverRunning) host.endShare(reason) else stopSession()
     }
 
     // Called from the network callback's thread; the controller is only touched on main.
