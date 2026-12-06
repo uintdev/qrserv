@@ -144,6 +144,7 @@
     <string name="about_opensource_title">متن باز</string>
     <string name="about_donate_title">حمایت</string>
     <string name="about_close">بستن</string>
+    <string name="navigate_back">بازگشت</string>
 
     <string name="dam_path_not_found">خطا: مسیر برای حالت دسترسی مستقیم پیدا نشد</string>
     <string name="dam_browser_empty_folder_label">خالی</string>

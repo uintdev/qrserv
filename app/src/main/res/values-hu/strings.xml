@@ -144,6 +144,7 @@
     <string name="about_opensource_title">Nyílt forráskód</string>
     <string name="about_donate_title">Támogatás</string>
     <string name="about_close">Bezár</string>
+    <string name="navigate_back">Vissza</string>
 
     <string name="dam_path_not_found">Hiba: a Közvetlen Hozzáférési Mód útvonala nem található.</string>
     <string name="dam_browser_empty_folder_label">Üres</string>

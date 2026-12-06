@@ -125,11 +125,15 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -494,7 +498,8 @@ private fun HotspotFailedContent(uiState: AppUiState, viewModel: QRServViewModel
 
 @Composable
 private fun UnhandledErrorContent(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen: Boolean) {
-    BoxWithConstraints {
+    val errorTitle = stringResource(R.string.page_info_unhandlederror_label)
+    BoxWithConstraints(modifier = Modifier.semantics { paneTitle = errorTitle }) {
         val cardPadding = if (maxHeight < 360.dp) 20.dp else 32.dp
 
         if (isWideScreen) {
@@ -834,6 +839,14 @@ private fun AddressItem(uiState: AppUiState, viewModel: QRServViewModel, shapes:
             onClick = { expanded = !expanded },
             shapes = shapes,
             colors = colors,
+            modifier = Modifier.semantics {
+                role = Role.DropdownList
+                if (expanded) {
+                    collapse { expanded = false; true }
+                } else {
+                    expand { expanded = true; true }
+                }
+            },
             leadingContent = { Icon(addressGroupIcon(group), contentDescription = null) },
             supportingContent = group?.let { { Text(stringResource(addressGroupLabel(it))) } },
             trailingContent = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },

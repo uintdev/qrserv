@@ -144,6 +144,7 @@
     <string name="about_opensource_title">Open source</string>
     <string name="about_donate_title">Spenden</string>
     <string name="about_close">Schließen</string>
+    <string name="navigate_back">Zurück</string>
 
     <string name="dam_path_not_found">Fehler: Pfad für Direktzugriffsmodus nicht gefunden</string>
     <string name="dam_browser_empty_folder_label">Leer</string>

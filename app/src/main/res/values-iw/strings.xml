@@ -151,6 +151,7 @@
     <string name="about_opensource_title">קוד פתוח</string>
     <string name="about_donate_title">תרום</string>
     <string name="about_close">סגור</string>
+    <string name="navigate_back">חזרה</string>
 
     <string name="dam_path_not_found">שגיאה: לא נמצא נתיב למצב גישה ישירה</string>
     <string name="dam_browser_empty_folder_label">ריק</string>

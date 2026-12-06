@@ -150,6 +150,7 @@
     <string name="about_opensource_title">Открытый исходный код</string>
     <string name="about_donate_title">Поддержать</string>
     <string name="about_close">Закрыть</string>
+    <string name="navigate_back">Назад</string>
 
     <string name="dam_path_not_found">Ошибка: Путь для режима прямого доступа не найден</string>
     <string name="dam_browser_empty_folder_label">Пусто</string>

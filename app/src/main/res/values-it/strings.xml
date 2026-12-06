@@ -147,6 +147,7 @@
     <string name="about_opensource_title">Open source</string>
     <string name="about_donate_title">Dona</string>
     <string name="about_close">Chiudere</string>
+    <string name="navigate_back">Indietro</string>
 
     <string name="dam_path_not_found">Errore: percorso della Modalità di Accesso Diretto non trovato.</string>
     <string name="dam_browser_empty_folder_label">Vuoto</string>
