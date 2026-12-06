@@ -50,7 +50,7 @@ class FileServer(
         fun onDownloadFinished(remoteIp: String)
 
         /** Paired with every [onDownloadStarted], whether the transfer completed or not. */
-        fun onTransferEnded()
+        fun onTransferEnded(remoteIp: String)
         fun onServerGone()
         fun onFileMissing()
         fun onFileUnreadable(error: IOException)
@@ -229,7 +229,7 @@ class FileServer(
                         listener.onDownloadFinished(remoteIp)
                     }
                 } finally {
-                    listener.onTransferEnded()
+                    listener.onTransferEnded(remoteIp)
                 }
             }
         } finally {

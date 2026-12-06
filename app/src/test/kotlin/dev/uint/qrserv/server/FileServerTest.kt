@@ -44,7 +44,7 @@ class FileServerTest {
                 override fun onDownloadFinished(remoteIp: String) {
                     downloadsFinished.incrementAndGet()
                 }
-                override fun onTransferEnded() = Unit
+                override fun onTransferEnded(remoteIp: String) = Unit
                 override fun onServerGone() = Unit
                 override fun onFileMissing() = Unit
                 override fun onFileUnreadable(error: IOException) = Unit
@@ -267,7 +267,7 @@ class FileServerTest {
         val finished = AtomicInteger()
         override fun onDownloadStarted(remoteIp: String, resumed: Boolean) = Unit
         override fun onDownloadFinished(remoteIp: String) { finished.incrementAndGet() }
-        override fun onTransferEnded() { ended.incrementAndGet() }
+        override fun onTransferEnded(remoteIp: String) { ended.incrementAndGet() }
         override fun onServerGone() = Unit
         override fun onFileMissing() { missing.incrementAndGet() }
         override fun onFileUnreadable(error: IOException) = Unit

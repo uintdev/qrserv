@@ -71,8 +71,25 @@ class ServerControllerTest {
         val replaced = restart()
         assertEquals(0, ServingState.activeTransfers.value)
         controller.currentListener!!.onDownloadStarted("127.0.0.2", resumed = true)
-        replaced.onTransferEnded()
+        replaced.onTransferEnded("127.0.0.2")
         assertEquals(1, ServingState.activeTransfers.value)
+    }
+
+    @Test
+    fun segmentsFromOneClientCountAsOneDownload() {
+        start()
+        val listener = controller.currentListener!!
+        listener.onDownloadStarted("127.0.0.2", resumed = false)
+        listener.onDownloadStarted("127.0.0.2", resumed = true)
+        listener.onDownloadStarted("127.0.0.3", resumed = false)
+        assertEquals(3, ServingState.activeTransfers.value)
+        assertEquals(2, ServingState.downloadingClients.value)
+        listener.onTransferEnded("127.0.0.2")
+        assertEquals(2, ServingState.downloadingClients.value)
+        listener.onTransferEnded("127.0.0.2")
+        assertEquals(1, ServingState.downloadingClients.value)
+        controller.stop()
+        assertEquals(0, ServingState.downloadingClients.value)
     }
 
     @Test
@@ -100,7 +117,7 @@ class ServerControllerTest {
         stopped.onDownloadStarted("127.0.0.2", resumed = false)
         controller.stop()
         assertEquals(0, ServingState.activeTransfers.value)
-        stopped.onTransferEnded()
+        stopped.onTransferEnded("127.0.0.2")
         assertEquals(0, ServingState.activeTransfers.value)
     }
 

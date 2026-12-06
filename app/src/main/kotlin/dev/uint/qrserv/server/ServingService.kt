@@ -56,7 +56,7 @@ class ServingService : Service() {
         }
 
         // Must come first: a startForegroundService() that doesn't reach startForeground() in time crashes.
-        promote(ServingState.notice.value, ServingState.activeTransfers.value)
+        promote(ServingState.notice.value, ServingState.downloadingClients.value)
         if (!observing) {
             observing = true
             observe()
@@ -71,15 +71,15 @@ class ServingService : Service() {
             ServingState.notice.collect { notice -> if (notice == null) stopCleanly() }
         }
         scope.launch {
-            combine(ServingState.notice, ServingState.activeTransfers) { notice, transfers ->
-                notice to (if (notice is ServingNotice.Sharing) transfers else 0)
+            combine(ServingState.notice, ServingState.downloadingClients) { notice, downloads ->
+                notice to (if (notice is ServingNotice.Sharing) downloads else 0)
             }
                 .distinctUntilChanged()
                 .conflate()
-                .collect { (notice, transfers) ->
+                .collect { (notice, downloads) ->
                     // Posting after stopCleanly() would leave the notification behind.
                     if (notice == null || ServingState.notice.value == null) return@collect
-                    post(notice, transfers)
+                    post(notice, downloads)
                     // Android drops updates past about 5 a second, which could lose the last one.
                     delay(NOTIFICATION_UPDATE_INTERVAL)
                 }
@@ -105,11 +105,11 @@ class ServingService : Service() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        ServingState.notice.value?.let { post(it, ServingState.activeTransfers.value) }
+        ServingState.notice.value?.let { post(it, ServingState.downloadingClients.value) }
     }
 
-    private fun post(notice: ServingNotice, transfers: Int) {
-        notifyIfAllowed(NOTIFICATION_ID) { buildNotification(notice, transfers) }
+    private fun post(notice: ServingNotice, downloads: Int) {
+        notifyIfAllowed(NOTIFICATION_ID) { buildNotification(notice, downloads) }
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -122,9 +122,9 @@ class ServingService : Service() {
         super.onDestroy()
     }
 
-    private fun promote(notice: ServingNotice?, transfers: Int) {
+    private fun promote(notice: ServingNotice?, downloads: Int) {
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(notice, transfers), type)
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(notice, downloads), type)
     }
 
     private fun stopCleanly() {
@@ -147,7 +147,7 @@ class ServingService : Service() {
         }
     }
 
-    private fun buildNotification(notice: ServingNotice?, transfers: Int): Notification {
+    private fun buildNotification(notice: ServingNotice?, downloads: Int): Notification {
         ensureChannel()
         val openApp = PendingIntent.getActivity(
             this,
@@ -193,8 +193,8 @@ class ServingService : Service() {
                             ?: notice.address,
                     )
                     .addAction(0, getString(R.string.notification_action_stop), stop)
-                if (transfers > 0) {
-                    builder.setSubText(resources.getQuantityString(R.plurals.notification_downloads_active, transfers, transfers))
+                if (downloads > 0) {
+                    builder.setSubText(resources.getQuantityString(R.plurals.notification_downloads_active, downloads, downloads))
                 }
             }
 

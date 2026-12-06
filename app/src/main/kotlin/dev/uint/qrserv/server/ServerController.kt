@@ -82,7 +82,7 @@ class ServerController(
         override fun onDownloadStarted(remoteIp: String, resumed: Boolean) {
             synchronized(transferLock) {
                 if (!isCurrent) return
-                ServingState.transferStarted()
+                ServingState.transferStarted(remoteIp)
             }
             downloadStartedCallback(remoteIp, resumed)
         }
@@ -92,9 +92,9 @@ class ServerController(
             downloadFinishedCallback(remoteIp)
         }
 
-        override fun onTransferEnded() {
+        override fun onTransferEnded(remoteIp: String) {
             synchronized(transferLock) {
-                if (isCurrent) ServingState.transferEnded()
+                if (isCurrent) ServingState.transferEnded(remoteIp)
             }
         }
 

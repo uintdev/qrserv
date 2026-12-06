@@ -23,6 +23,10 @@ object ServingState {
     private val _activeTransfers = MutableStateFlow(0)
     val activeTransfers: StateFlow<Int> = _activeTransfers.asStateFlow()
 
+    private val transfersByClient = HashMap<String, Int>()
+    private val _downloadingClients = MutableStateFlow(0)
+    val downloadingClients: StateFlow<Int> = _downloadingClients.asStateFlow()
+
     private val _stopRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val stopRequests: SharedFlow<Unit> = _stopRequests.asSharedFlow()
 
@@ -33,12 +37,26 @@ object ServingState {
         _notice.value = notice
     }
 
-    fun transferStarted() = _activeTransfers.update { it + 1 }
+    @Synchronized
+    fun transferStarted(client: String) {
+        _activeTransfers.update { it + 1 }
+        transfersByClient.merge(client, 1, Int::plus)
+        _downloadingClients.value = transfersByClient.size
+    }
 
-    fun transferEnded() = _activeTransfers.update { (it - 1).coerceAtLeast(0) }
+    @Synchronized
+    fun transferEnded(client: String) {
+        _activeTransfers.update { (it - 1).coerceAtLeast(0) }
+        val remaining = (transfersByClient[client] ?: return) - 1
+        if (remaining > 0) transfersByClient[client] = remaining else transfersByClient.remove(client)
+        _downloadingClients.value = transfersByClient.size
+    }
 
+    @Synchronized
     fun resetTransfers() {
         _activeTransfers.value = 0
+        transfersByClient.clear()
+        _downloadingClients.value = 0
     }
 
     /** False when nothing is listening; the caller then has to stop the service itself. */
