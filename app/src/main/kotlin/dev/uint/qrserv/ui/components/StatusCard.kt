@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.uint.qrserv.ui.theme.subtleContainerColor
@@ -33,7 +35,7 @@ fun StatusCard(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Card(
-        modifier = modifier.widthIn(max = 320.dp),
+        modifier = modifier.widthIn(max = 320.dp).semantics { paneTitle = label },
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = subtleContainerColor()),
     ) {

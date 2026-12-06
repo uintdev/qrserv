@@ -124,7 +124,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -342,17 +347,22 @@ fun MainScreen(
                             val leaving = transition.targetState == EnterExitState.PostExit
                             val cancelHeld = remember { booleanArrayOf(false) }
                             if (!leaving) cancelHeld[0] = cancelShownOnCard || uiState.importCancelable
+                            val preparingTitle = stringResource(R.string.notification_preparing_title)
                             Card(
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = CardDefaults.cardColors(containerColor = subtleContainerColor()),
+                                modifier = Modifier.semantics { paneTitle = preparingTitle },
                             ) {
                                 Box(modifier = Modifier.padding(20.dp)) {
                                     val progressHeld = remember { arrayOfNulls<ImportProgress>(1) }
                                     if (!leaving) progressHeld[0] = lastProgress.takeIf { operationShowedProgress }
                                     val progress = progressHeld[0]
                                     val labelHeld = remember { arrayOf("") }
+                                    // In 10% steps, so TalkBack doesn't read out every percent.
+                                    val spokenHeld = remember { arrayOf("") }
                                     if (progress != null) {
                                         labelHeld[0] = progress.fileCountLabel ?: "${(progressAnim.value * 100).toInt()}%"
+                                        spokenHeld[0] = progress.fileCountLabel ?: "${(progress.fraction * 10).toInt() * 10}%"
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         if (progress != null) {
@@ -368,10 +378,19 @@ fun MainScreen(
                                             animationSpec = motionScheme.defaultEffectsSpec(),
                                             label = "importProgressLabel",
                                         )
+                                        val spoken = spokenHeld[0]
                                         Text(
                                             labelHeld[0],
                                             style = MaterialTheme.typography.bodySmall,
-                                            modifier = Modifier.padding(top = 8.dp).graphicsLayer { alpha = labelAlpha },
+                                            modifier = Modifier
+                                                .padding(top = 8.dp)
+                                                .graphicsLayer { alpha = labelAlpha }
+                                                .clearAndSetSemantics {
+                                                    if (spoken.isNotEmpty()) {
+                                                        contentDescription = spoken
+                                                        liveRegion = LiveRegionMode.Polite
+                                                    }
+                                                },
                                         )
                                     }
                                 }
@@ -620,16 +639,19 @@ private fun ImportedContent(
     }
     val locale = LocalConfiguration.current.locales[0]
     val sizeHuman = remember(uiState.fileInfo, locale) { FileSizeFormatter.humanReadable(uiState.fileInfo.length, locale) }
+    val sharingTitle = stringResource(R.string.notification_sharing_title, uiState.fileInfo.name)
 
-    QrDetailsLayout(
-        isWideScreen = isWideScreen,
-        wideEndClearance = WideFabClearance,
-        bottomClearance = FabClearance,
-        gap = 36.dp,
-        qr = { size -> QrCodeCard(url, size) },
-        details = { ShareDetailsList(uiState, viewModel, sizeHuman, onOpenHotspot) },
-        maxQrSize = rememberMaxQrSize(),
-    )
+    Box(modifier = Modifier.semantics { paneTitle = sharingTitle }) {
+        QrDetailsLayout(
+            isWideScreen = isWideScreen,
+            wideEndClearance = WideFabClearance,
+            bottomClearance = FabClearance,
+            gap = 36.dp,
+            qr = { size -> QrCodeCard(url, size) },
+            details = { ShareDetailsList(uiState, viewModel, sizeHuman, onOpenHotspot) },
+            maxQrSize = rememberMaxQrSize(),
+        )
+    }
 }
 
 @Composable
