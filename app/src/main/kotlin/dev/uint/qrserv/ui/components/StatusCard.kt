@@ -31,7 +31,6 @@ fun StatusCard(
     label: String,
     message: String,
     modifier: Modifier = Modifier,
-    isError: Boolean = false,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Card(
@@ -43,7 +42,7 @@ fun StatusCard(
             modifier = Modifier.padding(if (isShortWindow()) 20.dp else 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            StatusIcon(icon, contentDescription = label, isError = isError)
+            StatusIcon(icon, contentDescription = label)
             androidx.compose.foundation.layout.Spacer(Modifier.size(20.dp))
             Text(
                 text = message,
@@ -60,21 +59,18 @@ fun StatusCard(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun StatusIcon(icon: ImageVector, contentDescription: String?, isError: Boolean = false) {
+fun StatusIcon(icon: ImageVector, contentDescription: String?) {
     val colors = MaterialTheme.colorScheme
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(72.dp)
-            .background(
-                if (isError) colors.errorContainer else colors.secondaryContainer,
-                MaterialShapes.Cookie9Sided.toShape(),
-            ),
+            .background(colors.secondaryContainer, MaterialShapes.Cookie9Sided.toShape()),
     ) {
         Icon(
             icon,
             contentDescription = contentDescription,
-            tint = if (isError) colors.onErrorContainer else colors.onSecondaryContainer,
+            tint = colors.onSecondaryContainer,
             modifier = Modifier.size(36.dp),
         )
     }

@@ -461,7 +461,6 @@ private fun MessageForPageType(uiState: AppUiState, viewModel: QRServViewModel) 
         icon = icon,
         label = stringResource(labelRes),
         message = stringResource(msgRes),
-        isError = uiState.pageType in ErrorPageTypes,
         footer = { HotspotOption(
             uiState.hotspotAvailability,
             uiState.hotspotStarting,
@@ -477,7 +476,6 @@ private fun HotspotFailedContent(uiState: AppUiState, viewModel: QRServViewModel
         icon = Icons.Filled.PortableWifiOff,
         label = stringResource(R.string.hotspot_failed_label),
         message = stringResource(hotspotFailureMessageRes(reason)),
-        isError = true,
         footer = if (reason == HotspotFailure.TETHERING_DISALLOWED) {
             null
         } else {
@@ -559,22 +557,11 @@ private fun UnhandledErrorContent(uiState: AppUiState, viewModel: QRServViewMode
     }
 }
 
-private val ErrorPageTypes = setOf(
-    PageType.NO_CONNECTION,
-    PageType.INTERFACE_LOOKUP_ERROR,
-    PageType.FILE_REMOVED,
-    PageType.FILE_INCOMPLETE,
-    PageType.INSUFFICIENT_STORAGE,
-    PageType.PORT_IN_USE,
-    PageType.IMPORTED,
-    PageType.UNHANDLED_ERROR,
-)
-
 private val UnhandledErrorHintAllowance = 28.dp
 
 @Composable
 private fun UnhandledErrorHeader() {
-    StatusIcon(Icons.Filled.Error, contentDescription = stringResource(R.string.page_info_unhandlederror_label), isError = true)
+    StatusIcon(Icons.Filled.Error, contentDescription = stringResource(R.string.page_info_unhandlederror_label))
     Spacer(Modifier.size(20.dp))
     Text(
         text = stringResource(R.string.page_info_unhandlederror_msg),
