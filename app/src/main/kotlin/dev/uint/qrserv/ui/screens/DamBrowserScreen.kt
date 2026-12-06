@@ -609,13 +609,17 @@ fun DamBrowserScreen(
         if (cancelIfPermissionRevoked()) return@LaunchedEffect
         val path = currentPath
         if (loadedPath == path && entries != null) {
+            var barShownAt: TimeSource.Monotonic.ValueTimeMark? = null
             val barDelay = launch {
                 delay(LoadingIndicatorDelay)
-                showRefreshBar = pullRefreshStartedAt == null
+                if (pullRefreshStartedAt == null) {
+                    barShownAt = TimeSource.Monotonic.markNow()
+                    showRefreshBar = true
+                }
             }
             val refreshed = withContext(Dispatchers.IO) { repo.listDirectory(path).map(::DamEntry) }
             barDelay.cancel()
-            pullRefreshStartedAt?.let { delay(LoadingIndicatorMinVisible - it.elapsedNow()) }
+            (pullRefreshStartedAt ?: barShownAt)?.let { delay(LoadingIndicatorMinVisible - it.elapsedNow()) }
             entries = refreshed
             showRefreshBar = false
             pullRefreshStartedAt = null

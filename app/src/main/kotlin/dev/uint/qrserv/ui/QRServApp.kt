@@ -351,8 +351,10 @@ fun QRServApp(
                         viewModel = viewModel,
                         modifier = Modifier.padding(padding).then(enterModifier).then(predictiveBackModifier),
                         onFileChosen = { path ->
-                            playButtonBackTransition { screen = Screen.MAIN }
-                            viewModel.onDirectAccessFileChosen(path)
+                            if (!isPlayingBackTransition) {
+                                playButtonBackTransition { screen = Screen.MAIN }
+                                viewModel.onDirectAccessFileChosen(path)
+                            }
                         },
                         onCancel = {
                             playButtonBackTransition {
