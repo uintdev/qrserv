@@ -205,9 +205,10 @@ fun QRServApp(
     // Progress itself is read in the graphicsLayer blocks, so dragging doesn't recompose.
     val showPeek by remember { derivedStateOf { screen != Screen.MAIN && backProgressAnim.value > 0f } }
 
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // Like the system's back preview: the screen shrinks and rounds while sliding right.
     val predictiveBackShape = remember { RoundedCornerShape(28.dp) }
-    val predictiveBackModifier = remember {
+    val predictiveBackModifier = remember(isRtl) {
         Modifier.graphicsLayer {
             val commitProgress = commitFadeAnim.value.coerceIn(0f, 1f)
             val backProgress = if (commitProgress > 0f) {
@@ -215,13 +216,13 @@ fun QRServApp(
             } else {
                 backProgressAnim.value
             }
-            transformOrigin = TransformOrigin(0f, 0.5f)
+            transformOrigin = TransformOrigin(if (isRtl) 1f else 0f, 0.5f)
             val scale = 1f - backProgress * 0.1f
             scaleX = scale
             scaleY = scale
             val dragShift = backProgress * (size.width * 0.12f)
             val commitFlick = commitProgress * (size.width * 0.18f)
-            translationX = dragShift + commitFlick
+            translationX = (dragShift + commitFlick) * if (isRtl) -1f else 1f
             // Fixed radius, so the clip outline isn't rebuilt every frame.
             shape = predictiveBackShape
             clip = true
@@ -230,7 +231,7 @@ fun QRServApp(
     }
 
     // The screen underneath also shrinks a little while dragging.
-    val peekBackgroundModifier = remember {
+    val peekBackgroundModifier = remember(isRtl) {
         Modifier.graphicsLayer {
             val commitProgress = commitFadeAnim.value.coerceIn(0f, 1f)
             val backProgress = if (commitProgress > 0f) {
@@ -238,14 +239,14 @@ fun QRServApp(
             } else {
                 backProgressAnim.value
             }
-            transformOrigin = TransformOrigin(0f, 0.5f)
+            transformOrigin = TransformOrigin(if (isRtl) 1f else 0f, 0.5f)
             val dragShrink = backProgress * 0.14f
             val scale = 1f - dragShrink * (1f - commitProgress)
             scaleX = scale
             scaleY = scale
             val peekShift = size.width * PeekShift
             val dragOffset = (1f - backProgress) * peekShift
-            translationX = -dragOffset * (1f - commitProgress)
+            translationX = -dragOffset * (1f - commitProgress) * if (isRtl) -1f else 1f
         }
     }
     // Heavier in dark theme, like the system's scrim.
@@ -263,7 +264,6 @@ fun QRServApp(
 
     // The main screen drifts to where the back preview starts from.
     val motionScheme = MaterialTheme.motionScheme
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val restoredScreen = remember { booleanArrayOf(true) }
     val enterSlide = remember(screen) {
         val shownAlready = restoredScreen[0] || screen == Screen.MAIN
