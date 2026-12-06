@@ -296,7 +296,7 @@ private fun HotspotDetailsList(
                     Text(
                         text = shown,
                         fontFamily = FontFamily.Monospace,
-                        maxLines = 1,
+                        maxLines = if (passwordVisible) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.semantics {
                             contentDescription = if (passwordVisible) info.passphrase.toList().joinToString(" ") else ""
