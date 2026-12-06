@@ -22,6 +22,7 @@ import dev.uint.qrserv.util.canPostNotifications
 import dev.uint.qrserv.util.notifyIfAllowed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -29,16 +30,20 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class ServingService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var observing = false
     private var lastStartId = 0
+    private var stopJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -129,8 +134,14 @@ class ServingService : Service() {
 
     private fun stopCleanly() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        // stopSelf(startId): a start queued after this one keeps the service alive.
-        stopSelf(lastStartId)
+        val startId = lastStartId
+        stopJob?.cancel()
+        // Still started, so the process isn't cached and killed while the shared file is being deleted.
+        stopJob = scope.launch {
+            withTimeoutOrNull(PURGE_WAIT) { ServingState.purges.first { it == 0 } }
+            // stopSelf(startId): a start queued after this one keeps the service alive.
+            stopSelf(startId)
+        }
     }
 
     private fun holdWakeLock(held: Boolean) {
@@ -236,6 +247,7 @@ class ServingService : Service() {
 
         // Safety net against a lost release.
         private val WAKE_LOCK_TIMEOUT = 1.hours
+        private val PURGE_WAIT = 30.seconds
         private val WAKE_LOCK_RENEW = WAKE_LOCK_TIMEOUT / 2
 
         private val NOTIFICATION_UPDATE_INTERVAL = 250.milliseconds

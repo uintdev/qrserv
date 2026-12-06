@@ -27,6 +27,9 @@ object ServingState {
     private val _downloadingClients = MutableStateFlow(0)
     val downloadingClients: StateFlow<Int> = _downloadingClients.asStateFlow()
 
+    private val _purges = MutableStateFlow(0)
+    val purges: StateFlow<Int> = _purges.asStateFlow()
+
     private val _stopRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val stopRequests: SharedFlow<Unit> = _stopRequests.asSharedFlow()
 
@@ -58,6 +61,10 @@ object ServingState {
         transfersByClient.clear()
         _downloadingClients.value = 0
     }
+
+    fun purgeStarted() = _purges.update { it + 1 }
+
+    fun purgeEnded() = _purges.update { (it - 1).coerceAtLeast(0) }
 
     /** False when nothing is listening; the caller then has to stop the service itself. */
     fun requestStop(): Boolean =

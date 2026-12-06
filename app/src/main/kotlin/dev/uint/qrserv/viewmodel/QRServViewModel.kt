@@ -940,10 +940,11 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun purgeInBackground(keep: String? = null) {
         val previous = pendingPurge
+        ServingState.purgeStarted()
         pendingPurge = viewModelScope.launch(Dispatchers.IO) {
             previous?.join()
             CacheManager.deleteCache(fileRepo.pickerDir(), keep)
-        }
+        }.apply { invokeOnCompletion { ServingState.purgeEnded() } }
     }
 
     private suspend fun showPortInUse() {
