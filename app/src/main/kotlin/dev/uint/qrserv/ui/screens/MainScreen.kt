@@ -178,6 +178,7 @@ import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
 import dev.uint.qrserv.util.FileSizeFormatter
 import dev.uint.qrserv.util.iconForFileName
+import dev.uint.qrserv.util.percentFormat
 import dev.uint.qrserv.viewmodel.QRServViewModel
 import dev.uint.qrserv.viewmodel.hotspotFailureMessageRes
 import kotlin.time.Duration.Companion.seconds
@@ -364,9 +365,11 @@ fun MainScreen(
                                     val labelHeld = remember { arrayOf("") }
                                     // In 10% steps, so TalkBack doesn't read out every percent.
                                     val spokenHeld = remember { arrayOf("") }
+                                    val locale = LocalConfiguration.current.locales[0]
+                                    val percent = remember(locale) { percentFormat(locale) }
                                     if (progress != null) {
-                                        labelHeld[0] = progress.fileCountLabel ?: "${(progressAnim.value * 100).toInt()}%"
-                                        spokenHeld[0] = progress.fileCountLabel ?: "${(progress.fraction * 10).toInt() * 10}%"
+                                        labelHeld[0] = progress.fileCountLabel ?: percent((progressAnim.value * 100).toInt())
+                                        spokenHeld[0] = progress.fileCountLabel ?: percent((progress.fraction * 10).toInt() * 10)
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         if (progress != null) {
