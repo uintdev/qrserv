@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -49,12 +50,14 @@ import dev.uint.qrserv.viewmodel.QRServViewModel
 import dev.uint.qrserv.viewmodel.UiEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private enum class Screen { MAIN, SETTINGS, DAM_BROWSER, HOTSPOT }
 
 private const val ScreenEnterOffset = 0.1f
 private const val PeekShift = 0.03f
+private const val HotspotBehindHoldFade = 0.9f
 
 // Same curve as AOSP's BackGestureInterpolator, PathInterpolator(0.1, 0.1, 0, 1).
 private val BackGestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
@@ -271,7 +274,10 @@ fun QRServApp(
     val behindFade = remember(enterSlide) { Animatable(enterSlide.value) }
     LaunchedEffect(enterSlide) {
         launch { enterSlide.animateTo(1f, motionScheme.defaultSpatialSpec()) }
-        launch { behindFade.animateTo(1f, motionScheme.fastEffectsSpec()) }
+        launch {
+            if (screen == Screen.HOTSPOT) snapshotFlow { enterFade.value }.first { it >= HotspotBehindHoldFade }
+            behindFade.animateTo(1f, motionScheme.fastEffectsSpec())
+        }
         enterFade.animateTo(1f, motionScheme.defaultEffectsSpec())
     }
     val enterModifier = Modifier.graphicsLayer {
