@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Code
@@ -87,7 +89,10 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 val linkColors: @Composable () -> ListItemColors = {
                     ListItemDefaults.segmentedColors(containerColor = recessedGroupColor())
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                ) {
                     links.forEachIndexed { index, link ->
                         AppSegmentedListItem(
                             onClick = { openLink(context, link.url) },

@@ -660,7 +660,10 @@ private fun <T> ChoiceDialog(
                 val optionColors: @Composable () -> ListItemColors = {
                     ListItemDefaults.segmentedColors(containerColor = recessedGroupColor())
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                ) {
                     options.forEachIndexed { index, option ->
                         val selected = option == current
                         AppSegmentedListItem(
