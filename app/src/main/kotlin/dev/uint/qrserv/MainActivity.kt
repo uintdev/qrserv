@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Color.TRANSPARENT
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +15,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -24,10 +27,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalView
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.net.toUri
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withResumed
 import dev.uint.qrserv.data.HotspotDialog
@@ -153,14 +154,14 @@ class MainActivity : ComponentActivity() {
             val darkTheme = uiState.themeMode.resolveIsDark(systemInDarkTheme)
             // windowLightStatusBar/windowLightNavigationBar in themes.xml are static, resolved once
             // at window creation -- they never react to a mid-session theme switch, so this keeps them live.
-            val view = LocalView.current
             val configuration = LocalConfiguration.current
             QRServTheme(darkTheme = darkTheme) {
                 val shownDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
                 DisposableEffect(shownDarkTheme, configuration) {
-                    val insetsController = WindowCompat.getInsetsController(window, view)
-                    insetsController.isAppearanceLightStatusBars = !shownDarkTheme
-                    insetsController.isAppearanceLightNavigationBars = !shownDarkTheme
+                    enableEdgeToEdge(
+                        statusBarStyle = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT) { shownDarkTheme },
+                        navigationBarStyle = SystemBarStyle.auto(NAVIGATION_SCRIM_LIGHT, NAVIGATION_SCRIM_DARK) { shownDarkTheme },
+                    )
                     onDispose {}
                 }
                 QRServApp(
@@ -392,6 +393,10 @@ private class OpenableMultipleDocuments : ActivityResultContracts.OpenMultipleDo
 
 private const val STATE_STARTED_FROM_HOME_SCREEN = "started_from_home_screen"
 private const val STATE_PICKER_FOR_HOTSPOT = "picker_for_hotspot"
+
+// androidx.activity's own scrims, which it keeps internal.
+private val NAVIGATION_SCRIM_LIGHT = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val NAVIGATION_SCRIM_DARK = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 /** Launches the first of [intents] that something handles; false when nothing does. */
 private inline fun launchFirst(intents: List<Intent>, launch: (Intent) -> Unit): Boolean =
