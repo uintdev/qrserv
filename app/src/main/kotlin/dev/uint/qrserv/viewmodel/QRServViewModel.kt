@@ -204,6 +204,9 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         override suspend fun switchToHotspot(info: HotspotInfo) = this@QRServViewModel.switchToHotspot(info)
         override fun linkKinds(): Map<String, LinkKind> = this@QRServViewModel.linkKinds.byInterface()
         override fun withLocalNetwork(action: () -> Unit) = this@QRServViewModel.withLocalNetwork(action)
+        override fun notifyProblemIfAway(@StringRes title: Int, @StringRes text: Int) {
+            if (!appInForeground) ServingService.notifyProblem(getApplication(), title, text)
+        }
         override fun endShare(@StringRes reason: Int) {
             notifySharingStoppedIfAway(reason)
             viewModelScope.launch {
@@ -660,7 +663,9 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             postToast(toastRes)
             return
         }
+        val samePage = _uiState.value.pageType == page
         _uiState.update { it.copy(pageType = page, errorDetail = detail) }
+        if (samePage) notifyProblemPageIfAway(page)
         stopServing()
     }
 
@@ -914,21 +919,23 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private suspend fun notifyProblemPagesWhileAway() {
-        _uiState.map { it.pageType }.distinctUntilChanged().collect { page ->
-            if (appInForeground) return@collect
-            val (title, text) = when (page) {
-                PageType.NO_CONNECTION -> R.string.page_info_noconnection_label to R.string.page_info_noconnection_msg
-                PageType.INTERFACE_LOOKUP_ERROR -> R.string.page_info_interfacelookuperror_label to R.string.page_info_interfacelookuperror_msg
-                PageType.FILE_REMOVED -> R.string.page_info_fileremoved_label to R.string.page_info_fileremoved_msg
-                PageType.FILE_MODIFIED -> R.string.page_info_filemodified_label to R.string.page_info_filemodified_msg
-                PageType.FILE_INCOMPLETE -> R.string.page_info_incomplete_label to R.string.page_info_incomplete_msg
-                PageType.INSUFFICIENT_STORAGE -> R.string.page_info_insufficientstorage_label to R.string.page_info_insufficientstorage_msg
-                PageType.PORT_IN_USE -> R.string.page_info_portinuse_label to R.string.page_info_portinuse_msg
-                PageType.UNHANDLED_ERROR -> R.string.page_info_unhandlederror_label to R.string.page_info_unhandlederror_msg
-                PageType.LANDING, PageType.IMPORTED, PageType.HOTSPOT_FAILED, PageType.IDLE_STOPPED -> return@collect
-            }
-            ServingService.notifyProblem(getApplication(), title, text)
+        _uiState.map { it.pageType }.distinctUntilChanged().collect(::notifyProblemPageIfAway)
+    }
+
+    private fun notifyProblemPageIfAway(page: PageType) {
+        if (appInForeground) return
+        val (title, text) = when (page) {
+            PageType.NO_CONNECTION -> R.string.page_info_noconnection_label to R.string.page_info_noconnection_msg
+            PageType.INTERFACE_LOOKUP_ERROR -> R.string.page_info_interfacelookuperror_label to R.string.page_info_interfacelookuperror_msg
+            PageType.FILE_REMOVED -> R.string.page_info_fileremoved_label to R.string.page_info_fileremoved_msg
+            PageType.FILE_MODIFIED -> R.string.page_info_filemodified_label to R.string.page_info_filemodified_msg
+            PageType.FILE_INCOMPLETE -> R.string.page_info_incomplete_label to R.string.page_info_incomplete_msg
+            PageType.INSUFFICIENT_STORAGE -> R.string.page_info_insufficientstorage_label to R.string.page_info_insufficientstorage_msg
+            PageType.PORT_IN_USE -> R.string.page_info_portinuse_label to R.string.page_info_portinuse_msg
+            PageType.UNHANDLED_ERROR -> R.string.page_info_unhandlederror_label to R.string.page_info_unhandlederror_msg
+            PageType.LANDING, PageType.IMPORTED, PageType.HOTSPOT_FAILED, PageType.IDLE_STOPPED -> return
         }
+        ServingService.notifyProblem(getApplication(), title, text)
     }
 
     private fun purgeInBackground(keep: String? = null) {

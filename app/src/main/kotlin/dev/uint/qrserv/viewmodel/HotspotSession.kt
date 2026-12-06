@@ -57,6 +57,7 @@ class HotspotSession internal constructor(
 
         /** Runs [action] once other devices can reach the server; not at all if that's refused. */
         fun withLocalNetwork(action: () -> Unit)
+        fun notifyProblemIfAway(@StringRes title: Int, @StringRes text: Int)
         fun endShare(@StringRes reason: Int)
     }
 
@@ -274,7 +275,10 @@ class HotspotSession internal constructor(
             intent == Intent.SWITCH -> host.postToast(hotspotFailureMessageRes(reason))
             else -> {
                 // Only the compatible-band restart gets here with the server still up.
-                if (host.isServerRunning()) scope.launch { host.stopServing() }
+                if (host.isServerRunning()) {
+                    host.notifyProblemIfAway(R.string.hotspot_failed_label, hotspotFailureMessageRes(reason))
+                    scope.launch { host.stopServing() }
+                }
                 uiState.update { it.copy(pageType = PageType.HOTSPOT_FAILED, hotspotFailure = reason) }
             }
         }
