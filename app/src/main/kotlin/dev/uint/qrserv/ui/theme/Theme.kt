@@ -12,9 +12,12 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ListItemColors
@@ -331,13 +334,17 @@ fun pressedContainerColor(interactionSource: InteractionSource, rest: Color): Co
 }
 
 /**
- * System bar and cutout insets, with a small fixed bottom gap in place of the navigation bar's.
- * The sides use the larger of the two, so centered content stays centered.
+ * System bar and cutout insets, with a small fixed bottom gap in place of a gesture bar's. A navigation
+ * bar with buttons still counts in full. The sides use the larger of the two, so centered content
+ * stays centered.
  */
 @Composable
 fun reducedBottomInsetContentWindowInsets(): WindowInsets {
     val combined = WindowInsets.systemBars.union(WindowInsets.displayCutout)
-    return remember(combined) { SymmetricNoBottomInsets(combined).add(WindowInsets(top = 8.dp, bottom = 16.dp)) }
+    val buttonBar = WindowInsets.tappableElement.only(WindowInsetsSides.Bottom)
+    return remember(combined, buttonBar) {
+        SymmetricNoBottomInsets(combined).add(WindowInsets(top = 8.dp, bottom = 16.dp)).add(buttonBar)
+    }
 }
 
 private class SymmetricNoBottomInsets(private val insets: WindowInsets) : WindowInsets {
