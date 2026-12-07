@@ -12,6 +12,7 @@ import dev.uint.qrserv.data.ImportProgress
 import dev.uint.qrserv.data.ZipCompression
 import dev.uint.qrserv.util.TokenGenerator
 import dev.uint.qrserv.util.causeChain
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -26,6 +27,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.channels.FileChannel
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.time.Duration.Companion.milliseconds
@@ -55,9 +57,15 @@ internal fun importFailureResult(error: Throwable): ImportResult = when {
     else -> ImportResult.SelectionFailed(error.toString())
 }
 
-/** A full disk is an ErrnoException somewhere in the cause chain; matched on the stable "ENOSPC". */
+/**
+ * A full disk is an ErrnoException somewhere in the cause chain, matched on the stable "ENOSPC";
+ * FileChannel.force() reports it as a plain IOException with only the strerror text.
+ */
 private fun isOutOfSpace(error: Throwable): Boolean =
-    error.causeChain().any { it.message?.contains("ENOSPC") == true }
+    error.causeChain().any { cause ->
+        val message = cause.message ?: return@any false
+        "ENOSPC" in message || "No space left on device" in message
+    }
 
 /**
  * Reduces a provider-supplied name to a bare filename. Any app can supply it, so it may contain path
@@ -78,6 +86,13 @@ internal fun isContainedIn(file: File, dir: File): Boolean =
     runCatching { file.canonicalPath.startsWith(dir.canonicalPath + File.separator) }.getOrDefault(false)
 
 private val PROGRESS_REPORT_INTERVAL = 100.milliseconds
+
+internal const val SYNC_INTERVAL_BYTES = 32L * 1024 * 1024
+
+/** Writes to [channel] not yet synced, counted across every copy into the same file. */
+internal class DiskSync(val channel: FileChannel) {
+    var unsynced = 0L
+}
 
 private const val MAX_KEPT_EXTENSION_BYTES = 16
 
@@ -115,15 +130,20 @@ private fun entryNameWithin(prefix: String, name: String): String {
     return kept.append(extension).toString()
 }
 
-/** Copies [input] to [output], reporting the running total at most every [PROGRESS_REPORT_INTERVAL]. */
+/**
+ * Copies [input] to [output], reporting the running total at most every [PROGRESS_REPORT_INTERVAL].
+ * [disk] is synced every [SYNC_INTERVAL_BYTES] alongside the copy, so the total follows what has reached it.
+ */
 internal suspend fun copyWithProgress(
     input: InputStream,
     output: OutputStream,
     onData: () -> Unit = {},
+    disk: DiskSync? = null,
     onBytesCopied: (bytesCopied: Long) -> Unit,
 ): Long = withContext(Dispatchers.IO) {
     val buffer = ByteArray(64 * 1024)
     var copied = 0L
+    var sync: Deferred<Unit>? = null
     var lastReport: TimeSource.Monotonic.ValueTimeMark? = null
     while (true) {
         ensureActive()
@@ -132,6 +152,15 @@ internal suspend fun copyWithProgress(
         onData()
         output.write(buffer, 0, read)
         copied += read
+        if (disk != null) {
+            disk.unsynced += read
+            if (disk.unsynced >= SYNC_INTERVAL_BYTES) {
+                sync?.await()
+                output.flush()
+                sync = async { disk.channel.force(false) }
+                disk.unsynced = 0
+            }
+        }
         if (lastReport == null || lastReport.elapsedNow() >= PROGRESS_REPORT_INTERVAL) {
             onBytesCopied(copied)
             lastReport = TimeSource.Monotonic.markNow()
@@ -221,19 +250,21 @@ class FileRepository(private val context: Context) {
             }
             // A byte-for-byte copy, so fail now rather than after filling the disk.
             if (size > 0 && !makeRoomFor(dir, size)) return@withContext ImportResult.InsufficientStorage
-            val totalBytes = size.coerceAtLeast(1L)
+            var totalBytes = 0L
             var finalBytes = 0L
             val partFile = File(dir, ".${TokenGenerator.generate("0123456789ABCDEF", 8)}.part")
             val copyResult = runCatching {
                 resolver.openAssetFileDescriptor(uri, "r")?.use { descriptor ->
                     // Before the copy, so a file still growing isn't taken for a short one.
                     val expected = expectedBytes(descriptor.length, size)
+                    totalBytes = expected
                     descriptor.createInputStream().use { input ->
                         control.attach(input)
                         FileOutputStream(partFile).use { output ->
-                            finalBytes = copyWithProgress(input, output, control::dataArrived) { copied ->
-                                // Without a size, only the indeterminate indicator shows.
-                                if (size > 0) onProgress(ImportProgress(0, 1, copied, totalBytes))
+                            // Without a size, only the indeterminate indicator shows.
+                            val disk = DiskSync(output.channel).takeIf { totalBytes > 0 }
+                            finalBytes = copyWithProgress(input, output, control::dataArrived, disk) { copied ->
+                                if (totalBytes > 0) onProgress(ImportProgress(0, 1, copied, totalBytes))
                             }
                         }
                         checkFullyCopied(finalBytes, expected)
@@ -246,7 +277,7 @@ class FileRepository(private val context: Context) {
                 partFile.delete()
                 return@withContext importFailureResult(error)
             }
-            if (size > 0) onProgress(ImportProgress(1, 1, finalBytes.coerceAtLeast(totalBytes), totalBytes))
+            if (totalBytes > 0) onProgress(ImportProgress(1, 1, finalBytes.coerceAtLeast(totalBytes), totalBytes))
             return@withContext finalizeSelection(rawName, destFile.path, dir.path)
         }
 
@@ -273,6 +304,7 @@ class FileRepository(private val context: Context) {
             FileOutputStream(archiveFile).use { file ->
                 // Its own block, so the file still closes if closing the ZIP fails on a full disk.
                 zipOutputStream(file, compression).use { zos ->
+                    val disk = DiskSync(file.channel)
                     for ((index, entry) in metas.withIndex()) {
                         val (uri, meta) = entry
                         val (rawName, size) = meta
@@ -289,7 +321,7 @@ class FileRepository(private val context: Context) {
                             descriptor.createInputStream().use { input ->
                                 control.attach(input)
                                 zos.putNextEntry(ZipEntry(finalName))
-                                bytesCopiedSoFar = base + copyWithProgress(input, zos, control::dataArrived) { copied ->
+                                bytesCopiedSoFar = base + copyWithProgress(input, zos, control::dataArrived, disk) { copied ->
                                     onProgress(multiFileProgress(index, uris.size, base + copied, totalBytes))
                                 }
                                 zos.closeEntry()

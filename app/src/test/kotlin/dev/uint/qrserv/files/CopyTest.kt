@@ -11,10 +11,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.random.Random
 
 class CopyTest {
 
@@ -52,6 +55,11 @@ class CopyTest {
     }
 
     @Test
+    fun aFullDiskFromASyncIsOutOfStorage() {
+        assertEquals(ImportResult.InsufficientStorage, importFailureResult(IOException("No space left on device")))
+    }
+
+    @Test
     fun copyingStopsWhenCanceled() {
         val total = 1L shl 40
         val read = AtomicLong()
@@ -80,6 +88,45 @@ class CopyTest {
         val copied = runBlocking { copyWithProgress(ByteArrayInputStream(data), out) {} }
         assertEquals(data.size.toLong(), copied)
         assertTrue(data.contentEquals(out.toByteArray()))
+    }
+
+    @Test
+    fun syncingAlongTheWayStillCopiesEverything() {
+        val data = Random(7).nextBytes(100 * 1024 * 1024 + 12_345)
+        val file = File.createTempFile("copy", ".bin")
+        try {
+            val disk: DiskSync
+            val copied = FileOutputStream(file).use { out ->
+                disk = DiskSync(out.channel)
+                runBlocking { copyWithProgress(ByteArrayInputStream(data), out, disk = disk) {} }
+            }
+            assertEquals(data.size.toLong(), copied)
+            assertEquals(data.size % SYNC_INTERVAL_BYTES, disk.unsynced)
+            assertTrue(data.contentEquals(file.readBytes()))
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun smallFilesInOneArchiveStillGetSynced() {
+        val part = (SYNC_INTERVAL_BYTES / 2 + 1).toInt()
+        val data = Random(11).nextBytes(part * 3)
+        val file = File.createTempFile("copy", ".bin")
+        try {
+            FileOutputStream(file).use { out ->
+                val disk = DiskSync(out.channel)
+                runBlocking {
+                    repeat(3) { index ->
+                        copyWithProgress(ByteArrayInputStream(data, index * part, part), out, disk = disk) {}
+                    }
+                }
+                assertEquals(part + 1L, disk.unsynced)
+            }
+            assertTrue(data.contentEquals(file.readBytes()))
+        } finally {
+            file.delete()
+        }
     }
 
     private fun bytes(name: String) = name.toByteArray(Charsets.UTF_8).size
