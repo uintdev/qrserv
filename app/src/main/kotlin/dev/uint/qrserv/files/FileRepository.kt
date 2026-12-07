@@ -244,7 +244,8 @@ class FileRepository(private val context: Context) {
                 .getOrElse { return@withContext importFailureResult(it) }
             val rawName = fittedEntryName(fullName)
             val size = reportedSize ?: 0L
-            val destFile = File(dir, rawName)
+            val destFile = File(dir, rawName).takeUnless { it.exists() }
+                ?: File(dir, prefixedEntryName(TokenGenerator.generate("0123456789ABCDEF", 6), rawName))
             if (!isContainedIn(destFile, dir)) {
                 return@withContext ImportResult.SelectionFailed("Rejected file name: $rawName")
             }
