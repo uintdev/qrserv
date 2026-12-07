@@ -9,7 +9,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 sealed interface ServingNotice {
-    data class Preparing(val cancelable: Boolean, val percent: Int? = null, val fileCount: String? = null) : ServingNotice
+    data class Preparing(
+        val cancelable: Boolean,
+        val percent: Int? = null,
+        val currentFile: Int? = null,
+        val totalFiles: Int = 1,
+    ) : ServingNotice
 
     data object StartingHotspot : ServingNotice
 

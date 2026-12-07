@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import dev.uint.qrserv.MainActivity
 import dev.uint.qrserv.R
 import dev.uint.qrserv.util.canPostNotifications
+import dev.uint.qrserv.util.fileCountLabel
 import dev.uint.qrserv.util.notifyIfAllowed
 import dev.uint.qrserv.util.percentFormat
 import kotlinx.coroutines.CoroutineScope
@@ -223,7 +224,9 @@ class ServingService : Service() {
                     if (percent != null) style.setProgress(percent) else style.setProgressIndeterminate(true)
                     builder.setStyle(style).setRequestPromotedOngoing(true)
                     if (percent != null) {
-                        val label = preparing.fileCount ?: percentFormat(resources.configuration.locales[0])(percent)
+                        val locale = resources.configuration.locales[0]
+                        val label = preparing.currentFile?.let { fileCountLabel(it, preparing.totalFiles, locale) }
+                            ?: percentFormat(locale)(percent)
                         builder.setContentText(label).setShortCriticalText(label)
                     }
                 }

@@ -8,7 +8,7 @@ object FileSizeFormatter {
 
     /** Formats a byte count as a human-readable string, e.g. "12.34 MB". */
     fun humanReadable(length: Long, locale: Locale = Locale.getDefault()): String {
-        if (length <= 0) return isolateLtr("0 B")
+        if (length <= 0) return isolateLtr(String.format(locale, "%d B", 0))
 
         var unitIndex = 0
         var size = length.toDouble()
@@ -24,7 +24,7 @@ object FileSizeFormatter {
         }
 
         val formatted = if (unitIndex == 0) {
-            rounded.toLong().toString()
+            String.format(locale, "%d", rounded.toLong())
         } else {
             String.format(locale, "%.2f", rounded)
         }

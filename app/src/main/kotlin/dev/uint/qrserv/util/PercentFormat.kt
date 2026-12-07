@@ -8,3 +8,5 @@ fun percentFormat(locale: Locale): (Int) -> String {
     val format = NumberFormat.getPercentInstance(locale)
     return { percent -> format.format(percent / 100.0) }
 }
+
+fun fileCountLabel(current: Int, total: Int, locale: Locale): String = String.format(locale, "%d/%d", current, total)

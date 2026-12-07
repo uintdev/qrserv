@@ -177,6 +177,7 @@ import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
 import dev.uint.qrserv.util.FileSizeFormatter
+import dev.uint.qrserv.util.fileCountLabel
 import dev.uint.qrserv.util.iconForFileName
 import dev.uint.qrserv.util.percentFormat
 import dev.uint.qrserv.viewmodel.QRServViewModel
@@ -368,8 +369,9 @@ fun MainScreen(
                                     val locale = LocalConfiguration.current.locales[0]
                                     val percent = remember(locale) { percentFormat(locale) }
                                     if (progress != null) {
-                                        labelHeld[0] = progress.fileCountLabel ?: percent((progressAnim.value * 100).toInt())
-                                        spokenHeld[0] = progress.fileCountLabel ?: percent((progress.fraction * 10).toInt() * 10)
+                                        val fileCount = progress.currentFile?.let { fileCountLabel(it, progress.totalFiles, locale) }
+                                        labelHeld[0] = fileCount ?: percent((progressAnim.value * 100).toInt())
+                                        spokenHeld[0] = fileCount ?: percent((progress.fraction * 10).toInt() * 10)
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         if (progress != null) {

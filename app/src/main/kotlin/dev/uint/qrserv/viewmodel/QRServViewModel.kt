@@ -336,7 +336,8 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         state.actionButtonLoading -> ServingNotice.Preparing(
             cancelable = state.importCancelable,
             percent = state.importProgress?.let { (it.fraction * 100).toInt() },
-            fileCount = state.importProgress?.fileCountLabel,
+            currentFile = state.importProgress?.currentFile,
+            totalFiles = state.importProgress?.totalFiles ?: 1,
         )
         state.serverPoweringDown -> null
         state.serverRunning -> {

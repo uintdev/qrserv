@@ -104,8 +104,8 @@ data class ImportProgress(
             else -> 0f
         }
 
-    val fileCountLabel: String?
-        get() = if (totalFiles > 1) "${minOf(completedFiles + 1, totalFiles)}/$totalFiles" else null
+    val currentFile: Int?
+        get() = if (totalFiles > 1) minOf(completedFiles + 1, totalFiles) else null
 }
 
 data class FileInfo(
