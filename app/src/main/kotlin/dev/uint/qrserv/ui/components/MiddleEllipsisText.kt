@@ -117,9 +117,9 @@ fun MiddleEllipsisText(
     // From onSizeChanged: incoming constraints don't match the real width inside some parents.
     var maxWidthPx by remember { mutableIntStateOf(0) }
     // TextMeasurer doesn't always agree with the real layout, so overflow shrinks the budget.
-    var overflowCorrectionPx by remember(text, maxWidthPx) { mutableIntStateOf(0) }
-    var corrections by remember(text, maxWidthPx) { mutableIntStateOf(0) }
-    var gaveUp by remember(text, maxWidthPx) { mutableStateOf(false) }
+    var overflowCorrectionPx by remember(text, maxWidthPx, textMeasurer) { mutableIntStateOf(0) }
+    var corrections by remember(text, maxWidthPx, textMeasurer) { mutableIntStateOf(0) }
+    var gaveUp by remember(text, maxWidthPx, textMeasurer) { mutableStateOf(false) }
     // Hidden until the string settles, so it doesn't visibly re-truncate.
     var layoutFits by remember(text) { mutableStateOf(false) }
 
@@ -131,7 +131,7 @@ fun MiddleEllipsisText(
         }
     }
 
-    val displayText = remember(text, maxWidthPx, overflowCorrectionPx, style) { fitted(overflowCorrectionPx) }
+    val displayText = remember(text, maxWidthPx, overflowCorrectionPx, style, textMeasurer) { fitted(overflowCorrectionPx) }
     Text(
         text = displayText,
         style = style,
