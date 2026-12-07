@@ -586,7 +586,7 @@ fun DamBrowserScreen(
     var sortOrder by rememberSaveable { mutableStateOf(DamSortOrder.DESCENDING) }
     var isSearchVisible by rememberSaveable { mutableStateOf(false) }
     val searchState = rememberTextFieldState()
-    val searchQuery = searchState.text.toString()
+    val searchQuery = searchState.text.toString().trim()
     // Sorted separately, so a keystroke only re-filters.
     val sortedEntries = remember(entries, sortField, sortOrder) {
         entries?.let { sortedDamEntries(it, sortField, sortOrder) }
