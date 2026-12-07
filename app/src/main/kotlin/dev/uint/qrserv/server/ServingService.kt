@@ -160,19 +160,19 @@ class ServingService : Service() {
     }
 
     private fun buildNotification(notice: ServingNotice?, downloads: Int): Notification {
-        ensureChannel()
+        val channelId = ensureChannel(this)
         val openApp = PendingIntent.getActivity(
             this,
             0,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val publicVersion = NotificationCompat.Builder(this, CHANNEL_ID)
+        val publicVersion = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.notification_public_title))
             .build()
 
-        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(openApp)
             .setOngoing(true)
@@ -235,10 +235,9 @@ class ServingService : Service() {
         return builder.build()
     }
 
-    private fun ensureChannel() = ensureChannel(this)
-
     companion object {
-        private const val CHANNEL_ID = "sharing"
+        private const val CHANNEL_ID = "sharing_active"
+        private const val LOW_CHANNEL_ID = "sharing"
         private const val IDLE_STOPPED_CHANNEL_ID = "sharing_stopped"
         private const val NOTIFICATION_ID = 1
         private const val IDLE_STOPPED_NOTIFICATION_ID = 2
@@ -253,13 +252,39 @@ class ServingService : Service() {
 
         private val NOTIFICATION_UPDATE_INTERVAL = 250.milliseconds
 
-        private fun ensureChannel(context: Context) {
-            NotificationManagerCompat.from(context).createNotificationChannel(
-                NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+        private var sharingChannelId: String? = null
+        private var lowChannelPendingDelete = false
+
+        /** A customized "sharing" channel from before 5.0.0 is kept, settings and all. */
+        private fun ensureChannel(context: Context): String {
+            val manager = NotificationManagerCompat.from(context)
+            val id = sharingChannelId ?: run {
+                val low = manager.getNotificationChannelCompat(LOW_CHANNEL_ID)
+                lowChannelPendingDelete = low?.importance == NotificationManagerCompat.IMPORTANCE_LOW
+                if (low != null && !lowChannelPendingDelete) LOW_CHANNEL_ID else CHANNEL_ID
+            }.also { sharingChannelId = it }
+            if (id == LOW_CHANNEL_ID) {
+                manager.createNotificationChannel(
+                    NotificationChannelCompat.Builder(LOW_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+                        .setName(context.getString(R.string.notification_channel_name))
+                        .setShowBadge(false)
+                        .build(),
+                )
+                return id
+            }
+            manager.createNotificationChannel(
+                NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
                     .setName(context.getString(R.string.notification_channel_name))
+                    .setSound(null, null)
+                    .setVibrationEnabled(false)
                     .setShowBadge(false)
                     .build(),
             )
+            if (lowChannelPendingDelete) {
+                manager.deleteNotificationChannel(LOW_CHANNEL_ID)
+                lowChannelPendingDelete = false
+            }
+            return id
         }
 
         private fun ensureStoppedChannel(context: Context) {
