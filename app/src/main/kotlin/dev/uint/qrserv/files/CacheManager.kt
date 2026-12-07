@@ -18,4 +18,8 @@ object CacheManager {
             }
         }
     }
+
+    suspend fun deleteFiles(files: List<File>) = withContext(Dispatchers.IO) {
+        mutex.withLock { files.forEach { it.deleteRecursively() } }
+    }
 }

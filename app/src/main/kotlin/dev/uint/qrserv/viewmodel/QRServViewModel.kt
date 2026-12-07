@@ -338,7 +338,8 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             percent = state.importProgress?.let { (it.fraction * 100).toInt() },
             fileCount = state.importProgress?.fileCountLabel,
         )
-        state.serverRunning && !state.serverPoweringDown -> {
+        state.serverPoweringDown -> null
+        state.serverRunning -> {
             ServingNotice.Sharing(state.fileInfo.name, "${NetworkUtils.urlHost(state.selectedIp)}:${state.port}", state.hotspot?.ssid)
         }
         state.hotspot != null -> ServingNotice.StartingHotspot
@@ -887,6 +888,9 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             postToast(R.string.info_pending_servershutdown)
             return
         }
+        // The notice clears now, so the service would otherwise stop before the purge is counted.
+        ServingState.purgeStarted()
+        stopHoldsPurge = true
         _uiState.update { it.copy(serverPoweringDown = true) }
         viewModelScope.launch {
             rebindJob?.join()
@@ -903,6 +907,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             pageAfterStop = PageType.LANDING
             // A running import writes there too.
             if (!importRunning) purgeInBackground()
+            releaseStopPurgeHold()
             hotspot.stopSession()
             _uiState.update {
                 it.copy(
@@ -936,6 +941,14 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             PageType.LANDING, PageType.IMPORTED, PageType.HOTSPOT_FAILED, PageType.IDLE_STOPPED -> return
         }
         ServingService.notifyProblem(getApplication(), title, text)
+    }
+
+    private var stopHoldsPurge = false
+
+    private fun releaseStopPurgeHold() {
+        if (!stopHoldsPurge) return
+        stopHoldsPurge = false
+        ServingState.purgeEnded()
     }
 
     private fun purgeInBackground(keep: String? = null) {
@@ -1258,9 +1271,14 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         serverController.stop()
         hotspot.onCleared()
         clearSessionMarker()
+        // Counted first, so the service stopping on the cleared notice waits for it.
+        ServingState.purgeStarted()
+        releaseStopPurgeHold()
         // viewModelScope's collector is already canceled.
         ServingState.setNotice(null)
-        CoroutineScope(Dispatchers.IO).launch { CacheManager.deleteCache(fileRepo.pickerDir()) }
+        val stale = File(fileRepo.pickerDir()).listFiles()?.toList().orEmpty()
+        CoroutineScope(Dispatchers.IO).launch { CacheManager.deleteFiles(stale) }
+            .invokeOnCompletion { ServingState.purgeEnded() }
     }
 }
 
