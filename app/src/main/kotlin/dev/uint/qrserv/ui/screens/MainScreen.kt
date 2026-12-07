@@ -262,7 +262,7 @@ fun MainScreen(
     }
     // Cleared as the card goes, so the next one doesn't open on this one's 100%.
     LaunchedEffect(progressCardShown) {
-        if (!progressCardShown && !uiState.actionButtonLoading) operationShowedProgress = false
+        if (!progressCardShown && !uiState.actionButtonLoading) progressRun = NoRun
     }
 
     var menuExpanded by remember { mutableStateOf(false) }
