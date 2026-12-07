@@ -63,8 +63,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -196,11 +200,11 @@ fun SettingsScreen(
                 ) { Text(stringResource(R.string.settings_server_port_list_title)) }
                 AppSegmentedListItem(
                     onClick = { toggle(uiState.allInterfacesEnabled, viewModel::toggleAllInterfaces) },
+                    modifier = Modifier.switchRow(uiState.allInterfacesEnabled),
                     supportingContent = { Text(stringResource(R.string.settings_server_allinterfaces_list_subtitle)) },
                     trailingContent = {
                         SettingsSwitch(
                             checked = uiState.allInterfacesEnabled,
-                            onCheckedChange = { toggle(uiState.allInterfacesEnabled, viewModel::toggleAllInterfaces) },
                         )
                     },
                     shapes = ListItemDefaults.segmentedShapes(1, 3),
@@ -253,6 +257,7 @@ fun SettingsScreen(
                 }
                 AppSegmentedListItem(
                     onClick = { toggle(uiState.damEnabled, viewModel::toggleDam) },
+                    modifier = Modifier.switchRow(uiState.damEnabled),
                     enabled = damUnavailableRes == null,
                     supportingContent = {
                         Text(
@@ -270,7 +275,6 @@ fun SettingsScreen(
                     trailingContent = {
                         SettingsSwitch(
                             checked = uiState.damEnabled,
-                            onCheckedChange = { toggle(uiState.damEnabled, viewModel::toggleDam) },
                             enabled = damUnavailableRes == null,
                         )
                     },
@@ -279,11 +283,11 @@ fun SettingsScreen(
                 ) { Text(stringResource(R.string.settings_client_dam_list_title)) }
                 AppSegmentedListItem(
                     onClick = { toggle(uiState.fiuEnabled, viewModel::toggleFiu) },
+                    modifier = Modifier.switchRow(uiState.fiuEnabled),
                     supportingContent = { Text(stringResource(R.string.settings_client_fiu_list_subtitle)) },
                     trailingContent = {
                         SettingsSwitch(
                             checked = uiState.fiuEnabled,
-                            onCheckedChange = { toggle(uiState.fiuEnabled, viewModel::toggleFiu) },
                         )
                     },
                     shapes = ListItemDefaults.segmentedShapes(1, 3),
@@ -322,11 +326,11 @@ fun SettingsScreen(
                 if (canVibrate) {
                     AppSegmentedListItem(
                         onClick = { toggle(uiState.hapticsEnabled, viewModel::toggleHaptics) },
+                        modifier = Modifier.switchRow(uiState.hapticsEnabled),
                         supportingContent = { Text(stringResource(R.string.settings_general_haptics_list_subtitle)) },
                         trailingContent = {
                             SettingsSwitch(
                                 checked = uiState.hapticsEnabled,
-                                onCheckedChange = { toggle(uiState.hapticsEnabled, viewModel::toggleHaptics) },
                             )
                         },
                         shapes = ListItemDefaults.segmentedShapes(hapticsIndex, generalCount),
@@ -696,11 +700,17 @@ private fun zipCompressionLabelRes(compression: ZipCompression): Int = when (com
 
 private val TallWindowMinHeight = 480.dp
 
+/** The row is the switch, so TalkBack reads its title with the state in one stop. */
+private fun Modifier.switchRow(checked: Boolean) = semantics {
+    toggleableState = ToggleableState(checked)
+    role = Role.Switch
+}
+
 @Composable
-private fun SettingsSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
+private fun SettingsSwitch(checked: Boolean, enabled: Boolean = true) {
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = null,
         enabled = enabled,
         thumbContent = if (checked) {
             { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
