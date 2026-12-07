@@ -968,7 +968,9 @@ private fun FabRow(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen
                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
             ) {
                 if (uiState.actionButtonLoading) {
-                    SmallWavyProgressIndicator(IconButtonDefaults.mediumIconSize)
+                    Box(Modifier.semantics { contentDescription = selectFileLabel }) {
+                        SmallWavyProgressIndicator(IconButtonDefaults.mediumIconSize)
+                    }
                 } else {
                     Icon(
                         Icons.AutoMirrored.Filled.InsertDriveFile,
