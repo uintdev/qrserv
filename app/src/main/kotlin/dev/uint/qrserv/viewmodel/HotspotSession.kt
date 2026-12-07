@@ -235,6 +235,10 @@ class HotspotSession internal constructor(
                     host.setLoading(false)
                     onStartFailed(result.reason, intent)
                 }
+                HotspotStartResult.Stopped -> {
+                    uiState.update { it.copy(hotspotStarting = false) }
+                    host.setLoading(false)
+                }
                 is HotspotStartResult.Started -> {
                     bandOnce = null
                     // When 2.4 GHz was refused, the default can come back on another band.

@@ -73,6 +73,7 @@ enum class HotspotFailure {
 sealed interface HotspotStartResult {
     data class Started(val info: HotspotInfo) : HotspotStartResult
     data class Failed(val reason: HotspotFailure) : HotspotStartResult
+    data object Stopped : HotspotStartResult
 }
 
 enum class HotspotLoss {
@@ -128,6 +129,7 @@ class HotspotController(
      */
     suspend fun start(band: HotspotBand? = null): HotspotStartResult {
         info?.let { if (reservation != null) return HotspotStartResult.Started(it) }
+        val stopsBefore = stops
         if (Build.VERSION.SDK_INT < 33) return HotspotStartResult.Failed(HotspotFailure.GENERIC)
 
         if (!context.isNearbyWifiGranted()) return HotspotStartResult.Failed(HotspotFailure.PERMISSION_DENIED)
@@ -141,17 +143,26 @@ class HotspotController(
 
         // Read once, so the band asked for and the faster band reported agree.
         val bands = selectableBands
+        if (stops != stopsBefore) return HotspotStartResult.Stopped
         val newReservation = when (val started = requestReservationFor(band ?: bands.firstOrNull(), bands)) {
             is Requested.Started -> started.reservation
-            is Requested.Failed -> return HotspotStartResult.Failed(started.reason)
+            is Requested.Failed -> {
+                return if (stops != stopsBefore) HotspotStartResult.Stopped else HotspotStartResult.Failed(started.reason)
+            }
+        }
+        if (stops != stopsBefore) {
+            newReservation.close()
+            return HotspotStartResult.Stopped
         }
         reservation = newReservation
 
         val chosen = awaitAddress(before)
-        if (reservation !== newReservation) return HotspotStartResult.Failed(HotspotFailure.GENERIC)
-        if (chosen == null) {
-            stop()
-            return HotspotStartResult.Failed(HotspotFailure.NO_ADDRESS)
+        if (reservation !== newReservation) {
+            return if (stops != stopsBefore) HotspotStartResult.Stopped else HotspotStartResult.Failed(HotspotFailure.GENERIC)
+        }
+        if (chosen == null || hotspotTurnedOutJoined(chosen.interfaceName, reportedLinkKinds())) {
+            release()
+            return HotspotStartResult.Failed(if (chosen == null) HotspotFailure.NO_ADDRESS else HotspotFailure.GENERIC)
         }
 
         val config = newReservation.softApConfiguration
@@ -167,12 +178,17 @@ class HotspotController(
         hotspotInterface = chosen.interfaceName
         info = newInfo
         watchWifiControl()
-        recheckAddress()
-        if (info == null) return HotspotStartResult.Failed(HotspotFailure.GENERIC)
         return HotspotStartResult.Started(newInfo)
     }
 
+    private var stops = 0
+
     fun stop() {
+        stops++
+        release()
+    }
+
+    private fun release() {
         appOpWatcher?.let { appOps.stopWatchingMode(it) }
         appOpWatcher = null
         // Cleared before closing, so an onStopped() the close triggers is recognized as ours.
@@ -349,7 +365,7 @@ class HotspotController(
     private fun loseTo(loss: HotspotLoss) {
         if (reservation == null) return
         val started = info != null
-        stop()
+        release()
         if (started) onLost(loss)
     }
 
