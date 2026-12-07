@@ -205,29 +205,29 @@ fun MainScreen(
     val progressAnim = remember { Animatable(0f) }
     var progressBarPending by remember { mutableStateOf(false) }
     var lastProgress by remember { mutableStateOf<ImportProgress?>(null) }
-    var operationShowedProgress by remember { mutableStateOf(false) }
+    var progressRun by remember { mutableIntStateOf(NoRun) }
+    val operationShowedProgress = progressRun == uiState.loadingRun
     var cancelShownOnCard by remember { mutableStateOf(false) }
     val finishedProgress = remember { uiState.importProgress.takeIf { !uiState.actionButtonLoading } }
     LaunchedEffect(uiState.actionButtonLoading) {
-        if (uiState.actionButtonLoading) {
-            operationShowedProgress = false
-        } else if (uiState.importProgress?.isFinal != true) {
-            progressBarPending = false
-        }
+        if (!uiState.actionButtonLoading && uiState.importProgress?.isFinal != true) progressBarPending = false
     }
     // Keyed on Unit, so a new value doesn't cancel the fill to 100% and strand progressBarPending.
     LaunchedEffect(Unit) {
-        snapshotFlow { uiState.importProgress }.filterNotNull().filter { it !== finishedProgress }.collect { progress ->
-            // Left over from an import that ended early.
-            if (!progress.isFinal && !uiState.actionButtonLoading) return@collect
-            if (!operationShowedProgress) progressAnim.snapTo(0f)
-            lastProgress = progress
-            progressBarPending = true
-            operationShowedProgress = true
-            // A little longer than the 100 ms between updates, so steps run together.
-            progressAnim.animateTo(progress.fraction, animationSpec = tween(durationMillis = 150, easing = LinearEasing))
-            if (progress.isFinal || !uiState.actionButtonLoading) progressBarPending = false
-        }
+        snapshotFlow { uiState.importProgress?.let { uiState.loadingRun to it } }
+            .filterNotNull()
+            .filter { (_, progress) -> progress !== finishedProgress }
+            .collect { (run, progress) ->
+                // Left over from an import that ended early.
+                if (!progress.isFinal && !uiState.actionButtonLoading) return@collect
+                if (progressRun != run) progressAnim.snapTo(0f)
+                lastProgress = progress
+                progressBarPending = true
+                progressRun = run
+                // A little longer than the 100 ms between updates, so steps run together.
+                progressAnim.animateTo(progress.fraction, animationSpec = tween(durationMillis = 150, easing = LinearEasing))
+                if (progress.isFinal || !uiState.actionButtonLoading) progressBarPending = false
+            }
     }
     // Waits for the progress bar too: its fill to 100% outlives the loading state.
     LaunchedEffect(uiState.hotspotScreenPending, uiState.actionButtonLoading, progressBarPending) {
@@ -433,6 +433,8 @@ private sealed interface MainPage {
 
 // The outgoing page keeps the state it was last shown with.
 private data class PageSlot(val page: MainPage, val state: AppUiState)
+
+private const val NoRun = -1
 
 // From Material's fade through pattern.
 private const val PageEnterScale = 0.92f

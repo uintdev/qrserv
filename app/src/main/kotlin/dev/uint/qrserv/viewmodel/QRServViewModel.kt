@@ -1224,7 +1224,11 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         // progress value, that terminal value could be silently dropped in favor of the null,
         // leaving the progress bar permanently stuck just short of 100%.
         _uiState.update {
-            it.copy(actionButtonLoading = loading, importProgress = if (loading) null else it.importProgress)
+            it.copy(
+                actionButtonLoading = loading,
+                importProgress = if (loading) null else it.importProgress,
+                loadingRun = if (loading) it.loadingRun + 1 else it.loadingRun,
+            )
         }
         if (!loading) retrySkippedAddressCheck()
     }

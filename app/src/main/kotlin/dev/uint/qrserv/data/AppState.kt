@@ -136,6 +136,7 @@ data class AppUiState(
     val vpnLockdown: Boolean = false,
     val suggestedIp: String? = null,
     val importProgress: ImportProgress? = null,
+    val loadingRun: Int = 0,
     /** Raw exception detail shown (and copyable) on [PageType.UNHANDLED_ERROR]. */
     val errorDetail: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
