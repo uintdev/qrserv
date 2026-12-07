@@ -12,6 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -167,6 +169,7 @@ fun MiddleEllipsisText(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = if (maxWidthPx > 0 && (layoutFits || gaveUp)) 1f else 0f }
-            .onSizeChanged { maxWidthPx = it.width },
+            .onSizeChanged { maxWidthPx = it.width }
+            .clearAndSetSemantics { this.text = AnnotatedString(text) },
     )
 }
