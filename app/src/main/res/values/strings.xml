@@ -106,7 +106,7 @@
     <string name="permission_dialog_continue">Continue</string>
     <string name="hotspot_dialog_settings">Open settings</string>
     <string name="notification_dialog_title">Allow notifications?</string>
-    <string name="notification_dialog_body">QRServ shows a notification while it\'s sharing, so you know when it\'s active. If you decline, you can turn it on later in Settings.</string>
+    <string name="notification_dialog_body">QRServ shows a notification while it\'s importing or sharing, with progress and active downloads, and tells you if sharing stops while you\'re away. If you decline, you can turn it on later in Settings.</string>
     <string name="hotspot_screen_title">Private hotspot</string>
     <string name="hotspot_scan_hint">Scan to join this network</string>
     <string name="hotspot_forget_older_hint">Forget older %1$s networks first</string>
