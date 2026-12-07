@@ -165,15 +165,16 @@ fun QRServApp(
 
     // Waits for a closing browser, whose end would otherwise replace the hotspot screen.
     var hotspotScreenDue by remember { mutableStateOf(false) }
-    LaunchedEffect(hotspotScreenDue, isPlayingBackTransition) {
-        if (hotspotScreenDue && !isPlayingBackTransition) {
-            hotspotScreenDue = false
-            screen = Screen.HOTSPOT
-            viewModel.hotspot.onHotspotScreenOpened()
-        }
+    LaunchedEffect(hotspotScreenDue) {
+        if (!hotspotScreenDue) return@LaunchedEffect
+        snapshotFlow { isPlayingBackTransition || backProgressAnim.value > 0f }.first { !it }
+        hotspotScreenDue = false
+        if (uiState.hotspot != null) screen = Screen.HOTSPOT
+        viewModel.hotspot.onHotspotScreenOpened()
     }
 
     PredictiveBackHandler(enabled = screen != Screen.MAIN) { progress ->
+        var committed = false
         try {
             // Finger speed at release, carried into the commit spring.
             var lastProgress = 0f
@@ -194,11 +195,14 @@ fun QRServApp(
             // Higher velocities overshoot too hard.
             val commitVelocity = releaseVelocity.coerceIn(0.5f, 2.5f)
             commitStartProgress = backProgressAnim.value
+            committed = true
+            isPlayingBackTransition = true
             playBackCommitAnimation(backProgressAnim, commitFadeAnim, commitVelocity)
             // The same cleanup as DamBrowserScreen's Cancel button.
             if (screen == Screen.DAM_BROWSER) viewModel.onImportCanceled()
             screen = Screen.MAIN
         } catch (_: CancellationException) {
+            if (committed) isPlayingBackTransition = false
             // This coroutine is being canceled, so the spring back runs in another scope.
             scope.launch {
                 backProgressAnim.animateTo(0f, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow))
