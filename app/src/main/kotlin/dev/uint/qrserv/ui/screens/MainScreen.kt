@@ -258,7 +258,7 @@ fun MainScreen(
             (shownState.pageType != PageType.IMPORTED || shownState.importProgress != null || importTakingAWhile))
     // Stays once shown, disabled, so the card doesn't resize as it finishes filling.
     LaunchedEffect(uiState.importCancelable, progressCardShown) {
-        if (uiState.importCancelable) cancelShownOnCard = true else if (!progressCardShown) cancelShownOnCard = false
+        if (!progressCardShown) cancelShownOnCard = false else if (uiState.importCancelable) cancelShownOnCard = true
     }
     // Cleared as the card goes, so the next one doesn't open on this one's 100%.
     LaunchedEffect(progressCardShown) {
