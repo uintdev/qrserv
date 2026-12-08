@@ -769,12 +769,14 @@ fun DamBrowserScreen(
                                     icon = Icons.Filled.SearchOff,
                                     label = stringResource(R.string.dam_browser_search_noresults_label),
                                     message = stringResource(R.string.dam_browser_search_noresults_msg),
+                                    morphIn = false,
                                 )
                             } else {
                                 StatusCard(
                                     icon = Icons.Filled.FolderOff,
                                     label = stringResource(R.string.dam_browser_empty_folder_label),
                                     message = stringResource(R.string.dam_browser_empty_folder_msg),
+                                    morphIn = false,
                                 )
                             }
                         }
