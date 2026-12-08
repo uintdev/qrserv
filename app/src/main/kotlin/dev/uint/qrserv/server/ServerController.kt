@@ -63,6 +63,23 @@ class ServerController(
         sessionId++
     }
 
+    /** Like [start], but starts nothing and returns false if the server has stopped or failed since. */
+    @Synchronized
+    @Throws(IOException::class)
+    fun restart(
+        requestedPort: Int,
+        fileInfoProvider: () -> FileInfo?,
+        hasStoragePermission: (String) -> Boolean,
+        bindAddress: String?,
+    ): Boolean {
+        synchronized(transferLock) {
+            if (activeListener?.failed != false) return false
+            activeListener = null
+        }
+        start(requestedPort, fileInfoProvider, hasStoragePermission, bindAddress)
+        return true
+    }
+
     @Synchronized
     fun stop() {
         synchronized(transferLock) {
@@ -78,6 +95,13 @@ class ServerController(
     private inner class InstanceListener : FileServer.Listener {
         private val isCurrent: Boolean
             get() = activeListener === this
+
+        var failed = false
+            private set
+
+        private fun claimFailure(): Boolean = synchronized(transferLock) {
+            isCurrent.also { if (it) failed = true }
+        }
 
         override fun onDownloadStarted(remoteIp: String, resumed: Boolean) {
             synchronized(transferLock) {
@@ -99,25 +123,25 @@ class ServerController(
         }
 
         override fun onServerGone() {
-            if (!isCurrent) return
+            if (!claimFailure()) return
             serverGoneCallback()
             stopDeferred()
         }
 
         override fun onFileMissing() {
-            if (!isCurrent) return
+            if (!claimFailure()) return
             fileMissingCallback()
             stopDeferred()
         }
 
         override fun onFileUnreadable(error: IOException) {
-            if (!isCurrent) return
+            if (!claimFailure()) return
             fileUnreadableCallback(error.toString())
             stopDeferred()
         }
 
         override fun onPermissionDenied() {
-            if (!isCurrent) return
+            if (!claimFailure()) return
             permissionDeniedCallback()
             stopDeferred()
         }

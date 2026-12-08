@@ -21,7 +21,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -103,10 +102,9 @@ fun QRServApp(
 
     // A share-sheet import can start while another screen is open, so return to MAIN. Only on the
     // false -> true edge, so opening another screen during an import still works.
-    var handledLoadingRun by rememberSaveable { mutableIntStateOf(uiState.loadingRun) }
     LaunchedEffect(uiState.actionButtonLoading) {
-        if (uiState.actionButtonLoading && uiState.loadingRun != handledLoadingRun) {
-            handledLoadingRun = uiState.loadingRun
+        if (uiState.actionButtonLoading && uiState.loadingRun != viewModel.handledLoadingRun) {
+            viewModel.handledLoadingRun = uiState.loadingRun
             // A band restart or stop is shown on the hotspot screen.
             val onHotspotScreen = screen == Screen.HOTSPOT && (uiState.hotspotStarting || uiState.hotspotStopping)
             // A file picked in the browser starts loading while the browser is still closing.

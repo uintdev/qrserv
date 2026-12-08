@@ -44,6 +44,8 @@ class ServerControllerTest {
 
     private fun start() = controller.start(0, { info }, { true }, bindAddress = "127.0.0.1")
 
+    private fun move(): Boolean = controller.restart(0, { info }, { true }, bindAddress = "127.0.0.1")
+
     /** Starts a new server and returns the listener of the one it replaced. */
     private fun restart(): FileServer.Listener {
         val replaced = controller.currentListener!!
@@ -90,6 +92,33 @@ class ServerControllerTest {
         assertEquals(1, ServingState.downloadingClients.value)
         controller.stop()
         assertEquals(0, ServingState.downloadingClients.value)
+    }
+
+    @Test
+    fun movingARunningServerReplacesIt() {
+        start()
+        val before = controller.currentListener
+        assertTrue(move())
+        assertTrue(controller.isRunning)
+        assertTrue(controller.currentListener !== before)
+    }
+
+    @Test
+    fun movingAStoppedServerStartsNothing() {
+        start()
+        controller.stop()
+        assertFalse(move())
+        assertFalse(controller.isRunning)
+    }
+
+    @Test
+    fun movingAfterAnErrorStartsNothing() {
+        start()
+        val failed = controller.currentListener!!
+        failed.onFileMissing()
+        assertFalse(move())
+        assertTrue(controller.currentListener === failed)
+        assertTrue(await { !controller.isRunning })
     }
 
     @Test

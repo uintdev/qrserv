@@ -154,6 +154,8 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     // Saved by the activity, as a picker can outlive this process.
     var pickerOpenedForHotspot = false
 
+    var handledLoadingRun = 0
+
     private var addressesAtManualPick = emptySet<String>()
 
     @Volatile
@@ -477,7 +479,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     // For a hotspot waiting for a file, held until the notification prompt closes, which then opens it
     // once; that's the only case its answer opens one for.
     private fun openPickerWhenReady() {
-        if (notificationPromptOpen && _uiState.value.hotspot != null) {
+        if (notificationPromptOpen && _uiState.value.hotspot != null && !_uiState.value.serverRunning) {
             pickerAfterNotificationPrompt = true
         } else {
             openPicker()
@@ -756,24 +758,28 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.value.allInterfacesEnabled
         }
 
-    private suspend fun startServer(bindAddress: String?, port: Int? = null) = withContext(Dispatchers.IO) {
-        serverController.start(
-            port ?: Preferences.readInt(Preferences.PREF_SERVER_PORT) ?: 0,
-            fileInfoProvider = { _uiState.value.fileInfo },
-            hasStoragePermission = { path -> !fileRepo.directModeDetect(path) || hasDirectAccessPermission() },
-            bindAddress = bindAddress,
-        )
-    }
+    private suspend fun startServer(bindAddress: String?, port: Int? = null, moving: Boolean = false): Boolean =
+        withContext(Dispatchers.IO) {
+            val requestedPort = port ?: Preferences.readInt(Preferences.PREF_SERVER_PORT) ?: 0
+            val fileInfoProvider = { _uiState.value.fileInfo }
+            val hasStoragePermission = { path: String -> !fileRepo.directModeDetect(path) || hasDirectAccessPermission() }
+            if (moving) {
+                serverController.restart(requestedPort, fileInfoProvider, hasStoragePermission, bindAddress)
+            } else {
+                serverController.start(requestedPort, fileInfoProvider, hasStoragePermission, bindAddress)
+                true
+            }
+        }
 
-    private suspend fun startServerKeepingPort(bindAddress: String?, port: Int) {
+    private suspend fun startServerKeepingPort(bindAddress: String?, port: Int, moving: Boolean = false): Boolean =
         try {
-            startServer(bindAddress, port)
+            startServer(bindAddress, port, moving)
         } catch (error: Exception) {
             if (Preferences.readInt(Preferences.PREF_SERVER_PORT)?.takeIf { it > 0 } != null) throw error
-            startServer(bindAddress)
-            postToast(R.string.page_imported_port_changed, port.toString(), serverController.port.toString())
+            startServer(bindAddress, moving = moving).also { started ->
+                if (started) postToast(R.string.page_imported_port_changed, port.toString(), serverController.port.toString())
+            }
         }
-    }
 
     fun onIpSelected(ip: String) {
         val entry = _uiState.value.interfaces.firstOrNull { it.address == ip } ?: run {
@@ -790,13 +796,14 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         rebindJob = viewModelScope.launch {
             val port = serverController.port
             try {
-                startServerKeepingPort(entry.bindHost, port)
+                if (!startServerKeepingPort(entry.bindHost, port, moving = true)) return@launch
                 applyManualPick(ip)
                 _uiState.update { it.copy(port = serverController.port) }
             } catch (_: Exception) {
                 postToast(R.string.page_imported_iface_switch_failed)
-                if (runCatching { startServerKeepingPort(bound, port) }.isSuccess) {
-                    _uiState.update { it.copy(port = serverController.port) }
+                val restored = runCatching { startServerKeepingPort(bound, port, moving = true) }
+                if (restored.isSuccess) {
+                    if (restored.getOrThrow()) _uiState.update { it.copy(port = serverController.port) }
                 } else {
                     showPortInUse()
                 }
@@ -838,7 +845,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             movedAutomatically = true
             if (serverController.bindAddress != null) {
                 try {
-                    startServerKeepingPort(best.bindHost, port)
+                    if (!startServerKeepingPort(best.bindHost, port, moving = true)) return@launch
                 } catch (_: Exception) {
                     postToast(R.string.info_exception_portinuse)
                     showPortInUse()
