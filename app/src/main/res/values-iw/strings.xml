@@ -50,6 +50,7 @@
     <string name="page_imported_iface_group_linklocal">מקומי לקישור</string>
     <string name="page_imported_iface_group_loopback">לולאה מקומית</string>
     <string name="page_imported_iface_switch_downloading">לא ניתן לשנות את כתובת ה-IP בזמן הורדה</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">לא ניתן לעבור לכתובת IP זו</string>
     <string name="page_imported_iface_address_changed">כתובת ה-IP השתנתה, ולכן קוד ה-QR עודכן</string>
     <string name="page_imported_iface_address_gone">כתובת IP זו כבר לא זמינה</string>
@@ -86,6 +87,16 @@
         <item quantity="one">%d הורדה מתבצעת</item>
         <item quantity="two">%d הורדות מתבצעות</item>
         <item quantity="other">%d הורדות מתבצעות</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d הורדה ממתינה לחיבור</item>
+        <item quantity="two">%d הורדות ממתינות לחיבור</item>
+        <item quantity="other">%d הורדות ממתינות לחיבור</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d ממתינה</item>
+        <item quantity="two">%d ממתינות</item>
+        <item quantity="other">%d ממתינות</item>
     </plurals>
     <string name="hotspot_share_button">שתף דרך נקודה חמה פרטית</string>
     <string name="shortcut_share_file_short">שיתוף קובץ</string>

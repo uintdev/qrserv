@@ -46,6 +46,7 @@
     <string name="page_imported_iface_group_linklocal">Enlace local</string>
     <string name="page_imported_iface_group_loopback">Bucle local</string>
     <string name="page_imported_iface_switch_downloading">No se puede cambiar la dirección IP durante una descarga</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">No se pudo cambiar a esa dirección IP</string>
     <string name="page_imported_iface_address_changed">La dirección IP cambió, así que se actualizó el código QR</string>
     <string name="page_imported_iface_address_gone">Esa dirección IP ya no está disponible</string>
@@ -82,6 +83,16 @@
         <item quantity="one">%d descarga en curso</item>
         <item quantity="many">%d de descargas en curso</item>
         <item quantity="other">%d descargas en curso</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d descarga esperando conexión</item>
+        <item quantity="many">%d de descargas esperando conexión</item>
+        <item quantity="other">%d descargas esperando conexión</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d en espera</item>
+        <item quantity="many">%d en espera</item>
+        <item quantity="other">%d en espera</item>
     </plurals>
     <string name="hotspot_share_button">Compartir con punto de acceso privado</string>
     <string name="shortcut_share_file_short">Compartir</string>

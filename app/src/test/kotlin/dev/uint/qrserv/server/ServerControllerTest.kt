@@ -69,11 +69,11 @@ class ServerControllerTest {
     @Test
     fun replacedServerEndingADownloadLeavesTheNewOneCounted() {
         start()
-        controller.currentListener!!.onDownloadStarted("127.0.0.2", resumed = false)
+        controller.currentListener!!.onDownloadStarted("127.0.0.2", PATH, resumed = false)
         val replaced = restart()
         assertEquals(0, ServingState.activeTransfers.value)
-        controller.currentListener!!.onDownloadStarted("127.0.0.2", resumed = true)
-        replaced.onTransferEnded("127.0.0.2")
+        controller.currentListener!!.onDownloadStarted("127.0.0.2", PATH, resumed = true)
+        replaced.onTransferEnded("127.0.0.2", PATH, resumed = false)
         assertEquals(1, ServingState.activeTransfers.value)
     }
 
@@ -81,17 +81,40 @@ class ServerControllerTest {
     fun segmentsFromOneClientCountAsOneDownload() {
         start()
         val listener = controller.currentListener!!
-        listener.onDownloadStarted("127.0.0.2", resumed = false)
-        listener.onDownloadStarted("127.0.0.2", resumed = true)
-        listener.onDownloadStarted("127.0.0.3", resumed = false)
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = true)
+        listener.onDownloadStarted("127.0.0.3", PATH, resumed = false)
         assertEquals(3, ServingState.activeTransfers.value)
-        assertEquals(2, ServingState.downloadingClients.value)
-        listener.onTransferEnded("127.0.0.2")
-        assertEquals(2, ServingState.downloadingClients.value)
-        listener.onTransferEnded("127.0.0.2")
-        assertEquals(1, ServingState.downloadingClients.value)
+        assertEquals(2, downloads())
+        listener.onTransferEnded("127.0.0.2", PATH, resumed = false)
+        assertEquals(2, downloads())
+        listener.onTransferEnded("127.0.0.2", PATH, resumed = true)
+        assertEquals(1, downloads())
         controller.stop()
-        assertEquals(0, ServingState.downloadingClients.value)
+        assertEquals(0, downloads())
+    }
+
+    @Test
+    fun separateDownloadsFromOneClientAreCounted() {
+        start()
+        val listener = controller.currentListener!!
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = true)
+        assertEquals(2, downloads())
+        listener.onTransferEnded("127.0.0.2", PATH, resumed = false)
+        listener.onTransferEnded("127.0.0.2", PATH, resumed = false)
+        assertEquals(1, downloads())
+    }
+
+    @Test
+    fun downloadsOfAnotherFileAreCountedSeparately() {
+        start()
+        val listener = controller.currentListener!!
+        listener.onDownloadStarted("127.0.0.2", "/previous", resumed = false)
+        listener.onDownloadStarted("127.0.0.3", PATH, resumed = false)
+        assertEquals(1, downloads())
+        assertEquals(ServingState.Downloads(active = 1, waiting = 0), ServingState.downloadsByPath.value["/previous"])
     }
 
     @Test
@@ -121,6 +144,63 @@ class ServerControllerTest {
         assertTrue(await { !controller.isRunning })
     }
 
+    private fun downloads(): Int = ServingState.downloadsByPath.value[PATH]?.let { it.active + it.waiting } ?: 0
+
+    private fun waiting(): Int = ServingState.downloadsByPath.value[PATH]?.waiting ?: 0
+
+    @Test
+    fun aQuietDownloadIsCountedAsWaiting() {
+        start()
+        val listener = controller.currentListener!!
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        listener.onDownloadStarted("127.0.0.3", PATH, resumed = false)
+        listener.onTransferWaiting("127.0.0.2", PATH, resumed = false, waiting = true)
+        assertEquals(ServingState.Downloads(active = 1, waiting = 1), ServingState.downloadsByPath.value[PATH])
+        listener.onTransferWaiting("127.0.0.2", PATH, resumed = false, waiting = false)
+        assertEquals(ServingState.Downloads(active = 2, waiting = 0), ServingState.downloadsByPath.value[PATH])
+    }
+
+    @Test
+    fun aDownloadWithAPartStillSendingIsNotWaiting() {
+        start()
+        val listener = controller.currentListener!!
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = true)
+        listener.onTransferWaiting("127.0.0.2", PATH, resumed = false, waiting = true)
+        assertEquals(ServingState.Downloads(active = 1, waiting = 0), ServingState.downloadsByPath.value[PATH])
+        listener.onTransferWaiting("127.0.0.2", PATH, resumed = true, waiting = true)
+        assertEquals(ServingState.Downloads(active = 0, waiting = 1), ServingState.downloadsByPath.value[PATH])
+    }
+
+    @Test
+    fun waitingIsNeverCountedBeyondTheTransfersRunning() {
+        start()
+        val listener = controller.currentListener!!
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        listener.onTransferWaiting("127.0.0.2", PATH, resumed = false, waiting = true)
+        listener.onTransferWaiting("127.0.0.2", PATH, resumed = false, waiting = true)
+        listener.onTransferEnded("127.0.0.2", PATH, resumed = false)
+        assertEquals(0, downloads())
+        listener.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        assertEquals(0, waiting())
+        listener.onTransferWaiting("127.0.0.3", PATH, resumed = false, waiting = true)
+        assertEquals(0, waiting())
+    }
+
+    @Test
+    fun aReplacedServerCannotMarkDownloadsWaiting() {
+        start()
+        controller.currentListener!!.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        val replaced = restart()
+        controller.currentListener!!.onDownloadStarted("127.0.0.2", PATH, resumed = false)
+        replaced.onTransferWaiting("127.0.0.2", PATH, resumed = false, waiting = true)
+        assertEquals(0, waiting())
+    }
+
+    private companion object {
+        const val PATH = "/shared/report.pdf"
+    }
+
     @Test
     fun replacedServerErrorLeavesTheNewOneRunning() {
         start()
@@ -143,10 +223,10 @@ class ServerControllerTest {
     fun stoppingMidDownloadClearsTheCount() {
         start()
         val stopped = controller.currentListener!!
-        stopped.onDownloadStarted("127.0.0.2", resumed = false)
+        stopped.onDownloadStarted("127.0.0.2", PATH, resumed = false)
         controller.stop()
         assertEquals(0, ServingState.activeTransfers.value)
-        stopped.onTransferEnded("127.0.0.2")
+        stopped.onTransferEnded("127.0.0.2", PATH, resumed = false)
         assertEquals(0, ServingState.activeTransfers.value)
     }
 

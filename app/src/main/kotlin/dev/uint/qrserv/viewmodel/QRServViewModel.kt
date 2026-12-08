@@ -156,6 +156,8 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
 
     var handledLoadingRun = 0
 
+    val downloadsByPath: StateFlow<Map<String, ServingState.Downloads>> = ServingState.downloadsByPath
+
     private var addressesAtManualPick = emptySet<String>()
 
     @Volatile
@@ -343,7 +345,12 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         )
         state.serverPoweringDown -> null
         state.serverRunning -> {
-            ServingNotice.Sharing(state.fileInfo.name, "${NetworkUtils.urlHost(state.selectedIp)}:${state.port}", state.hotspot?.ssid)
+            ServingNotice.Sharing(
+                state.fileInfo.name,
+                state.fileInfo.path,
+                "${NetworkUtils.urlHost(state.selectedIp)}:${state.port}",
+                state.hotspot?.ssid,
+            )
         }
         state.hotspot != null -> ServingNotice.StartingHotspot
         else -> null

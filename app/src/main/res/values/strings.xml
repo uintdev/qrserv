@@ -44,6 +44,7 @@
     <string name="page_imported_iface_group_linklocal">Link-local</string>
     <string name="page_imported_iface_group_loopback">Loopback</string>
     <string name="page_imported_iface_switch_downloading">Can\'t change the IP address while a download is in progress</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Couldn\'t switch to that IP address</string>
     <string name="page_imported_iface_address_changed">IP address changed, so the QR code was updated</string>
     <string name="page_imported_iface_address_gone">That IP address is no longer available</string>
@@ -79,6 +80,14 @@
     <plurals name="notification_downloads_active">
         <item quantity="one">%d download in progress</item>
         <item quantity="other">%d downloads in progress</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d download waiting for connection</item>
+        <item quantity="other">%d downloads waiting for connection</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d waiting</item>
+        <item quantity="other">%d waiting</item>
     </plurals>
 
     <string name="hotspot_share_button">Share via private hotspot</string>

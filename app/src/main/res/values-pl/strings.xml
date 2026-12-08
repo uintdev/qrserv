@@ -48,6 +48,7 @@
     <string name="page_imported_iface_group_linklocal">Link-local</string>
     <string name="page_imported_iface_group_loopback">Pętla zwrotna</string>
     <string name="page_imported_iface_switch_downloading">Nie można zmienić adresu IP podczas pobierania</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Nie udało się przełączyć na ten adres IP</string>
     <string name="page_imported_iface_address_changed">Adres IP zmienił się, więc kod QR został zaktualizowany</string>
     <string name="page_imported_iface_address_gone">Ten adres IP nie jest już dostępny</string>
@@ -85,6 +86,18 @@
         <item quantity="few">%d pobierania w toku</item>
         <item quantity="many">%d pobierań w toku</item>
         <item quantity="other">%d pobierania w toku</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d pobieranie czeka na połączenie</item>
+        <item quantity="few">%d pobierania czekają na połączenie</item>
+        <item quantity="many">%d pobierań czeka na połączenie</item>
+        <item quantity="other">%d pobierania czeka na połączenie</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d czeka</item>
+        <item quantity="few">%d czekają</item>
+        <item quantity="many">%d czeka</item>
+        <item quantity="other">%d czeka</item>
     </plurals>
     <string name="hotspot_share_button">Udostępnij przez prywatny hotspot</string>
     <string name="shortcut_share_file_short">Udostępnij</string>

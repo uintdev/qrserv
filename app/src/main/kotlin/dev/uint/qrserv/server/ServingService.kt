@@ -19,9 +19,13 @@ import androidx.core.content.ContextCompat
 import dev.uint.qrserv.MainActivity
 import dev.uint.qrserv.R
 import dev.uint.qrserv.util.canPostNotifications
+import dev.uint.qrserv.util.downloadStatus
 import dev.uint.qrserv.util.fileCountLabel
 import dev.uint.qrserv.util.notifyIfAllowed
 import dev.uint.qrserv.util.percentFormat
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,9 +40,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 class ServingService : Service() {
 
@@ -63,7 +64,7 @@ class ServingService : Service() {
         }
 
         // Must come first: a startForegroundService() that doesn't reach startForeground() in time crashes.
-        promote(ServingState.notice.value, ServingState.downloadingClients.value)
+        promote(ServingState.notice.value, downloadsFor(ServingState.notice.value, ServingState.downloadsByPath.value))
         if (!observing) {
             observing = true
             observe()
@@ -78,8 +79,8 @@ class ServingService : Service() {
             ServingState.notice.collect { notice -> if (notice == null) stopCleanly() }
         }
         scope.launch {
-            combine(ServingState.notice, ServingState.downloadingClients) { notice, downloads ->
-                notice to (if (notice is ServingNotice.Sharing) downloads else 0)
+            combine(ServingState.notice, ServingState.downloadsByPath) { notice, downloads ->
+                notice to downloadsFor(notice, downloads)
             }
                 .distinctUntilChanged()
                 .conflate()
@@ -112,10 +113,13 @@ class ServingService : Service() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        ServingState.notice.value?.let { post(it, ServingState.downloadingClients.value) }
+        ServingState.notice.value?.let { post(it, downloadsFor(it, ServingState.downloadsByPath.value)) }
     }
 
-    private fun post(notice: ServingNotice, downloads: Int) {
+    private fun downloadsFor(notice: ServingNotice?, downloads: Map<String, ServingState.Downloads>): ServingState.Downloads =
+        (notice as? ServingNotice.Sharing)?.let { downloads[it.filePath] } ?: NoDownloads
+
+    private fun post(notice: ServingNotice, downloads: ServingState.Downloads) {
         notifyIfAllowed(NOTIFICATION_ID) { buildNotification(notice, downloads) }
     }
 
@@ -129,7 +133,7 @@ class ServingService : Service() {
         super.onDestroy()
     }
 
-    private fun promote(notice: ServingNotice?, downloads: Int) {
+    private fun promote(notice: ServingNotice?, downloads: ServingState.Downloads) {
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
         ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(notice, downloads), type)
     }
@@ -160,7 +164,7 @@ class ServingService : Service() {
         }
     }
 
-    private fun buildNotification(notice: ServingNotice?, downloads: Int): Notification {
+    private fun buildNotification(notice: ServingNotice?, downloads: ServingState.Downloads): Notification {
         val channelId = ensureChannel(this)
         val openApp = PendingIntent.getActivity(
             this,
@@ -206,9 +210,7 @@ class ServingService : Service() {
                             ?: notice.address,
                     )
                     .addAction(0, getString(R.string.notification_action_stop), stop)
-                if (downloads > 0) {
-                    builder.setSubText(resources.getQuantityString(R.plurals.notification_downloads_active, downloads, downloads))
-                }
+                downloadStatus(resources, downloads)?.let(builder::setSubText)
             }
 
             ServingNotice.StartingHotspot -> {
@@ -359,3 +361,5 @@ class ServingService : Service() {
         }
     }
 }
+
+private val NoDownloads = ServingState.Downloads(active = 0, waiting = 0)

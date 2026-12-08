@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -13,6 +14,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Link
@@ -68,6 +71,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -82,6 +86,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -99,6 +104,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,6 +127,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -140,6 +147,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.uint.qrserv.BuildConfig
 import dev.uint.qrserv.R
@@ -148,6 +156,7 @@ import dev.uint.qrserv.data.AppUiState
 import dev.uint.qrserv.data.ImportProgress
 import dev.uint.qrserv.data.PageType
 import dev.uint.qrserv.net.HotspotFailure
+import dev.uint.qrserv.server.ServingState.Downloads
 import dev.uint.qrserv.server.shareUrl
 import dev.uint.qrserv.ui.components.AppSegmentedListItem
 import dev.uint.qrserv.ui.components.CopyIcon
@@ -178,6 +187,7 @@ import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
 import dev.uint.qrserv.util.FileSizeFormatter
+import dev.uint.qrserv.util.downloadStatus
 import dev.uint.qrserv.util.fileCountLabel
 import dev.uint.qrserv.util.iconForFileName
 import dev.uint.qrserv.util.percentFormat
@@ -689,12 +699,14 @@ private fun ShareDetailsList(
     val hotspot = uiState.hotspot
     val suggestedIp = uiState.suggestedIp?.takeIf { hotspot == null }
     val count = 2 + (if (suggestedIp != null) 1 else 0) + (if (uiState.vpnLockdown) 1 else 0)
+    val downloadsByPath by viewModel.downloadsByPath.collectAsState()
+    val downloads = downloadsByPath[uiState.fileInfo.path] ?: NoDownloads
     var index = 0
     Column(
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         modifier = Modifier.widthIn(max = DetailsCardMaxWidth),
     ) {
-        FileItem(uiState, sizeHuman, ListItemDefaults.segmentedShapes(index++, count), colors)
+        FileItem(uiState, sizeHuman, downloads, ListItemDefaults.segmentedShapes(index++, count), colors)
         if (hotspot != null) {
             HotspotNetworkItem(
                 hotspot.ssid,
@@ -746,7 +758,13 @@ private fun ShareDetailsList(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FileItem(uiState: AppUiState, sizeHuman: String, shapes: ListItemShapes, colors: @Composable () -> ListItemColors) {
+private fun FileItem(
+    uiState: AppUiState,
+    sizeHuman: String,
+    downloads: Downloads,
+    shapes: ListItemShapes,
+    colors: @Composable () -> ListItemColors,
+) {
     val name = uiState.fileInfo.name
     val archived = uiState.fileInfo.archived
     val locale = LocalConfiguration.current.locales[0]
@@ -754,6 +772,7 @@ private fun FileItem(uiState: AppUiState, sizeHuman: String, shapes: ListItemSha
     val remainingArchivedCount = archived.size - largestArchivedFiles.size
     val tooltipState = rememberTooltipState(isPersistent = true)
     val scope = rememberCoroutineScope()
+    val motionScheme = MaterialTheme.motionScheme
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
@@ -774,15 +793,81 @@ private fun FileItem(uiState: AppUiState, sizeHuman: String, shapes: ListItemSha
     ) {
         AppSegmentedListItem(
             onClick = { scope.launch { tooltipState.show() } },
+            modifier = Modifier.animateContentSize(RowResizeSpec),
             shapes = shapes,
             colors = colors,
-            leadingContent = { Icon(iconForFileName(name), contentDescription = null) },
-            supportingContent = { Text(sizeHuman) },
+            leadingContent = {
+                AnimatedContent(
+                    targetState = when {
+                        downloads.active > 0 -> FileActivity.Sending
+                        downloads.waiting > 0 -> FileActivity.Waiting
+                        else -> FileActivity.Idle
+                    },
+                    contentAlignment = Alignment.Center,
+                    transitionSpec = {
+                        (fadeIn(motionScheme.fastEffectsSpec()) + scaleIn(motionScheme.fastSpatialSpec(), initialScale = LeadingSwapScale))
+                            .togetherWith(fadeOut(motionScheme.fastEffectsSpec()) + scaleOut(motionScheme.fastSpatialSpec(), targetScale = LeadingSwapScale))
+                            .using(null)
+                    },
+                    label = "fileLeading",
+                ) { activity ->
+                    when (activity) {
+                        FileActivity.Sending -> SmallWavyProgressIndicator(24.dp)
+                        FileActivity.Waiting -> Icon(Icons.Filled.HourglassEmpty, contentDescription = null)
+                        FileActivity.Idle -> Icon(iconForFileName(name), contentDescription = null)
+                    }
+                }
+            },
+            supportingContent = { SizeAndDownloads(sizeHuman, downloads) },
         ) {
             MiddleEllipsisText(text = name, textAlign = TextAlign.Start)
         }
     }
 }
+
+@Composable
+private fun SizeAndDownloads(sizeHuman: String, downloads: Downloads) {
+    val motionScheme = MaterialTheme.motionScheme
+    val lastDownloads = remember { object { var value = downloads } }
+    if (downloads != NoDownloads) lastDownloads.value = downloads
+    val visible = downloads != NoDownloads
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = if (visible) motionScheme.defaultEffectsSpec() else motionScheme.fastEffectsSpec(),
+        label = "downloadStatusAlpha",
+    )
+    val showLine = visible || alpha > 0f
+    key(showLine) {
+        Column {
+            Text(sizeHuman)
+            if (showLine) {
+                AnimatedContent(
+                    targetState = lastDownloads.value,
+                    contentKey = { it.kind },
+                    transitionSpec = {
+                        (fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())).using(null)
+                    },
+                    modifier = Modifier.graphicsLayer { this.alpha = alpha },
+                    label = "downloadStatusKind",
+                ) { shown ->
+                    Text(downloadStatus(LocalResources.current, shown).orEmpty(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val RowResizeSpec = MotionScheme.standard().slowSpatialSpec<IntSize>()
+
+private enum class FileActivity { Idle, Sending, Waiting }
+
+/** Which status texts show, so a change in count alone doesn't fade the text. */
+private val Downloads.kind: Pair<Boolean, Boolean> get() = (active > 0) to (waiting > 0)
+
+private val NoDownloads = Downloads(active = 0, waiting = 0)
+
+private const val LeadingSwapScale = 0.6f
 
 @Composable
 private fun HotspotNetworkItem(ssid: String, address: String, onClick: () -> Unit, shapes: ListItemShapes, colors: @Composable () -> ListItemColors) {

@@ -37,14 +37,15 @@ class FileServerTest {
             fileInfoProvider = { info },
             hasStoragePermission = { true },
             listener = object : FileServer.Listener {
-                override fun onDownloadStarted(remoteIp: String, resumed: Boolean) {
+                override fun onDownloadStarted(remoteIp: String, path: String, resumed: Boolean) {
                     lastRemoteIp = remoteIp
                     (if (resumed) downloadsResumed else downloadsStarted).incrementAndGet()
                 }
                 override fun onDownloadFinished(remoteIp: String) {
                     downloadsFinished.incrementAndGet()
                 }
-                override fun onTransferEnded(remoteIp: String) = Unit
+                override fun onTransferEnded(remoteIp: String, path: String, resumed: Boolean) = Unit
+                override fun onTransferWaiting(remoteIp: String, path: String, resumed: Boolean, waiting: Boolean) = Unit
                 override fun onServerGone() = Unit
                 override fun onFileMissing() = Unit
                 override fun onFileUnreadable(error: IOException) = Unit
@@ -265,9 +266,15 @@ class FileServerTest {
         val missing = AtomicInteger()
         val ended = AtomicInteger()
         val finished = AtomicInteger()
-        override fun onDownloadStarted(remoteIp: String, resumed: Boolean) = Unit
+        val waitingChanges = java.util.Collections.synchronizedList(mutableListOf<Boolean>())
+        @Volatile var waitingWhenEnded: Boolean? = null
+        override fun onDownloadStarted(remoteIp: String, path: String, resumed: Boolean) = Unit
         override fun onDownloadFinished(remoteIp: String) { finished.incrementAndGet() }
-        override fun onTransferEnded(remoteIp: String) { ended.incrementAndGet() }
+        override fun onTransferEnded(remoteIp: String, path: String, resumed: Boolean) {
+            waitingWhenEnded = waitingChanges.lastOrNull() == true
+            ended.incrementAndGet()
+        }
+        override fun onTransferWaiting(remoteIp: String, path: String, resumed: Boolean, waiting: Boolean) { waitingChanges += waiting }
         override fun onServerGone() = Unit
         override fun onFileMissing() { missing.incrementAndGet() }
         override fun onFileUnreadable(error: IOException) = Unit
@@ -326,6 +333,62 @@ class FileServerTest {
                 socket.soTimeout = 5000
                 val drain = ByteArray(1024 * 1024)
                 while (socket.getInputStream().read(drain) != -1) {}
+            }
+        } finally {
+            stalling.stop()
+            big.delete()
+        }
+    }
+
+    @Test
+    fun aClientThatStopsReadingIsWaitingUntilItReadsAgain() {
+        val big = File.createTempFile("qrserv", ".big").apply { RandomAccessFile(this, "rw").use { it.setLength(64L * 1024 * 1024) } }
+        val info = FileInfo(name = "big.bin", path = big.path, pathPart = big.parent!!, length = big.length())
+        val counts = Counts()
+        val serving = FileServer(0, "127.0.0.1", { info }, { true }, counts, waitingAfter = 300.milliseconds)
+        serving.start()
+        try {
+            java.net.Socket().use { socket ->
+                socket.receiveBufferSize = 4096
+                socket.connect(java.net.InetSocketAddress("127.0.0.1", serving.listeningPort))
+                socket.getOutputStream().write("GET / HTTP/1.1\r\nHost: x\r\n\r\n".toByteArray())
+                socket.getInputStream().read(ByteArray(1024))
+                var deadline = System.currentTimeMillis() + 5000
+                while (counts.waitingChanges.isEmpty() && System.currentTimeMillis() < deadline) Thread.sleep(20)
+                assertEquals(listOf(true), counts.waitingChanges.toList())
+                socket.soTimeout = 5000
+                val drain = ByteArray(1024 * 1024)
+                deadline = System.currentTimeMillis() + 5000
+                while (counts.waitingChanges.size < 2 && System.currentTimeMillis() < deadline) socket.getInputStream().read(drain)
+                assertEquals(listOf(true, false), counts.waitingChanges.toList())
+            }
+            val deadline = System.currentTimeMillis() + 5000
+            while (counts.ended.get() == 0 && System.currentTimeMillis() < deadline) Thread.sleep(20)
+            assertEquals(false, counts.waitingWhenEnded)
+        } finally {
+            serving.stop()
+            big.delete()
+        }
+    }
+
+    @Test
+    fun aCutTransferStopsWaitingBeforeItEnds() {
+        val big = File.createTempFile("qrserv", ".big").apply { RandomAccessFile(this, "rw").use { it.setLength(64L * 1024 * 1024) } }
+        val info = FileInfo(name = "big.bin", path = big.path, pathPart = big.parent!!, length = big.length())
+        val counts = Counts()
+        val stalling = FileServer(0, "127.0.0.1", { info }, { true }, counts, stallTimeout = 900.milliseconds, waitingAfter = 300.milliseconds)
+        stalling.start()
+        try {
+            java.net.Socket().use { socket ->
+                socket.receiveBufferSize = 4096
+                socket.connect(java.net.InetSocketAddress("127.0.0.1", stalling.listeningPort))
+                socket.getOutputStream().write("GET / HTTP/1.1\r\nHost: x\r\n\r\n".toByteArray())
+                socket.getInputStream().read(ByteArray(1024))
+                val deadline = System.currentTimeMillis() + 5000
+                while (counts.ended.get() == 0 && System.currentTimeMillis() < deadline) Thread.sleep(20)
+                assertEquals(1, counts.ended.get())
+                assertEquals(listOf(true, false), counts.waitingChanges.toList())
+                assertEquals(false, counts.waitingWhenEnded)
             }
         } finally {
             stalling.stop()

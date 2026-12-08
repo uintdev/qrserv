@@ -48,6 +48,7 @@
     <string name="page_imported_iface_group_linklocal">Link-local</string>
     <string name="page_imported_iface_group_loopback">Петля</string>
     <string name="page_imported_iface_switch_downloading">Нельзя сменить IP-адрес во время загрузки</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Не удалось переключиться на этот IP-адрес</string>
     <string name="page_imported_iface_address_changed">IP-адрес изменился, поэтому QR-код обновлён</string>
     <string name="page_imported_iface_address_gone">Этот IP-адрес больше недоступен</string>
@@ -85,6 +86,18 @@
         <item quantity="few">%d активные загрузки</item>
         <item quantity="many">%d активных загрузок</item>
         <item quantity="other">%d активной загрузки</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d загрузка ожидает соединения</item>
+        <item quantity="few">%d загрузки ожидают соединения</item>
+        <item quantity="many">%d загрузок ожидают соединения</item>
+        <item quantity="other">%d загрузки ожидают соединения</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d ожидает</item>
+        <item quantity="few">%d ожидают</item>
+        <item quantity="many">%d ожидают</item>
+        <item quantity="other">%d ожидают</item>
     </plurals>
     <string name="hotspot_share_button">Раздать через частную точку доступа</string>
     <string name="shortcut_share_file_short">Поделиться</string>

@@ -18,7 +18,7 @@ sealed interface ServingNotice {
 
     data object StartingHotspot : ServingNotice
 
-    data class Sharing(val fileName: String, val address: String, val hotspotSsid: String? = null) : ServingNotice
+    data class Sharing(val fileName: String, val filePath: String, val address: String, val hotspotSsid: String? = null) : ServingNotice
 }
 
 object ServingState {
@@ -28,9 +28,14 @@ object ServingState {
     private val _activeTransfers = MutableStateFlow(0)
     val activeTransfers: StateFlow<Int> = _activeTransfers.asStateFlow()
 
-    private val transfersByClient = HashMap<String, Int>()
-    private val _downloadingClients = MutableStateFlow(0)
-    val downloadingClients: StateFlow<Int> = _downloadingClients.asStateFlow()
+    private data class Transfer(val client: String, val path: String, val resumed: Boolean)
+
+    data class Downloads(val active: Int, val waiting: Int)
+
+    private val transfers = HashMap<Transfer, Int>()
+    private val waitingTransfers = HashMap<Transfer, Int>()
+    private val _downloadsByPath = MutableStateFlow<Map<String, Downloads>>(emptyMap())
+    val downloadsByPath: StateFlow<Map<String, Downloads>> = _downloadsByPath.asStateFlow()
 
     private val _purges = MutableStateFlow(0)
     val purges: StateFlow<Int> = _purges.asStateFlow()
@@ -46,25 +51,60 @@ object ServingState {
     }
 
     @Synchronized
-    fun transferStarted(client: String) {
+    fun transferStarted(client: String, path: String, resumed: Boolean) {
         _activeTransfers.update { it + 1 }
-        transfersByClient.merge(client, 1, Int::plus)
-        _downloadingClients.value = transfersByClient.size
+        transfers.merge(Transfer(client, path, resumed), 1, Int::plus)
+        publishDownloads()
     }
 
     @Synchronized
-    fun transferEnded(client: String) {
+    fun transferEnded(client: String, path: String, resumed: Boolean) {
         _activeTransfers.update { (it - 1).coerceAtLeast(0) }
-        val remaining = (transfersByClient[client] ?: return) - 1
-        if (remaining > 0) transfersByClient[client] = remaining else transfersByClient.remove(client)
-        _downloadingClients.value = transfersByClient.size
+        val transfer = Transfer(client, path, resumed)
+        val remaining = (transfers[transfer] ?: return) - 1
+        if (remaining > 0) transfers[transfer] = remaining else transfers.remove(transfer)
+        waitingTransfers[transfer]?.let { if (it > remaining) waitingTransfers.adjust(transfer, remaining - it) }
+        publishDownloads()
+    }
+
+    @Synchronized
+    fun transferWaiting(client: String, path: String, resumed: Boolean, waiting: Boolean) {
+        val transfer = Transfer(client, path, resumed)
+        val count = waitingTransfers[transfer] ?: 0
+        if (waiting && count >= (transfers[transfer] ?: 0)) return
+        if (!waiting && count == 0) return
+        waitingTransfers.adjust(transfer, if (waiting) 1 else -1)
+        publishDownloads()
+    }
+
+    private fun HashMap<Transfer, Int>.adjust(transfer: Transfer, by: Int) {
+        val count = (this[transfer] ?: 0) + by
+        if (count > 0) this[transfer] = count else remove(transfer)
+    }
+
+    private fun downloadsPerPath(counts: Map<Transfer, Int>): Map<String, Int> = counts.entries
+        .groupBy { it.key.path }
+        .mapValues { (_, forPath) ->
+            forPath.groupBy { it.key.client }.values.sumOf { forClient ->
+                maxOf(1, forClient.filterNot { it.key.resumed }.sumOf { it.value })
+            }
+        }
+
+    private fun publishDownloads() {
+        val sending = transfers.mapValues { (transfer, count) -> count - (waitingTransfers[transfer] ?: 0) }.filterValues { it > 0 }
+        val active = downloadsPerPath(sending)
+        _downloadsByPath.value = downloadsPerPath(transfers).mapValues { (path, total) ->
+            val activeForPath = active[path] ?: 0
+            Downloads(active = activeForPath, waiting = total - activeForPath)
+        }
     }
 
     @Synchronized
     fun resetTransfers() {
         _activeTransfers.value = 0
-        transfersByClient.clear()
-        _downloadingClients.value = 0
+        transfers.clear()
+        waitingTransfers.clear()
+        _downloadsByPath.value = emptyMap()
     }
 
     fun purgeStarted() = _purges.update { it + 1 }

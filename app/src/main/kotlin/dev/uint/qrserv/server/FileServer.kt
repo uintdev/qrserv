@@ -31,8 +31,12 @@ import java.io.FileInputStream
 import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 private val TRANSFER_STALL_TIMEOUT = 5.minutes
+
+private val TRANSFER_WAITING_AFTER = 30.seconds
 
 private const val TRANSFER_CHUNK_BYTES = 64 * 1024
 
@@ -43,14 +47,16 @@ class FileServer(
     private val hasStoragePermission: (String) -> Boolean,
     private val listener: Listener,
     private val stallTimeout: Duration = TRANSFER_STALL_TIMEOUT,
+    private val waitingAfter: Duration = TRANSFER_WAITING_AFTER,
 ) {
 
     interface Listener {
-        fun onDownloadStarted(remoteIp: String, resumed: Boolean)
+        fun onDownloadStarted(remoteIp: String, path: String, resumed: Boolean)
         fun onDownloadFinished(remoteIp: String)
 
         /** Paired with every [onDownloadStarted], whether the transfer completed or not. */
-        fun onTransferEnded(remoteIp: String)
+        fun onTransferEnded(remoteIp: String, path: String, resumed: Boolean)
+        fun onTransferWaiting(remoteIp: String, path: String, resumed: Boolean, waiting: Boolean)
         fun onServerGone()
         fun onFileMissing()
         fun onFileUnreadable(error: IOException)
@@ -192,7 +198,7 @@ class FileServer(
                 }
             }
 
-            listener.onDownloadStarted(remoteIp, resumed = start > 0)
+            listener.onDownloadStarted(remoteIp, info.path, resumed = start > 0)
             synchronized(clientTransfers) {
                 val client = clientTransfers.getOrPut(remoteIp, ::ClientTransfers)
                 client.active++
@@ -201,9 +207,14 @@ class FileServer(
             }
             var sent = false
             var stalled = false
+            var waiting = false
+            fun setWaiting(value: Boolean) {
+                waiting = value
+                listener.onTransferWaiting(remoteIp, info.path, resumed = start > 0, waiting = value)
+            }
             try {
                 val body = LimitedInputStream(stream, end - start + 1)
-                cutIfStalled(body, onStalled = { stalled = true }) {
+                watchProgress(body, onWaiting = ::setWaiting, onStalled = { stalled = true }) {
                     call.respond(object : OutgoingContent.WriteChannelContent() {
                         override val status = if (range != null) HttpStatusCode.PartialContent else HttpStatusCode.OK
                         override val contentType = ContentType.Application.OctetStream
@@ -229,7 +240,8 @@ class FileServer(
                         listener.onDownloadFinished(remoteIp)
                     }
                 } finally {
-                    listener.onTransferEnded(remoteIp)
+                    if (waiting) setWaiting(false)
+                    listener.onTransferEnded(remoteIp, info.path, resumed = start > 0)
                 }
             }
         } finally {
@@ -237,16 +249,36 @@ class FileServer(
         }
     }
 
-    private suspend fun cutIfStalled(body: LimitedInputStream, onStalled: () -> Unit, respond: suspend () -> Unit) = coroutineScope {
+    private suspend fun watchProgress(
+        body: LimitedInputStream,
+        onWaiting: (Boolean) -> Unit,
+        onStalled: () -> Unit,
+        respond: suspend () -> Unit,
+    ) = coroutineScope {
         val watchdog = launch {
+            val checkEvery = minOf(waitingAfter, stallTimeout) / 10
             var last = body.remaining
+            var lastProgress = TimeSource.Monotonic.markNow()
+            var waiting = false
             while (true) {
-                delay(stallTimeout)
-                if (body.remaining == last) {
+                delay(checkEvery)
+                if (body.remaining != last) {
+                    last = body.remaining
+                    lastProgress = TimeSource.Monotonic.markNow()
+                    if (waiting) {
+                        waiting = false
+                        onWaiting(false)
+                    }
+                    continue
+                }
+                val quiet = lastProgress.elapsedNow()
+                if (quiet >= stallTimeout) {
                     onStalled()
                     this@coroutineScope.cancel()
+                } else if (!waiting && quiet >= waitingAfter) {
+                    waiting = true
+                    onWaiting(true)
                 }
-                last = body.remaining
             }
         }
         respond()

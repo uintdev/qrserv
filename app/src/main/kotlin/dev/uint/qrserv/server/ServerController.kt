@@ -103,10 +103,10 @@ class ServerController(
             isCurrent.also { if (it) failed = true }
         }
 
-        override fun onDownloadStarted(remoteIp: String, resumed: Boolean) {
+        override fun onDownloadStarted(remoteIp: String, path: String, resumed: Boolean) {
             synchronized(transferLock) {
                 if (!isCurrent) return
-                ServingState.transferStarted(remoteIp)
+                ServingState.transferStarted(remoteIp, path, resumed)
             }
             downloadStartedCallback(remoteIp, resumed)
         }
@@ -116,9 +116,15 @@ class ServerController(
             downloadFinishedCallback(remoteIp)
         }
 
-        override fun onTransferEnded(remoteIp: String) {
+        override fun onTransferEnded(remoteIp: String, path: String, resumed: Boolean) {
             synchronized(transferLock) {
-                if (isCurrent) ServingState.transferEnded(remoteIp)
+                if (isCurrent) ServingState.transferEnded(remoteIp, path, resumed)
+            }
+        }
+
+        override fun onTransferWaiting(remoteIp: String, path: String, resumed: Boolean, waiting: Boolean) {
+            synchronized(transferLock) {
+                if (isCurrent) ServingState.transferWaiting(remoteIp, path, resumed, waiting)
             }
         }
 

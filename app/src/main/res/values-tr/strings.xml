@@ -44,6 +44,7 @@
     <string name="page_imported_iface_group_linklocal">Bağlantı-yerel</string>
     <string name="page_imported_iface_group_loopback">Geri döngü</string>
     <string name="page_imported_iface_switch_downloading">İndirme sürerken IP adresi değiştirilemez</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Bu IP adresine geçilemedi</string>
     <string name="page_imported_iface_address_changed">IP adresi değişti, bu yüzden QR kodu güncellendi</string>
     <string name="page_imported_iface_address_gone">Bu IP adresi artık kullanılamıyor</string>
@@ -79,6 +80,14 @@
     <plurals name="notification_downloads_active">
         <item quantity="one">%d indirme sürüyor</item>
         <item quantity="other">%d indirme sürüyor</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d indirme bağlantı bekliyor</item>
+        <item quantity="other">%d indirme bağlantı bekliyor</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d bekliyor</item>
+        <item quantity="other">%d bekliyor</item>
     </plurals>
     <string name="hotspot_share_button">Özel erişim noktasıyla paylaş</string>
     <string name="shortcut_share_file_short">Paylaş</string>

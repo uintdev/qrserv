@@ -44,6 +44,7 @@
     <string name="page_imported_iface_group_linklocal">Link-local</string>
     <string name="page_imported_iface_group_loopback">Visszacsatolás</string>
     <string name="page_imported_iface_switch_downloading">Letöltés közben az IP-cím nem módosítható</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Nem sikerült átváltani erre az IP-címre</string>
     <string name="page_imported_iface_address_changed">Az IP-cím megváltozott, ezért a QR-kód frissült</string>
     <string name="page_imported_iface_address_gone">Ez az IP-cím már nem érhető el</string>
@@ -79,6 +80,14 @@
     <plurals name="notification_downloads_active">
         <item quantity="one">%d letöltés folyamatban</item>
         <item quantity="other">%d letöltés folyamatban</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d letöltés kapcsolatra vár</item>
+        <item quantity="other">%d letöltés kapcsolatra vár</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d várakozik</item>
+        <item quantity="other">%d várakozik</item>
     </plurals>
     <string name="hotspot_share_button">Megosztás privát hotspoton</string>
     <string name="shortcut_share_file_short">Megosztás</string>

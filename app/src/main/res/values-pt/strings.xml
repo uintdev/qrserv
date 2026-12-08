@@ -46,6 +46,7 @@
     <string name="page_imported_iface_group_linklocal">Link-local</string>
     <string name="page_imported_iface_group_loopback">Loopback</string>
     <string name="page_imported_iface_switch_downloading">Não é possível alterar o endereço IP durante uma transferência</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Não foi possível mudar para esse endereço IP</string>
     <string name="page_imported_iface_address_changed">O endereço IP mudou, por isso o código QR foi atualizado</string>
     <string name="page_imported_iface_address_gone">Esse endereço IP já não está disponível</string>
@@ -82,6 +83,16 @@
         <item quantity="one">%d transferência em curso</item>
         <item quantity="many">%d de transferências em curso</item>
         <item quantity="other">%d transferências em curso</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d transferência a aguardar ligação</item>
+        <item quantity="many">%d de transferências a aguardar ligação</item>
+        <item quantity="other">%d transferências a aguardar ligação</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d a aguardar</item>
+        <item quantity="many">%d a aguardar</item>
+        <item quantity="other">%d a aguardar</item>
     </plurals>
     <string name="hotspot_share_button">Partilhar via zona Wi-Fi privada</string>
     <string name="shortcut_share_file_short">Partilhar</string>

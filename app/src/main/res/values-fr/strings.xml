@@ -46,6 +46,7 @@
     <string name="page_imported_iface_group_linklocal">Lien-local</string>
     <string name="page_imported_iface_group_loopback">Boucle locale</string>
     <string name="page_imported_iface_switch_downloading">Impossible de changer l\'adresse IP pendant un téléchargement</string>
+    <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Impossible de passer à cette adresse IP</string>
     <string name="page_imported_iface_address_changed">L\'adresse IP a changé, le code QR a été mis à jour</string>
     <string name="page_imported_iface_address_gone">Cette adresse IP n\'est plus disponible</string>
@@ -82,6 +83,16 @@
         <item quantity="one">%d téléchargement en cours</item>
         <item quantity="many">%d de téléchargements en cours</item>
         <item quantity="other">%d téléchargements en cours</item>
+    </plurals>
+    <plurals name="notification_downloads_waiting">
+        <item quantity="one">%d téléchargement en attente de connexion</item>
+        <item quantity="many">%d de téléchargements en attente de connexion</item>
+        <item quantity="other">%d téléchargements en attente de connexion</item>
+    </plurals>
+    <plurals name="notification_downloads_also_waiting">
+        <item quantity="one">%d en attente</item>
+        <item quantity="many">%d en attente</item>
+        <item quantity="other">%d en attente</item>
     </plurals>
     <string name="hotspot_share_button">Partager via un point d\'accès privé</string>
     <string name="shortcut_share_file_short">Partager</string>
