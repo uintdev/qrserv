@@ -54,7 +54,8 @@
     <string name="page_imported_iface_address_gone">Ten adres IP nie jest już dostępny</string>
     <string name="page_imported_port_changed">Port %1$s był już w użyciu, więc zmieniono go na %2$s</string>
     <string name="page_imported_iface_suggestion">Przełącz na %1$s</string>
-    <string name="page_imported_vpn_lockdown">„Blokuj połączenia bez VPN” jest włączone i może blokować inne urządzenia</string>
+    <string name="page_imported_vpn_lockdown">„Blokuj połączenia bez VPN” może blokować inne urządzenia</string>
+    <string name="page_imported_vpn_settings">Otwórz ustawienia VPN</string>
 
     <string name="fab_shutdownserver_label">Zamknąć serwer</string>
     <string name="fab_selectfile_label">Wybierz plik(i)</string>

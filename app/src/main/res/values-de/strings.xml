@@ -50,7 +50,8 @@
     <string name="page_imported_iface_address_gone">Diese IP-Adresse ist nicht mehr verfügbar</string>
     <string name="page_imported_port_changed">Port %1$s war bereits belegt, daher wird jetzt Port %2$s verwendet</string>
     <string name="page_imported_iface_suggestion">Zu %1$s wechseln</string>
-    <string name="page_imported_vpn_lockdown">„Verbindungen ohne VPN blockieren“ ist aktiv und kann andere Geräte blockieren</string>
+    <string name="page_imported_vpn_lockdown">„Verbindungen ohne VPN blockieren“ kann andere Geräte blockieren</string>
+    <string name="page_imported_vpn_settings">VPN-Einstellungen öffnen</string>
 
     <string name="fab_shutdownserver_label">Server herunterfahren</string>
     <string name="fab_selectfile_label">Datei(en) auswählen</string>

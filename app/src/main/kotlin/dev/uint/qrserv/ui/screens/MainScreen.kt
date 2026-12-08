@@ -190,6 +190,7 @@ import dev.uint.qrserv.util.FileSizeFormatter
 import dev.uint.qrserv.util.downloadStatus
 import dev.uint.qrserv.util.fileCountLabel
 import dev.uint.qrserv.util.iconForFileName
+import dev.uint.qrserv.util.openVpnSettings
 import dev.uint.qrserv.util.percentFormat
 import dev.uint.qrserv.viewmodel.QRServViewModel
 import dev.uint.qrserv.viewmodel.hotspotFailureMessageRes
@@ -738,8 +739,11 @@ private fun ShareDetailsList(
             }
         }
         if (uiState.vpnLockdown) {
+            val context = LocalContext.current
+            val openVpnSettingsLabel = stringResource(R.string.page_imported_vpn_settings)
             AppSegmentedListItem(
-                onClick = null,
+                onClick = { openVpnSettings(context) },
+                modifier = Modifier.semantics { onClick(label = openVpnSettingsLabel) { openVpnSettings(context); true } },
                 shapes = ListItemDefaults.segmentedShapes(index++, count),
                 colors = {
                     ListItemDefaults.segmentedColors(

@@ -50,7 +50,8 @@
     <string name="page_imported_iface_address_gone">That IP address is no longer available</string>
     <string name="page_imported_port_changed">Port %1$s was in use, so the port changed to %2$s</string>
     <string name="page_imported_iface_suggestion">Switch to %1$s</string>
-    <string name="page_imported_vpn_lockdown">“Block connections without VPN” is on, which may block other devices</string>
+    <string name="page_imported_vpn_lockdown">“Block connections without VPN” may block other devices</string>
+    <string name="page_imported_vpn_settings">Open VPN settings</string>
 
     <string name="fab_shutdownserver_label">Shutdown server</string>
     <string name="fab_selectfile_label">Select file(s)</string>

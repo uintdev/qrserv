@@ -55,6 +55,7 @@
     <string name="page_imported_port_changed">Порт %1$s уже был занят, поэтому порт изменён на %2$s</string>
     <string name="page_imported_iface_suggestion">Переключиться на %1$s</string>
     <string name="page_imported_vpn_lockdown">«Блокировать соединения без VPN» может мешать другим устройствам</string>
+    <string name="page_imported_vpn_settings">Открыть настройки VPN</string>
 
     <string name="fab_shutdownserver_label">Выключить сервер</string>
     <string name="fab_selectfile_label">Выберите файл(ы)</string>

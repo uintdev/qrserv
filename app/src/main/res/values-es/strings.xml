@@ -52,7 +52,8 @@
     <string name="page_imported_iface_address_gone">Esa dirección IP ya no está disponible</string>
     <string name="page_imported_port_changed">El puerto %1$s estaba en uso, así que se cambió al puerto %2$s</string>
     <string name="page_imported_iface_suggestion">Cambiar a %1$s</string>
-    <string name="page_imported_vpn_lockdown">«Bloquear conexiones sin VPN» está activado y puede bloquear otros dispositivos</string>
+    <string name="page_imported_vpn_lockdown">«Bloquear conexiones sin VPN» puede bloquear otros dispositivos</string>
+    <string name="page_imported_vpn_settings">Abrir ajustes de VPN</string>
 
     <string name="fab_shutdownserver_label">Apagar el servidor</string>
     <string name="fab_selectfile_label">Seleccione archivo(s)</string>

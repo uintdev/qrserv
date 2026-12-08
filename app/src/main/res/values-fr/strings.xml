@@ -52,7 +52,8 @@
     <string name="page_imported_iface_address_gone">Cette adresse IP n\'est plus disponible</string>
     <string name="page_imported_port_changed">Le port %1$s était déjà utilisé, passage au port %2$s</string>
     <string name="page_imported_iface_suggestion">Passer à %1$s</string>
-    <string name="page_imported_vpn_lockdown">« Bloquer les connexions sans VPN » est activé et peut bloquer d\'autres appareils</string>
+    <string name="page_imported_vpn_lockdown">« Bloquer les connexions sans VPN » peut bloquer d\'autres appareils</string>
+    <string name="page_imported_vpn_settings">Ouvrir les paramètres VPN</string>
 
     <string name="fab_shutdownserver_label">Arrêter le serveur</string>
     <string name="fab_selectfile_label">Sélectionner fichier·s</string>
