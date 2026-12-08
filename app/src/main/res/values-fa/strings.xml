@@ -2,7 +2,7 @@
     <string name="app_name">QRServ</string>
 
     <string name="page_landing_label">انتخاب پرونده(ها)</string>
-    <string name="page_landing_msg">پرونده ها را برای هم‌رسانی انتخاب کنید</string>
+    <string name="page_landing_msg">پرونده‌ها را برای هم‌رسانی انتخاب کنید…</string>
     <string name="page_info_noconnection_label">بدون اتصال شبکه</string>
     <string name="page_info_noconnection_msg">به یک شبکه متصل شده و دوباره امتحان کنید</string>
     <string name="page_info_interfacelookuperror_label">خطا</string>
@@ -62,7 +62,7 @@
 
     <string name="info_exception_portinuse">خطا در تعریف پورت</string>
     <string name="info_exception_linkopenfailed">هیچ برنامه‌ای برای باز کردن پیوندهای HTTPS در دسترس نیست</string>
-    <string name="info_pending_fileprocessing">در حال پردازش پرونده های انتخابی…</string>
+    <string name="info_pending_fileprocessing">در حال پردازش پرونده‌های انتخابی…</string>
     <string name="info_pending_fileprocessing_shutdown">سرور در حین پردازش انتخاب پرونده متوقف نمی‌شود.</string>
     <string name="info_pending_servershutdown">خاموش کردن سرور…</string>
 

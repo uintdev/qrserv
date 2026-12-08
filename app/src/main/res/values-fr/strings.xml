@@ -15,9 +15,9 @@
     <string name="page_info_insufficientstorage_label">Erreur</string>
     <string name="page_info_insufficientstorage_msg">Stockage insuffisant</string>
     <string name="page_info_incomplete_label">Fichier incomplet</string>
-    <string name="page_info_incomplete_msg">Ce fichier n\'a pas pu être lu entièrement. Réessayez</string>
-    <string name="info_import_failed_sharing">Impossible d\'importer le fichier. Le partage en cours continue</string>
-    <string name="info_share_no_access">L\'app source n\'a pas donné accès à tous ses fichiers</string>
+    <string name="page_info_incomplete_msg">Ce fichier n’a pas pu être lu entièrement. Réessayez</string>
+    <string name="info_import_failed_sharing">Impossible d’importer le fichier. Le partage en cours continue</string>
+    <string name="info_share_no_access">L’app source n’a pas donné accès à tous ses fichiers</string>
     <string name="page_info_portinuse_label">Erreur</string>
     <string name="page_info_portinuse_msg">Le serveur a essayé de démarrer avec un port en utilisation</string>
     <string name="page_info_idlestopped_label">Partage arrêté</string>
@@ -26,11 +26,11 @@
         <item quantity="many">Aucun téléchargement depuis %d de minutes</item>
         <item quantity="other">Aucun téléchargement depuis %d minutes</item>
     </plurals>
-    <string name="info_idle_stopped">Partage arrêté : aucun téléchargement depuis un moment</string>
+    <string name="info_idle_stopped">Partage arrêté\u00A0: aucun téléchargement depuis un moment</string>
     <string name="info_no_file_picker">Aucun sélecteur de fichiers. Partagez vers QRServ depuis une autre app</string>
-    <string name="info_no_settings">Impossible d\'ouvrir les paramètres sur cet appareil</string>
+    <string name="info_no_settings">Impossible d’ouvrir les paramètres sur cet appareil</string>
     <string name="page_info_unhandlederror_label">Erreur</string>
-    <string name="page_info_unhandlederror_msg">Une erreur inattendue s\'est produite</string>
+    <string name="page_info_unhandlederror_msg">Une erreur inattendue s’est produite</string>
     <string name="page_info_unhandlederror_hint">Maintenez appuyé pour partager les détails</string>
 
     <string name="page_imported_share_sheet_label">Partager</string>
@@ -45,14 +45,14 @@
     <string name="page_imported_iface_group_tethering">Partage de connexion</string>
     <string name="page_imported_iface_group_linklocal">Lien-local</string>
     <string name="page_imported_iface_group_loopback">Boucle locale</string>
-    <string name="page_imported_iface_switch_downloading">Impossible de changer l\'adresse IP pendant un téléchargement</string>
+    <string name="page_imported_iface_switch_downloading">Impossible de changer l’adresse IP pendant un téléchargement</string>
     <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Impossible de passer à cette adresse IP</string>
-    <string name="page_imported_iface_address_changed">L\'adresse IP a changé, le code QR a été mis à jour</string>
-    <string name="page_imported_iface_address_gone">Cette adresse IP n\'est plus disponible</string>
+    <string name="page_imported_iface_address_changed">L’adresse IP a changé, le code QR a été mis à jour</string>
+    <string name="page_imported_iface_address_gone">Cette adresse IP n’est plus disponible</string>
     <string name="page_imported_port_changed">Le port %1$s était déjà utilisé, passage au port %2$s</string>
     <string name="page_imported_iface_suggestion">Passer à %1$s</string>
-    <string name="page_imported_vpn_lockdown">« Bloquer les connexions sans VPN » peut bloquer d\'autres appareils</string>
+    <string name="page_imported_vpn_lockdown">«\u00A0Bloquer les connexions sans VPN\u00A0» peut bloquer d’autres appareils</string>
     <string name="page_imported_vpn_settings">Ouvrir les paramètres VPN</string>
 
     <string name="fab_shutdownserver_label">Arrêter le serveur</string>
@@ -60,12 +60,12 @@
 
     <string name="debug_build_toast">Build de débogage\u00A0: performances/comportement peuvent différer.</string>
 
-    <string name="menu_more_options">Plus d\'options</string>
+    <string name="menu_more_options">Plus d’options</string>
 
     <string name="info_exception_portinuse">La liaison au port a échoué</string>
     <string name="info_exception_linkopenfailed">Aucune application disponible pour ouvrir les liens HTTPS</string>
     <string name="info_pending_fileprocessing">Fichier·s en cours de traitement…</string>
-    <string name="info_pending_fileprocessing_shutdown">Impossible d\'arrêter le serveur pendant le traitement des fichiers.</string>
+    <string name="info_pending_fileprocessing_shutdown">Impossible d’arrêter le serveur pendant le traitement des fichiers.</string>
     <string name="info_pending_servershutdown">Arrêt du serveur en cours…</string>
 
     <string name="server_info_download_started">Téléchargement commencé\u00A0: %1$s</string>
@@ -76,10 +76,10 @@
     <string name="notification_channel_idle_name">Partage arrêté</string>
     <string name="notification_sharing_title">Partage de %1$s</string>
     <string name="notification_preparing_title">Préparation du partage…</string>
-    <string name="notification_public_title">Partage d\'un fichier</string>
+    <string name="notification_public_title">Partage d’un fichier</string>
     <string name="notification_action_stop">Arrêter</string>
-    <string name="notification_starting_hotspot">Démarrage du point d\'accès privé…</string>
-    <string name="notification_hotspot_detail">Point d\'accès privé · %1$s</string>
+    <string name="notification_starting_hotspot">Démarrage du point d’accès privé…</string>
+    <string name="notification_hotspot_detail">Point d’accès privé · %1$s</string>
     <plurals name="notification_downloads_active">
         <item quantity="one">%d téléchargement en cours</item>
         <item quantity="many">%d de téléchargements en cours</item>
@@ -95,46 +95,46 @@
         <item quantity="many">%d en attente</item>
         <item quantity="other">%d en attente</item>
     </plurals>
-    <string name="hotspot_share_button">Partager via un point d\'accès privé</string>
+    <string name="hotspot_share_button">Partager via un point d’accès privé</string>
     <string name="shortcut_share_file_short">Partager</string>
     <string name="shortcut_share_file_long">Partager un fichier</string>
-    <string name="shortcut_hotspot_short">Point d\'accès</string>
+    <string name="shortcut_hotspot_short">Point d’accès</string>
     <string name="hotspot_note_disconnects">Le Wi-Fi se déconnecte pendant le partage</string>
     <string name="hotspot_unavailable_android">Nécessite Android 13 ou version ultérieure</string>
-    <string name="hotspot_unavailable_nowifi">Cet appareil n\'a pas de Wi-Fi</string>
-    <string name="hotspot_unavailable_blocked">Les points d\'accès sont bloqués sur cet appareil</string>
-    <string name="hotspot_failed_label">Impossible de démarrer le point d\'accès privé</string>
-    <string name="hotspot_failed_incompatible">Désactivez les autres points d\'accès, puis réessayez</string>
+    <string name="hotspot_unavailable_nowifi">Cet appareil n’a pas de Wi-Fi</string>
+    <string name="hotspot_unavailable_blocked">Les points d’accès sont bloqués sur cet appareil</string>
+    <string name="hotspot_failed_label">Impossible de démarrer le point d’accès privé</string>
+    <string name="hotspot_failed_incompatible">Désactivez les autres points d’accès, puis réessayez</string>
     <string name="hotspot_failed_nochannel">Aucun canal Wi-Fi libre pour le moment</string>
-    <string name="hotspot_failed_noaddress">Adresse du point d\'accès introuvable. Fermez les autres apps concernées</string>
-    <string name="hotspot_failed_generic">Impossible de démarrer le point d\'accès privé</string>
+    <string name="hotspot_failed_noaddress">Adresse du point d’accès introuvable. Fermez les autres apps concernées</string>
+    <string name="hotspot_failed_generic">Impossible de démarrer le point d’accès privé</string>
     <string name="hotspot_try_again">Réessayer</string>
-    <string name="hotspot_lost_stopped">Le point d\'accès a été désactivé, partage arrêté</string>
+    <string name="hotspot_lost_stopped">Le point d’accès a été désactivé, partage arrêté</string>
     <string name="hotspot_lost_wificontrol">Le contrôle Wi-Fi a été désactivé, partage arrêté</string>
-    <string name="hotspot_lost_nearby">Autorisation « Appareils à proximité » retirée, partage arrêté</string>
+    <string name="hotspot_lost_nearby">Autorisation «\u00A0Appareils à proximité\u00A0» retirée, partage arrêté</string>
     <string name="hotspot_dialog_title">Autorisation requise</string>
-    <string name="hotspot_dialog_nearby">Autorisez « Appareils à proximité » pour que QRServ puisse créer un point d\'accès privé.</string>
-    <string name="hotspot_dialog_wificontrol">Autorisez « Contrôle Wi-Fi » pour que QRServ puisse créer un point d\'accès privé.</string>
-    <string name="local_network_dialog_body">Autorisez « Appareils à proximité » pour que les autres appareils du réseau puissent télécharger depuis QRServ.</string>
+    <string name="hotspot_dialog_nearby">Autorisez «\u00A0Appareils à proximité\u00A0» pour que QRServ puisse créer un point d’accès privé.</string>
+    <string name="hotspot_dialog_wificontrol">Autorisez «\u00A0Contrôle Wi-Fi\u00A0» pour que QRServ puisse créer un point d’accès privé.</string>
+    <string name="local_network_dialog_body">Autorisez «\u00A0Appareils à proximité\u00A0» pour que les autres appareils du réseau puissent télécharger depuis QRServ.</string>
     <string name="permission_dialog_notnow">Pas maintenant</string>
     <string name="permission_dialog_continue">Continuer</string>
     <string name="hotspot_dialog_settings">Ouvrir les paramètres</string>
-    <string name="notification_dialog_title">Autoriser les notifications ?</string>
-    <string name="notification_dialog_body">QRServ affiche une notification pendant le partage, pour que vous sachiez quand il est actif. Si vous refusez, vous pourrez l\'activer plus tard dans les paramètres.</string>
-    <string name="hotspot_screen_title">Point d\'accès privé</string>
+    <string name="notification_dialog_title">Autoriser les notifications\u00A0?</string>
+    <string name="notification_dialog_body">QRServ affiche une notification pendant le partage, pour que vous sachiez quand il est actif. Si vous refusez, vous pourrez l’activer plus tard dans les paramètres.</string>
+    <string name="hotspot_screen_title">Point d’accès privé</string>
     <string name="hotspot_scan_hint">Scannez pour rejoindre ce réseau</string>
-    <string name="hotspot_forget_older_hint">Oubliez d\'abord les anciens réseaux %1$s</string>
-    <string name="hotspot_compatible_link">L\'appareil ne trouve pas le réseau ?</string>
+    <string name="hotspot_forget_older_hint">Oubliez d’abord les anciens réseaux %1$s</string>
+    <string name="hotspot_compatible_link">L’appareil ne trouve pas le réseau\u00A0?</string>
     <string name="hotspot_faster_link">Passer au 5 GHz, plus rapide</string>
-    <string name="hotspot_restart_title">Redémarrer en 2,4 GHz ?</string>
-    <string name="hotspot_restart_downloading">Un téléchargement est en cours. Le redémarrage l\'interrompra, et les appareils devront rejoindre le nouveau réseau.</string>
+    <string name="hotspot_restart_title">Redémarrer en 2,4 GHz\u00A0?</string>
+    <string name="hotspot_restart_downloading">Un téléchargement est en cours. Le redémarrage l’interrompra, et les appareils devront rejoindre le nouveau réseau.</string>
     <string name="hotspot_restart_connected">Un appareil a déjà ouvert le lien. Le redémarrage le déconnectera, et il devra rejoindre le nouveau réseau.</string>
     <string name="hotspot_restart_fallback">Tout appareil déjà connecté à ce réseau sera déconnecté et devra rejoindre le nouveau.</string>
     <string name="hotspot_restart_confirm">Redémarrer</string>
-    <string name="hotspot_restart_title_sameband">Redémarrer le point d\'accès ?</string>
-    <string name="hotspot_restart_sameband_note">Cette version d\'Android ne peut pas changer de bande : il redémarrera sur la même bande avec un nouveau nom et mot de passe.</string>
+    <string name="hotspot_restart_title_sameband">Redémarrer le point d’accès\u00A0?</string>
+    <string name="hotspot_restart_sameband_note">Cette version d’Android ne peut pas changer de bande\u00A0: il redémarrera sur la même bande avec un nouveau nom et mot de passe.</string>
     <string name="hotspot_restart_sameband_toast">Passage en 2,4 GHz impossible, redémarré en %1$s</string>
-    <string name="hotspot_restart_title_faster">Passer en 5 GHz ?</string>
+    <string name="hotspot_restart_title_faster">Passer en 5 GHz\u00A0?</string>
     <string name="hotspot_restart_faster_note">Les appareils sans 5 GHz ne verront pas le nouveau réseau.</string>
     <string name="hotspot_restart_faster_failed_toast">Passage en 5 GHz impossible, redémarré en 2,4 GHz</string>
     <string name="hotspot_network">Réseau</string>
@@ -150,9 +150,9 @@
     <string name="hotspot_password_hide">Masquer le mot de passe</string>
     <string name="hotspot_copy_network">Copier le nom du réseau</string>
     <string name="hotspot_copy_password">Copier le mot de passe</string>
-    <string name="hotspot_stop">Arrêter le point d\'accès privé</string>
-    <string name="hotspot_switch">Passer au point d\'accès privé</string>
-    <string name="hotspot_open_details">Détails du point d\'accès privé</string>
+    <string name="hotspot_stop">Arrêter le point d’accès privé</string>
+    <string name="hotspot_switch">Passer au point d’accès privé</string>
+    <string name="hotspot_open_details">Détails du point d’accès privé</string>
 
     <string name="about_title">À propos</string>
     <string name="about_releases_title">Versions</string>
@@ -161,7 +161,7 @@
     <string name="about_close">Fermer</string>
     <string name="navigate_back">Retour</string>
 
-    <string name="dam_path_not_found">Erreur\u00A0: chemin d\'accès au Mode d\'Accès Direct non trouvé</string>
+    <string name="dam_path_not_found">Erreur\u00A0: chemin d’accès au Mode d’Accès Direct non trouvé</string>
     <string name="dam_browser_empty_folder_label">Vide</string>
     <string name="dam_browser_empty_folder_msg">Ce dossier ne contient aucun fichier ni dossier</string>
     <string name="dam_browser_sort_name">Nom</string>
@@ -177,8 +177,8 @@
     <string name="dam_browser_search_close">Fermer la recherche</string>
     <string name="dam_browser_search_noresults_label">Aucun résultat</string>
     <string name="dam_browser_search_noresults_msg">Aucun fichier ou dossier ne correspond à votre recherche</string>
-    <string name="dam_browser_file_gone">Ce fichier n\'existe plus. Appuyez sur Actualiser.</string>
-    <string name="dam_browser_folder_gone">Ce dossier n\'existe plus. Appuyez sur Actualiser.</string>
+    <string name="dam_browser_file_gone">Ce fichier n’existe plus. Appuyez sur Actualiser.</string>
+    <string name="dam_browser_folder_gone">Ce dossier n’existe plus. Appuyez sur Actualiser.</string>
 
     <string name="settings_title">Paramètres</string>
     <string name="settings_subheading_server">Serveur</string>
@@ -191,7 +191,7 @@
     <string name="settings_server_port_dialog_saved">Modifications enregistrées</string>
     <string name="settings_server_allinterfaces_list_title">Écouter sur toutes les interfaces</string>
     <string name="settings_server_allinterfaces_list_subtitle">Accepter les connexions sur toutes les adresses IP, pas seulement celle choisie</string>
-    <string name="settings_server_idle_list_title">Arrêter le partage en cas d\'inactivité</string>
+    <string name="settings_server_idle_list_title">Arrêter le partage en cas d’inactivité</string>
     <string name="settings_server_idle_off">Désactivé</string>
     <plurals name="settings_server_idle_option">
         <item quantity="one">%d minute</item>
@@ -209,26 +209,26 @@
     <string name="settings_hotspot_band_5ghz_description">La plus rapide, mais les anciens appareils ne la voient pas</string>
     <string name="settings_hotspot_band_2ghz_description">Plus lente, mais tous les appareils peuvent se connecter</string>
     <string name="settings_subheading_client">Client</string>
-    <string name="settings_client_dam_list_title">Mode d\'Accès Direct</string>
+    <string name="settings_client_dam_list_title">Mode d’Accès Direct</string>
     <string name="settings_client_dam_list_subtitle">Idéal pour les fichiers volumineux</string>
     <string name="settings_client_dam_ineligiblebuild">Android 11+ nécessite la version GitHub</string>
     <string name="settings_client_dam_unsupported">Non pris en charge sur cet appareil</string>
     <string name="settings_client_dam_subtitle_combined">%1$s — %2$s</string>
-    <string name="settings_client_fiu_list_title">Nom de fichier dans l\'URL</string>
-    <string name="settings_client_fiu_list_subtitle">Inclure le nom de fichier dans l\'URL</string>
+    <string name="settings_client_fiu_list_title">Nom de fichier dans l’URL</string>
+    <string name="settings_client_fiu_list_subtitle">Inclure le nom de fichier dans l’URL</string>
     <string name="settings_client_zip_list_title">Compression ZIP multi-fichiers</string>
-    <string name="settings_client_zip_note">S\'applique à la prochaine sélection de plusieurs fichiers</string>
+    <string name="settings_client_zip_note">S’applique à la prochaine sélection de plusieurs fichiers</string>
     <string name="settings_client_zip_none">Aucune</string>
     <string name="settings_client_zip_fast">Rapide</string>
     <string name="settings_client_zip_normal">Normale</string>
     <string name="settings_subheading_general">Général</string>
     <string name="settings_general_theme_list_title">Thème</string>
     <string name="settings_general_haptics_list_title">Retour haptique</string>
-    <string name="settings_general_haptics_list_subtitle">Vibrer en copiant, en changeant d\'option, etc.</string>
+    <string name="settings_general_haptics_list_subtitle">Vibrer en copiant, en changeant d’option, etc.</string>
     <string name="settings_general_theme_option_system">Système par défaut</string>
     <string name="settings_general_theme_option_dark">Sombre</string>
     <string name="settings_general_theme_option_light">Clair</string>
-    <string name="settings_general_language_list_title">Langue de l\'application</string>
+    <string name="settings_general_language_list_title">Langue de l’application</string>
     <string name="settings_general_defaults_list_title">Restaurer les paramètres par défaut</string>
     <string name="settings_general_defaults_success">Paramètres par défaut restaurés</string>
     <string name="settings_update_version">Version %1$s</string>
@@ -239,9 +239,9 @@
     <string name="settings_update_newer">Cette version est plus récente que la dernière version publiée (%1$s)</string>
     <string name="settings_update_failed">Impossible de rechercher des mises à jour</string>
     <string name="settings_update_failed_http">Le serveur a répondu avec HTTP %1$s</string>
-    <string name="settings_update_failed_invalid">La réponse n\'était pas valide</string>
+    <string name="settings_update_failed_invalid">La réponse n’était pas valide</string>
     <string name="settings_update_failed_timeout">La requête a expiré</string>
-    <string name="settings_update_failed_certificate">Le certificat du serveur n\'est pas valide</string>
+    <string name="settings_update_failed_certificate">Le certificat du serveur n’est pas valide</string>
     <string name="settings_update_failed_noconnection">Impossible de se connecter au serveur</string>
     <string name="settings_update_view_release">Voir la version</string>
     <string name="settings_update_open_releases">Voir les versions</string>

@@ -17,7 +17,7 @@
     <string name="page_info_incomplete_label">File incompleto</string>
     <string name="page_info_incomplete_msg">Impossibile leggere il file per intero. Riprova</string>
     <string name="info_import_failed_sharing">Impossibile importare il file. La condivisione attuale continua</string>
-    <string name="info_share_no_access">L\'app di invio non ha dato accesso a tutti i file</string>
+    <string name="info_share_no_access">L’app di invio non ha dato accesso a tutti i file</string>
     <string name="page_info_portinuse_label">Errore</string>
     <string name="page_info_portinuse_msg">Il server ha cercato di usare una porta già in utilizzo</string>
     <string name="page_info_idlestopped_label">Condivisione interrotta</string>
@@ -26,8 +26,8 @@
         <item quantity="many">Nessun download per %d di minuti</item>
         <item quantity="other">Nessun download per %d minuti</item>
     </plurals>
-    <string name="info_idle_stopped">Condivisione interrotta: nessun download da un po\'</string>
-    <string name="info_no_file_picker">Nessun selettore di file. Condividi i file su QRServ da un\'altra app</string>
+    <string name="info_idle_stopped">Condivisione interrotta: nessun download da un po’</string>
+    <string name="info_no_file_picker">Nessun selettore di file. Condividi i file su QRServ da un’altra app</string>
     <string name="info_no_settings">Impossibile aprire le impostazioni su questo dispositivo</string>
     <string name="page_info_unhandlederror_label">Errore</string>
     <string name="page_info_unhandlederror_msg">Si è verificato un errore imprevisto</string>
@@ -45,10 +45,10 @@
     <string name="page_imported_iface_group_tethering">Tethering</string>
     <string name="page_imported_iface_group_linklocal">Link-local</string>
     <string name="page_imported_iface_group_loopback">Loopback</string>
-    <string name="page_imported_iface_switch_downloading">Impossibile cambiare l\'indirizzo IP durante un download</string>
+    <string name="page_imported_iface_switch_downloading">Impossibile cambiare l’indirizzo IP durante un download</string>
     <string name="page_imported_size_downloads">%1$s · %2$s</string>
     <string name="page_imported_iface_switch_failed">Impossibile passare a questo indirizzo IP</string>
-    <string name="page_imported_iface_address_changed">L\'indirizzo IP è cambiato, quindi il codice QR è stato aggiornato</string>
+    <string name="page_imported_iface_address_changed">L’indirizzo IP è cambiato, quindi il codice QR è stato aggiornato</string>
     <string name="page_imported_iface_address_gone">Questo indirizzo IP non è più disponibile</string>
     <string name="page_imported_port_changed">La porta %1$s era già in uso, quindi è stata cambiata in %2$s</string>
     <string name="page_imported_iface_suggestion">Passa a %1$s</string>
@@ -65,7 +65,7 @@
     <string name="info_exception_portinuse">Errore nel binding della porta</string>
     <string name="info_exception_linkopenfailed">Nessuna app disponibile per aprire link HTTPS</string>
     <string name="info_pending_fileprocessing">Selezione dei file attualmente in elaborazione…</string>
-    <string name="info_pending_fileprocessing_shutdown">Impossibile fermare il server durante l\'elaborazione dei file.</string>
+    <string name="info_pending_fileprocessing_shutdown">Impossibile fermare il server durante l’elaborazione dei file.</string>
     <string name="info_pending_servershutdown">Spegnimento del server in corso…</string>
 
     <string name="server_info_download_started">Download avviato: %1$s</string>
@@ -78,7 +78,7 @@
     <string name="notification_preparing_title">Preparazione della condivisione…</string>
     <string name="notification_public_title">Condivisione di un file</string>
     <string name="notification_action_stop">Interrompi</string>
-    <string name="notification_starting_hotspot">Avvio dell\'hotspot privato…</string>
+    <string name="notification_starting_hotspot">Avvio dell’hotspot privato…</string>
     <string name="notification_hotspot_detail">Hotspot privato · %1$s</string>
     <plurals name="notification_downloads_active">
         <item quantity="one">%d download in corso</item>
@@ -103,13 +103,13 @@
     <string name="hotspot_unavailable_android">Richiede Android 13 o versioni successive</string>
     <string name="hotspot_unavailable_nowifi">Questo dispositivo non ha il Wi-Fi</string>
     <string name="hotspot_unavailable_blocked">Gli hotspot sono bloccati su questo dispositivo</string>
-    <string name="hotspot_failed_label">Impossibile avviare l\'hotspot privato</string>
+    <string name="hotspot_failed_label">Impossibile avviare l’hotspot privato</string>
     <string name="hotspot_failed_incompatible">Disattiva gli altri hotspot, poi riprova</string>
     <string name="hotspot_failed_nochannel">Nessun canale Wi-Fi libero al momento</string>
-    <string name="hotspot_failed_noaddress">Indirizzo dell\'hotspot non trovato. Chiudi le altre app che lo usano</string>
-    <string name="hotspot_failed_generic">Impossibile avviare l\'hotspot privato</string>
+    <string name="hotspot_failed_noaddress">Indirizzo dell’hotspot non trovato. Chiudi le altre app che lo usano</string>
+    <string name="hotspot_failed_generic">Impossibile avviare l’hotspot privato</string>
     <string name="hotspot_try_again">Riprova</string>
-    <string name="hotspot_lost_stopped">L\'hotspot è stato disattivato, condivisione interrotta</string>
+    <string name="hotspot_lost_stopped">L’hotspot è stato disattivato, condivisione interrotta</string>
     <string name="hotspot_lost_wificontrol">Il controllo del Wi-Fi è stato disattivato, condivisione interrotta</string>
     <string name="hotspot_lost_nearby">Permesso Dispositivi nelle vicinanze rimosso, condivisione interrotta</string>
     <string name="hotspot_dialog_title">Autorizzazione necessaria</string>
@@ -131,7 +131,7 @@
     <string name="hotspot_restart_connected">Un dispositivo ha già aperto il link. Il riavvio lo disconnetterà e dovrà connettersi alla nuova rete.</string>
     <string name="hotspot_restart_fallback">Qualsiasi dispositivo già connesso a questa rete verrà disconnesso e dovrà connettersi a quella nuova.</string>
     <string name="hotspot_restart_confirm">Riavvia</string>
-    <string name="hotspot_restart_title_sameband">Riavviare l\'hotspot?</string>
+    <string name="hotspot_restart_title_sameband">Riavviare l’hotspot?</string>
     <string name="hotspot_restart_sameband_note">Questa versione di Android non può cambiare banda, quindi si riavvierà sulla stessa banda con un nuovo nome e password.</string>
     <string name="hotspot_restart_sameband_toast">Impossibile passare a 2,4 GHz, riavviato a %1$s</string>
     <string name="hotspot_restart_title_faster">Passare a 5 GHz?</string>
@@ -151,7 +151,7 @@
     <string name="hotspot_copy_network">Copia nome rete</string>
     <string name="hotspot_copy_password">Copia password</string>
     <string name="hotspot_stop">Interrompi hotspot privato</string>
-    <string name="hotspot_switch">Passa all\'hotspot privato</string>
+    <string name="hotspot_switch">Passa all’hotspot privato</string>
     <string name="hotspot_open_details">Dettagli hotspot privato</string>
 
     <string name="about_title">Informazioni</string>
@@ -177,8 +177,8 @@
     <string name="dam_browser_search_close">Chiudi ricerca</string>
     <string name="dam_browser_search_noresults_label">Nessun risultato</string>
     <string name="dam_browser_search_noresults_msg">Nessun file o cartella corrisponde alla tua ricerca</string>
-    <string name="dam_browser_file_gone">Questo file non esiste più. Tocca Aggiorna per aggiornare l\'elenco.</string>
-    <string name="dam_browser_folder_gone">Questa cartella non esiste più. Tocca Aggiorna per aggiornare l\'elenco.</string>
+    <string name="dam_browser_file_gone">Questo file non esiste più. Tocca Aggiorna per aggiornare l’elenco.</string>
+    <string name="dam_browser_folder_gone">Questa cartella non esiste più. Tocca Aggiorna per aggiornare l’elenco.</string>
 
     <string name="settings_title">Impostazioni</string>
     <string name="settings_subheading_server">Server</string>
@@ -214,8 +214,8 @@
     <string name="settings_client_dam_ineligiblebuild">Android 11+ richiede la versione GitHub</string>
     <string name="settings_client_dam_unsupported">Non supportato su questo dispositivo</string>
     <string name="settings_client_dam_subtitle_combined">%1$s — %2$s</string>
-    <string name="settings_client_fiu_list_title">Nome del file nell\'URL</string>
-    <string name="settings_client_fiu_list_subtitle">Includi il nome del file nell\'URL</string>
+    <string name="settings_client_fiu_list_title">Nome del file nell’URL</string>
+    <string name="settings_client_fiu_list_subtitle">Includi il nome del file nell’URL</string>
     <string name="settings_client_zip_list_title">Compressione ZIP di più file</string>
     <string name="settings_client_zip_note">Si applica alla prossima selezione di più file</string>
     <string name="settings_client_zip_none">Nessuna</string>
@@ -228,7 +228,7 @@
     <string name="settings_general_theme_option_system">Predefinito di sistema</string>
     <string name="settings_general_theme_option_dark">Scuro</string>
     <string name="settings_general_theme_option_light">Chiaro</string>
-    <string name="settings_general_language_list_title">Lingua dell\'app</string>
+    <string name="settings_general_language_list_title">Lingua dell’app</string>
     <string name="settings_general_defaults_list_title">Ripristina impostazioni predefinite</string>
     <string name="settings_general_defaults_success">Impostazioni predefinite ripristinate</string>
     <string name="settings_update_version">Versione %1$s</string>
@@ -236,7 +236,7 @@
     <string name="settings_update_dialog_title">Aggiornamenti</string>
     <string name="settings_update_available">È disponibile la versione %1$s</string>
     <string name="settings_update_latest">È installata la versione più recente</string>
-    <string name="settings_update_newer">Questa versione è più recente dell\'ultimo rilascio (%1$s)</string>
+    <string name="settings_update_newer">Questa versione è più recente dell’ultimo rilascio (%1$s)</string>
     <string name="settings_update_failed">Impossibile controllare gli aggiornamenti</string>
     <string name="settings_update_failed_http">Il server ha risposto con HTTP %1$s</string>
     <string name="settings_update_failed_invalid">La risposta non era valida</string>

@@ -26,7 +26,7 @@
         <item quantity="other">%d dakikadır indirme yok</item>
     </plurals>
     <string name="info_idle_stopped">Paylaşım durduruldu: bir süredir indirme yok</string>
-    <string name="info_no_file_picker">Dosya seçici bulunamadı. Dosyaları başka bir uygulamadan QRServ\'e paylaşın</string>
+    <string name="info_no_file_picker">Dosya seçici bulunamadı. Dosyaları başka bir uygulamadan QRServ’e paylaşın</string>
     <string name="info_no_settings">Ayarlar bu cihazda açılamıyor</string>
     <string name="page_info_unhandlederror_label">Hata</string>
     <string name="page_info_unhandlederror_msg">Beklenmeyen bir hata oluştu</string>
@@ -50,7 +50,7 @@
     <string name="page_imported_iface_address_gone">Bu IP adresi artık kullanılamıyor</string>
     <string name="page_imported_port_changed">%1$s portu zaten kullanılıyordu, bu yüzden port %2$s oldu</string>
     <string name="page_imported_iface_suggestion">%1$s adresine geç</string>
-    <string name="page_imported_vpn_lockdown">“VPN\'si olmayan bağlantıları engelle” diğer cihazları engelleyebilir</string>
+    <string name="page_imported_vpn_lockdown">“VPN’si olmayan bağlantıları engelle” diğer cihazları engelleyebilir</string>
     <string name="page_imported_vpn_settings">VPN ayarlarını aç</string>
 
     <string name="fab_shutdownserver_label">Sunucuyu kapat</string>
@@ -108,30 +108,30 @@
     <string name="hotspot_lost_wificontrol">Kablosuz bağlantı denetimi kapatıldı, paylaşım durdu</string>
     <string name="hotspot_lost_nearby">Yakındaki cihazlar izni kaldırıldı, paylaşım durdu</string>
     <string name="hotspot_dialog_title">İzin gerekli</string>
-    <string name="hotspot_dialog_nearby">QRServ\'in özel erişim noktası oluşturabilmesi için “Yakındaki cihazlar” iznini verin.</string>
-    <string name="hotspot_dialog_wificontrol">QRServ\'in özel erişim noktası oluşturabilmesi için “Kablosuz bağlantı denetimi” iznini verin.</string>
-    <string name="local_network_dialog_body">Ağdaki diğer cihazların QRServ\'den indirebilmesi için “Yakındaki cihazlar” iznini verin.</string>
+    <string name="hotspot_dialog_nearby">QRServ’in özel erişim noktası oluşturabilmesi için “Yakındaki cihazlar” iznini verin.</string>
+    <string name="hotspot_dialog_wificontrol">QRServ’in özel erişim noktası oluşturabilmesi için “Kablosuz bağlantı denetimi” iznini verin.</string>
+    <string name="local_network_dialog_body">Ağdaki diğer cihazların QRServ’den indirebilmesi için “Yakındaki cihazlar” iznini verin.</string>
     <string name="permission_dialog_notnow">Şimdi değil</string>
     <string name="permission_dialog_continue">Devam</string>
     <string name="hotspot_dialog_settings">Ayarları aç</string>
     <string name="notification_dialog_title">Bildirimlere izin verilsin mi?</string>
-    <string name="notification_dialog_body">QRServ paylaşım sırasında bir bildirim göstererek ne zaman etkin olduğunu bilmenizi sağlar. Reddederseniz daha sonra Ayarlar\'dan açabilirsiniz.</string>
+    <string name="notification_dialog_body">QRServ paylaşım sırasında bir bildirim göstererek ne zaman etkin olduğunu bilmenizi sağlar. Reddederseniz daha sonra Ayarlar’dan açabilirsiniz.</string>
     <string name="hotspot_screen_title">Özel erişim noktası</string>
     <string name="hotspot_scan_hint">Bu ağa katılmak için tarayın</string>
     <string name="hotspot_forget_older_hint">Önce eski %1$s ağlarını unutun</string>
     <string name="hotspot_compatible_link">Cihaz ağı bulamıyor mu?</string>
-    <string name="hotspot_faster_link">Daha hızlı 5 GHz\'e geç</string>
-    <string name="hotspot_restart_title">2,4 GHz\'de yeniden başlatılsın mı?</string>
+    <string name="hotspot_faster_link">Daha hızlı 5 GHz’e geç</string>
+    <string name="hotspot_restart_title">2,4 GHz’de yeniden başlatılsın mı?</string>
     <string name="hotspot_restart_downloading">Bir indirme devam ediyor. Yeniden başlatmak onu durdurur ve cihazların yeni ağa katılması gerekir.</string>
     <string name="hotspot_restart_connected">Bir cihaz bağlantıyı zaten açtı. Yeniden başlatmak onun bağlantısını keser ve yeni ağa katılması gerekir.</string>
     <string name="hotspot_restart_fallback">Bu ağa zaten bağlı olan cihazların bağlantısı kesilir ve yeni ağa katılmaları gerekir.</string>
     <string name="hotspot_restart_confirm">Yeniden başlat</string>
     <string name="hotspot_restart_title_sameband">Erişim noktası yeniden başlatılsın mı?</string>
     <string name="hotspot_restart_sameband_note">Bu Android sürümü bant değiştiremez, bu yüzden yeni ad ve şifreyle aynı bantta yeniden başlar.</string>
-    <string name="hotspot_restart_sameband_toast">2,4 GHz\'e geçilemedi, %1$s üzerinde yeniden başlatıldı</string>
-    <string name="hotspot_restart_title_faster">5 GHz\'e geçilsin mi?</string>
+    <string name="hotspot_restart_sameband_toast">2,4 GHz’e geçilemedi, %1$s üzerinde yeniden başlatıldı</string>
+    <string name="hotspot_restart_title_faster">5 GHz’e geçilsin mi?</string>
     <string name="hotspot_restart_faster_note">5 GHz desteği olmayan cihazlar yeni ağı görmez.</string>
-    <string name="hotspot_restart_faster_failed_toast">5 GHz\'e geçilemedi, 2,4 GHz üzerinde yeniden başlatıldı</string>
+    <string name="hotspot_restart_faster_failed_toast">5 GHz’e geçilemedi, 2,4 GHz üzerinde yeniden başlatıldı</string>
     <string name="hotspot_network">Ağ</string>
     <string name="hotspot_password">Şifre</string>
     <string name="hotspot_security">Güvenlik</string>
@@ -172,8 +172,8 @@
     <string name="dam_browser_search_close">Aramayı kapat</string>
     <string name="dam_browser_search_noresults_label">Sonuç yok</string>
     <string name="dam_browser_search_noresults_msg">Aramanızla eşleşen dosya veya klasör yok</string>
-    <string name="dam_browser_file_gone">Bu dosya artık mevcut değil. Listeyi güncellemek için Yenile\'ye dokunun.</string>
-    <string name="dam_browser_folder_gone">Bu klasör artık mevcut değil. Listeyi güncellemek için Yenile\'ye dokunun.</string>
+    <string name="dam_browser_file_gone">Bu dosya artık mevcut değil. Listeyi güncellemek için Yenile’ye dokunun.</string>
+    <string name="dam_browser_folder_gone">Bu klasör artık mevcut değil. Listeyi güncellemek için Yenile’ye dokunun.</string>
 
     <string name="settings_title">Ayarlar</string>
     <string name="settings_subheading_server">Sunucu</string>
@@ -207,8 +207,8 @@
     <string name="settings_client_dam_ineligiblebuild">Android 11+ GitHub sürümünü gerektirir</string>
     <string name="settings_client_dam_unsupported">Bu cihazda desteklenmiyor</string>
     <string name="settings_client_dam_subtitle_combined">%1$s — %2$s</string>
-    <string name="settings_client_fiu_list_title">URL\'deki Dosya Adı</string>
-    <string name="settings_client_fiu_list_subtitle">Dosya adını URL\'ye dahil et</string>
+    <string name="settings_client_fiu_list_title">URL’deki Dosya Adı</string>
+    <string name="settings_client_fiu_list_subtitle">Dosya adını URL’ye dahil et</string>
     <string name="settings_client_zip_list_title">Çoklu dosya ZIP sıkıştırması</string>
     <string name="settings_client_zip_note">Sonraki çoklu dosya seçimine uygulanır</string>
     <string name="settings_client_zip_none">Yok</string>

@@ -15,9 +15,9 @@
     <string name="page_info_insufficientstorage_label">Error</string>
     <string name="page_info_insufficientstorage_msg">Insufficient storage</string>
     <string name="page_info_incomplete_label">Incomplete file</string>
-    <string name="page_info_incomplete_msg">This file couldn\'t be read completely. Try again</string>
-    <string name="info_import_failed_sharing">Couldn\'t import the file. The current share is still running</string>
-    <string name="info_share_no_access">The sending app didn\'t give access to all of its files</string>
+    <string name="page_info_incomplete_msg">This file couldn’t be read completely. Try again</string>
+    <string name="info_import_failed_sharing">Couldn’t import the file. The current share is still running</string>
+    <string name="info_share_no_access">The sending app didn’t give access to all of its files</string>
     <string name="page_info_portinuse_label">Error</string>
     <string name="page_info_portinuse_msg">Server tried to start with an already bound port</string>
     <string name="page_info_idlestopped_label">Sharing stopped</string>
@@ -27,7 +27,7 @@
     </plurals>
     <string name="info_idle_stopped">Sharing stopped: nothing was downloaded for a while</string>
     <string name="info_no_file_picker">No file picker found. Share files to QRServ from another app instead</string>
-    <string name="info_no_settings">Settings can\'t be opened on this device</string>
+    <string name="info_no_settings">Settings can’t be opened on this device</string>
     <string name="page_info_unhandlederror_label">Error</string>
     <string name="page_info_unhandlederror_msg">An unexpected error occurred</string>
     <string name="page_info_unhandlederror_hint">Press and hold to share details</string>
@@ -43,9 +43,9 @@
     <string name="page_imported_iface_group_tethering">Tethering</string>
     <string name="page_imported_iface_group_linklocal">Link-local</string>
     <string name="page_imported_iface_group_loopback">Loopback</string>
-    <string name="page_imported_iface_switch_downloading">Can\'t change the IP address while a download is in progress</string>
+    <string name="page_imported_iface_switch_downloading">Can’t change the IP address while a download is in progress</string>
     <string name="page_imported_size_downloads">%1$s · %2$s</string>
-    <string name="page_imported_iface_switch_failed">Couldn\'t switch to that IP address</string>
+    <string name="page_imported_iface_switch_failed">Couldn’t switch to that IP address</string>
     <string name="page_imported_iface_address_changed">IP address changed, so the QR code was updated</string>
     <string name="page_imported_iface_address_gone">That IP address is no longer available</string>
     <string name="page_imported_port_changed">Port %1$s was in use, so the port changed to %2$s</string>
@@ -63,7 +63,7 @@
     <string name="info_exception_portinuse">Error binding port</string>
     <string name="info_exception_linkopenfailed">No app available to open HTTPS links</string>
     <string name="info_pending_fileprocessing">Currently processing file selection…</string>
-    <string name="info_pending_fileprocessing_shutdown">Can\'t stop server while processing file selection.</string>
+    <string name="info_pending_fileprocessing_shutdown">Can’t stop server while processing file selection.</string>
     <string name="info_pending_servershutdown">Server shutdown pending…</string>
 
     <string name="server_info_download_started">Download started: %1$s</string>
@@ -99,11 +99,11 @@
     <string name="hotspot_unavailable_android">Requires Android 13 or later</string>
     <string name="hotspot_unavailable_nowifi">This device has no Wi-Fi</string>
     <string name="hotspot_unavailable_blocked">Hotspots are blocked on this device</string>
-    <string name="hotspot_failed_label">Couldn\'t start the private hotspot</string>
+    <string name="hotspot_failed_label">Couldn’t start the private hotspot</string>
     <string name="hotspot_failed_incompatible">Turn off other hotspots, then try again</string>
     <string name="hotspot_failed_nochannel">No free Wi-Fi channel right now</string>
     <string name="hotspot_failed_noaddress">Hotspot address not found. Close other apps using a hotspot and try again</string>
-    <string name="hotspot_failed_generic">Couldn\'t start the private hotspot</string>
+    <string name="hotspot_failed_generic">Couldn’t start the private hotspot</string>
     <string name="hotspot_try_again">Try again</string>
     <string name="hotspot_lost_stopped">Hotspot was turned off, so sharing stopped</string>
     <string name="hotspot_lost_wificontrol">Wi-Fi control was turned off, so sharing stopped</string>
@@ -116,11 +116,11 @@
     <string name="permission_dialog_continue">Continue</string>
     <string name="hotspot_dialog_settings">Open settings</string>
     <string name="notification_dialog_title">Allow notifications?</string>
-    <string name="notification_dialog_body">QRServ shows a notification while it\'s importing or sharing, with progress and active downloads, and tells you if sharing stops while you\'re away. If you decline, you can turn it on later in Settings.</string>
+    <string name="notification_dialog_body">QRServ shows a notification while it’s importing or sharing, with progress and active downloads, and tells you if sharing stops while you’re away. If you decline, you can turn it on later in Settings.</string>
     <string name="hotspot_screen_title">Private hotspot</string>
     <string name="hotspot_scan_hint">Scan to join this network</string>
     <string name="hotspot_forget_older_hint">Forget older %1$s networks first</string>
-    <string name="hotspot_compatible_link">Device can\'t find the network?</string>
+    <string name="hotspot_compatible_link">Device can’t find the network?</string>
     <string name="hotspot_faster_link">Switch to faster 5 GHz</string>
     <string name="hotspot_restart_title">Restart on 2.4 GHz?</string>
     <string name="hotspot_restart_downloading">A download is in progress. Restarting stops it, and devices will need to join the new network.</string>
@@ -128,11 +128,11 @@
     <string name="hotspot_restart_fallback">Any device already on this network will be disconnected and need to join the new one.</string>
     <string name="hotspot_restart_confirm">Restart</string>
     <string name="hotspot_restart_title_sameband">Restart the hotspot?</string>
-    <string name="hotspot_restart_sameband_note">This Android version can\'t switch bands, so it will restart on the same band with a new name and password.</string>
-    <string name="hotspot_restart_sameband_toast">Couldn\'t switch to 2.4 GHz, so it restarted on %1$s</string>
+    <string name="hotspot_restart_sameband_note">This Android version can’t switch bands, so it will restart on the same band with a new name and password.</string>
+    <string name="hotspot_restart_sameband_toast">Couldn’t switch to 2.4 GHz, so it restarted on %1$s</string>
     <string name="hotspot_restart_title_faster">Switch to 5 GHz?</string>
-    <string name="hotspot_restart_faster_note">Devices without 5 GHz won\'t see the new network.</string>
-    <string name="hotspot_restart_faster_failed_toast">Couldn\'t switch to 5 GHz, so it restarted on 2.4 GHz</string>
+    <string name="hotspot_restart_faster_note">Devices without 5 GHz won’t see the new network.</string>
+    <string name="hotspot_restart_faster_failed_toast">Couldn’t switch to 5 GHz, so it restarted on 2.4 GHz</string>
     <string name="hotspot_network">Network</string>
     <string name="hotspot_password">Password</string>
     <string name="hotspot_security">Security</string>
@@ -200,7 +200,7 @@
     <string name="settings_hotspot_band_list_title">Preferred band</string>
     <string name="settings_hotspot_band_needsandroid">Requires Android 16+</string>
     <string name="settings_hotspot_band_dual_description">Fast, and older devices can still join</string>
-    <string name="settings_hotspot_band_5ghz_description">Fastest, but older devices can\'t see it</string>
+    <string name="settings_hotspot_band_5ghz_description">Fastest, but older devices can’t see it</string>
     <string name="settings_hotspot_band_2ghz_description">Slower, but every device can join</string>
     <string name="settings_subheading_client">Client</string>
     <string name="settings_client_dam_list_title">Direct Access Mode</string>
@@ -229,14 +229,14 @@
     <string name="settings_update_check_title">Check for updates</string>
     <string name="settings_update_dialog_title">Updates</string>
     <string name="settings_update_available">Version %1$s is available</string>
-    <string name="settings_update_latest">You\'re on the latest version</string>
+    <string name="settings_update_latest">You’re on the latest version</string>
     <string name="settings_update_newer">This version is newer than the latest release (%1$s)</string>
-    <string name="settings_update_failed">Couldn\'t check for updates</string>
+    <string name="settings_update_failed">Couldn’t check for updates</string>
     <string name="settings_update_failed_http">The server responded with HTTP %1$s</string>
-    <string name="settings_update_failed_invalid">The response wasn\'t valid</string>
+    <string name="settings_update_failed_invalid">The response wasn’t valid</string>
     <string name="settings_update_failed_timeout">The request timed out</string>
-    <string name="settings_update_failed_certificate">The server\'s certificate isn\'t valid</string>
-    <string name="settings_update_failed_noconnection">Couldn\'t connect to the server</string>
+    <string name="settings_update_failed_certificate">The server’s certificate isn’t valid</string>
+    <string name="settings_update_failed_noconnection">Couldn’t connect to the server</string>
     <string name="settings_update_view_release">View release</string>
     <string name="settings_update_open_releases">View releases</string>
 </resources>
