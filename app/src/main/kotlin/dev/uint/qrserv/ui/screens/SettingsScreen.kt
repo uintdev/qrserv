@@ -45,7 +45,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,6 +73,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.uint.qrserv.BuildConfig
 import dev.uint.qrserv.R
 import dev.uint.qrserv.data.IdleStopOptions
@@ -107,14 +107,14 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showPortDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showBandDialog by remember { mutableStateOf(false) }
     var showIdleDialog by remember { mutableStateOf(false) }
     var showZipDialog by remember { mutableStateOf(false) }
     var showRestoreConfirm by remember { mutableStateOf(false) }
-    val updateCheck by viewModel.updateCheck.collectAsState()
+    val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // The GitHub version only, told apart from the Play version the same way About does.
     val canCheckForUpdates = remember { ManifestUtils.hasManageExternalStorageInManifest(context) }

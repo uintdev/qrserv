@@ -20,15 +20,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.content.IntentCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withResumed
 import dev.uint.qrserv.data.HotspotDialog
@@ -146,7 +147,7 @@ class MainActivity : ComponentActivity() {
         if (!relaunched) handleShortcutIntent(intent)
 
         setContent {
-            val uiState by viewModel.uiState.collectAsState()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             // Not isSystemInDarkTheme() for the SYSTEM case -- that reads LocalConfiguration, which
             // attachBaseContext's override permanently forced one way if the stored preference was
             // DARK/LIGHT at launch. systemInDarkTheme follows the real device setting instead (see
@@ -337,23 +338,9 @@ class MainActivity : ComponentActivity() {
         if (intent == null) return false
         val uris: List<Uri> = readExtras(intent) {
             when (action) {
-                Intent.ACTION_SEND -> {
-                    val single = if (Build.VERSION.SDK_INT >= 33) {
-                        getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        getParcelableExtra(Intent.EXTRA_STREAM)
-                    }
-                    listOfNotNull(single)
-                }
-                Intent.ACTION_SEND_MULTIPLE -> {
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        getParcelableArrayListExtra(Intent.EXTRA_STREAM)
-                    } ?: emptyList()
-                }
+                Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java))
+                Intent.ACTION_SEND_MULTIPLE ->
+                    IntentCompat.getParcelableArrayListExtra(this, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
                 else -> emptyList()
             }.filterIsInstance<Uri>().filter(::isAcceptableShareUri)
         } ?: return false

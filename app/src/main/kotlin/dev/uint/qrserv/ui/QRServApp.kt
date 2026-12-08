@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -37,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.uint.qrserv.ui.components.ProvideAppHaptics
 import dev.uint.qrserv.ui.screens.AboutDialog
 import dev.uint.qrserv.ui.screens.DamBrowserScreen
@@ -96,7 +96,7 @@ fun QRServApp(
     var showAbout by rememberSaveable { mutableStateOf(false) }
 
     val context by rememberUpdatedState(LocalContext.current)
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // A second animateTo would cancel the first, and the screen change after it.
     var isPlayingBackTransition by remember { mutableStateOf(false) }
 

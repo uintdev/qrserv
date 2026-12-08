@@ -102,7 +102,6 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -149,6 +148,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.uint.qrserv.BuildConfig
 import dev.uint.qrserv.R
 import dev.uint.qrserv.data.AddressGroup
@@ -210,7 +210,7 @@ fun MainScreen(
     onOpenHotspot: () -> Unit,
     onHotspotScreenDue: () -> Unit,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val debugBuildToastMessage = stringResource(R.string.debug_build_toast)
     // The import can finish before the bar's fill animation; progressBarPending and lastProgress
@@ -700,7 +700,7 @@ private fun ShareDetailsList(
     val hotspot = uiState.hotspot
     val suggestedIp = uiState.suggestedIp?.takeIf { hotspot == null }
     val count = 2 + (if (suggestedIp != null) 1 else 0) + (if (uiState.vpnLockdown) 1 else 0)
-    val downloadsByPath by viewModel.downloadsByPath.collectAsState()
+    val downloadsByPath by viewModel.downloadsByPath.collectAsStateWithLifecycle()
     val downloads = downloadsByPath[uiState.fileInfo.path] ?: NoDownloads
     var index = 0
     Column(

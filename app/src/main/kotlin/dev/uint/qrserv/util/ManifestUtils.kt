@@ -20,5 +20,5 @@ object ManifestUtils {
      * MANAGE_EXTERNAL_STORAGE, so the manifest doesn't matter there.
      */
     fun isDirectAccessModeEligible(context: Context): Boolean =
-        Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q || hasManageExternalStorageInManifest(context)
+        Build.VERSION.SDK_INT <= 29 || hasManageExternalStorageInManifest(context)
 }

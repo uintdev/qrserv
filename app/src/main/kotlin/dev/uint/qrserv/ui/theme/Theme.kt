@@ -228,7 +228,7 @@ private class ShownColors {
 
 private fun appColorScheme(context: Context, dark: Boolean, dynamicColor: Boolean): ColorScheme {
     val base = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        dynamicColor && Build.VERSION.SDK_INT >= 31 -> {
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         dark -> DarkColors
