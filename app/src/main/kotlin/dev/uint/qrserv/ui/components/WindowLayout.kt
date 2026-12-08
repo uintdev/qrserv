@@ -34,7 +34,7 @@ fun rememberIsWideScreen(): Boolean {
             }
             .collect { value = it }
     }
-    // Side by side only where height is scarce: landscape at medium width and up.
+    // Side by side only where height is scarce: landscape at medium width and up, or a short landscape window.
     val windowSizeClass = remember(containerDpSize) {
         WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(
             widthDp = containerDpSize.width.value,
@@ -42,7 +42,9 @@ fun rememberIsWideScreen(): Boolean {
         )
     }
     val landscape = containerDpSize.width > containerDpSize.height
-    return (landscape && windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)) || isTabletopPosture
+    val wideEnough = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val short = !windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+    return (landscape && (wideEnough || short)) || isTabletopPosture
 }
 
 /** Large windows get a larger QR code, still shrunk by [QrDetailsLayout] when space runs short. */

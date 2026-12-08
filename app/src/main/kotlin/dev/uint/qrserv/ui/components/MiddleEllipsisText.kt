@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import java.text.BreakIterator
 
@@ -103,6 +104,24 @@ fun middleEllipsisFilename(name: String, maxWidthPx: Int, widthOf: (String) -> I
     return middleEllipsis(base, availableForBase, widthOf) + extension
 }
 
+/** A zero-width space: where [MiddleEllipsisText] may break a line it wraps. */
+const val WrapHint = "\u200B"
+
+/** Fills each line with as many [parts] as [fits], or null if that takes more than [maxLines]. */
+internal fun packLines(parts: List<String>, maxLines: Int, fits: (String) -> Boolean): List<String>? {
+    val lines = mutableListOf<String>()
+    for (part in parts) {
+        val joined = lines.lastOrNull()?.plus(part)
+        when {
+            joined != null && fits(joined) -> lines[lines.lastIndex] = joined
+            fits(part) -> lines += part
+            else -> return null
+        }
+        if (lines.size > maxLines) return null
+    }
+    return lines
+}
+
 /** Correction rounds allowed before the text is shown regardless, so it can never stay hidden. */
 private const val MaxOverflowCorrections = 6
 
@@ -112,12 +131,44 @@ fun MiddleEllipsisText(
     modifier: Modifier = Modifier,
     fontSize: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign = TextAlign.Center,
+    wrapLines: Int = 1,
+    keepExtension: Boolean = true,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val style = LocalTextStyle.current.merge(TextStyle(fontSize = fontSize))
 
     // From onSizeChanged: incoming constraints don't match the real width inside some parents.
     var maxWidthPx by remember { mutableIntStateOf(0) }
+
+    val wrapped = remember(text, maxWidthPx, style, textMeasurer, wrapLines) {
+        fun lineWidth(line: String) = textMeasurer.measure(AnnotatedString(line), style = style, maxLines = 1, softWrap = false).size.width
+        when {
+            wrapLines <= 1 || maxWidthPx <= 0 || lineWidth(text) <= maxWidthPx -> null
+            WrapHint in text -> packLines(text.split(WrapHint), wrapLines) { lineWidth(it) <= maxWidthPx }?.joinToString("\n")
+            else -> text.takeUnless {
+                textMeasurer.measure(
+                    AnnotatedString(text),
+                    style = style,
+                    maxLines = wrapLines,
+                    constraints = Constraints(maxWidth = maxWidthPx),
+                ).hasVisualOverflow
+            }
+        }
+    }
+    if (wrapped != null) {
+        Text(
+            text = wrapped,
+            style = style,
+            maxLines = wrapLines,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = textAlign,
+            modifier = modifier
+                .fillMaxWidth()
+                .onSizeChanged { maxWidthPx = it.width }
+                .clearAndSetSemantics { this.text = AnnotatedString(text.replace(WrapHint, "")) },
+        )
+        return
+    }
     // TextMeasurer doesn't always agree with the real layout, so overflow shrinks the budget.
     var overflowCorrectionPx by remember(text, maxWidthPx, textMeasurer) { mutableIntStateOf(0) }
     var corrections by remember(text, maxWidthPx, textMeasurer) { mutableIntStateOf(0) }
@@ -125,15 +176,18 @@ fun MiddleEllipsisText(
     // Hidden until the string settles, so it doesn't visibly re-truncate.
     var layoutFits by remember(text) { mutableStateOf(false) }
 
+    val plainText = text.replace(WrapHint, "")
+
     fun fitted(correctionPx: Int): String {
         val budget = maxWidthPx - correctionPx
-        if (budget <= 0) return text
-        return middleEllipsisFilename(text, budget) { candidate ->
+        if (budget <= 0) return plainText
+        val widthOf = { candidate: String ->
             textMeasurer.measure(AnnotatedString(candidate), style = style, maxLines = 1, softWrap = false).size.width
         }
+        return if (keepExtension) middleEllipsisFilename(plainText, budget, widthOf) else middleEllipsis(plainText, budget, widthOf)
     }
 
-    val displayText = remember(text, maxWidthPx, overflowCorrectionPx, style, textMeasurer) { fitted(overflowCorrectionPx) }
+    val displayText = remember(text, maxWidthPx, overflowCorrectionPx, style, textMeasurer, keepExtension) { fitted(overflowCorrectionPx) }
     Text(
         text = displayText,
         style = style,
@@ -170,6 +224,6 @@ fun MiddleEllipsisText(
             .fillMaxWidth()
             .graphicsLayer { alpha = if (maxWidthPx > 0 && (layoutFits || gaveUp)) 1f else 0f }
             .onSizeChanged { maxWidthPx = it.width }
-            .clearAndSetSemantics { this.text = AnnotatedString(text) },
+            .clearAndSetSemantics { this.text = AnnotatedString(text.replace(WrapHint, "")) },
     )
 }

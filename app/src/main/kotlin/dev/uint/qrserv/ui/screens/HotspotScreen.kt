@@ -266,7 +266,7 @@ private fun HotspotDetailsList(
                 },
                 trailingContent = { CopyButton(stringResource(R.string.hotspot_copy_network), networkCopyFeedback, copyNetwork) },
             ) {
-                MiddleEllipsisText(text = info.ssid, textAlign = TextAlign.Start)
+                MiddleEllipsisText(text = info.ssid, textAlign = TextAlign.Start, wrapLines = 2, keepExtension = false)
             }
             if (hasPassword) {
                 AppSegmentedListItem(

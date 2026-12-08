@@ -164,6 +164,7 @@ import dev.uint.qrserv.ui.components.SmallWavyProgressIndicator
 import dev.uint.qrserv.ui.components.StatusCard
 import dev.uint.qrserv.ui.components.StatusIcon
 import dev.uint.qrserv.ui.components.TonalIconButton
+import dev.uint.qrserv.ui.components.WrapHint
 import dev.uint.qrserv.ui.components.copyToClipboard
 import dev.uint.qrserv.ui.components.hotspotNote
 import dev.uint.qrserv.ui.components.qrCardShape
@@ -323,11 +324,12 @@ fun MainScreen(
             )
         },
     ) { padding ->
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
         ) {
+            val controlsBeside = isWideScreen && maxHeight < WideControlsColumnHeight
             val page = when {
                 progressCardShown -> MainPage.Progress
                 shownState.pageType == PageType.IMPORTED -> MainPage.Imported
@@ -415,13 +417,19 @@ fun MainScreen(
                                 }
                             }
                         }
-                        MainPage.Imported -> ImportedContent(slot.state, viewModel, isWideScreen, onOpenHotspot)
+                        MainPage.Imported -> ImportedContent(slot.state, viewModel, isWideScreen, controlsBeside, onOpenHotspot)
                         MainPage.UnhandledError -> UnhandledErrorContent(slot.state, viewModel, isWideScreen)
                         is MainPage.Message -> MessageForPageType(slot.state, viewModel)
                     }
                 }
             }
-            FabRow(uiState = shownState, viewModel = viewModel, isWideScreen = isWideScreen, modifier = Modifier.fillMaxSize())
+            FabRow(
+                uiState = shownState,
+                viewModel = viewModel,
+                isWideScreen = isWideScreen,
+                controlsBeside = controlsBeside,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
@@ -624,12 +632,18 @@ private val FabClearance = 96.dp
 /** Keeps the wide layout clear of the vertical floating toolbar along the trailing edge. */
 private val WideFabClearance = 96.dp
 
+private val WideBesideFabClearance = 172.dp
+
+/** The vertical toolbar with the import button below it, and the margin under them. */
+private val WideControlsColumnHeight = 268.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ImportedContent(
     uiState: AppUiState,
     viewModel: QRServViewModel,
     isWideScreen: Boolean,
+    controlsBeside: Boolean,
     onOpenHotspot: () -> Unit,
 ) {
     KeepScreenOn()
@@ -643,7 +657,7 @@ private fun ImportedContent(
     Box(modifier = Modifier.semantics { paneTitle = sharingTitle }) {
         QrDetailsLayout(
             isWideScreen = isWideScreen,
-            wideEndClearance = WideFabClearance,
+            wideEndClearance = if (controlsBeside) WideBesideFabClearance else WideFabClearance,
             bottomClearance = FabClearance,
             gap = 36.dp,
             qr = { size -> QrCodeCard(url, size) },
@@ -779,10 +793,10 @@ private fun HotspotNetworkItem(ssid: String, address: String, onClick: () -> Uni
         colors = colors,
         modifier = Modifier.semantics { onClick(label = description) { onClick(); true } },
         leadingContent = { Icon(Icons.Filled.WifiLock, contentDescription = null) },
-        supportingContent = { MiddleEllipsisText(text = address, textAlign = TextAlign.Start) },
+        supportingContent = { MiddleEllipsisText(text = wrappableHostWithPort(address), textAlign = TextAlign.Start, wrapLines = 2, keepExtension = false) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
     ) {
-        MiddleEllipsisText(text = ssid, textAlign = TextAlign.Start)
+        MiddleEllipsisText(text = ssid, textAlign = TextAlign.Start, wrapLines = 2, keepExtension = false)
     }
 }
 
@@ -813,6 +827,14 @@ private fun addressGroupIcon(group: AddressGroup?): ImageVector = when (group) {
 }
 
 private fun hostWithPort(ip: String, port: Int): String = if (':' in ip) "[$ip]:$port" else "$ip:$port"
+
+internal fun wrappableHostWithPort(hostWithPort: String): String {
+    val portColon = hostWithPort.lastIndexOf(':')
+    if (portColon <= 0) return hostWithPort
+    val host = hostWithPort.substring(0, portColon)
+    val separator = if (host.startsWith('[')) ':' else '.'
+    return host.replace("$separator", "$separator$WrapHint") + WrapHint + hostWithPort.substring(portColon)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -858,7 +880,7 @@ private fun AddressItem(uiState: AppUiState, viewModel: QRServViewModel, shapes:
             supportingContent = group?.let { { Text(stringResource(addressGroupLabel(it))) } },
             trailingContent = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
         ) {
-            MiddleEllipsisText(text = hostWithPort(uiState.selectedIp, uiState.port), textAlign = TextAlign.Start)
+            MiddleEllipsisText(text = wrappableHostWithPort(hostWithPort(uiState.selectedIp, uiState.port)), textAlign = TextAlign.Start, wrapLines = 2, keepExtension = false)
         }
         val anchorWidth = anchorBounds?.let { with(density) { it.width.toDp() } }
         DropdownMenuPopup(
@@ -943,7 +965,13 @@ private fun AddressItem(uiState: AppUiState, viewModel: QRServViewModel, shapes:
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FabRow(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen: Boolean, modifier: Modifier = Modifier) {
+private fun FabRow(
+    uiState: AppUiState,
+    viewModel: QRServViewModel,
+    isWideScreen: Boolean,
+    controlsBeside: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val url = remember(uiState.selectedIp, uiState.port, uiState.fiuEnabled, uiState.fileInfo) {
         shareUrl(uiState.selectedIp, uiState.port, uiState.fileInfo.name.takeIf { uiState.fiuEnabled })
@@ -1024,28 +1052,52 @@ private fun FabRow(uiState: AppUiState, viewModel: QRServViewModel, isWideScreen
 
     Box(modifier = modifier) {
         if (isWideScreen) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(ToolbarFabGap),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = FloatingToolbarDefaults.ScreenOffset, bottom = FloatingToolbarDefaults.ScreenOffset)
-                    .width(FloatingToolbarDefaults.ContainerSize),
-            ) {
-                AnimatedVisibility(
-                    visible = uiState.serverRunning,
-                    enter = fadeIn(motionScheme.fastEffectsSpec()) + expandVertically(motionScheme.fastSpatialSpec(), expandFrom = Alignment.Bottom),
-                    exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Bottom),
-                ) {
-                    VerticalFloatingToolbar(expanded = true, colors = colors) {
-                        stopButton()
-                        Spacer(Modifier.size(ToolbarItemGap))
-                        shareButton()
-                        Spacer(Modifier.size(ToolbarItemGap))
-                        copyButton()
-                    }
+            val verticalToolbar: @Composable () -> Unit = {
+                VerticalFloatingToolbar(expanded = true, colors = colors) {
+                    stopButton()
+                    Spacer(Modifier.size(ToolbarItemGap))
+                    shareButton()
+                    Spacer(Modifier.size(ToolbarItemGap))
+                    copyButton()
                 }
-                importFab()
+            }
+            if (controlsBeside) {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = FloatingToolbarDefaults.ScreenOffset, bottom = FloatingToolbarDefaults.ScreenOffset),
+                ) {
+                    AnimatedVisibility(
+                        visible = uiState.serverRunning,
+                        enter = fadeIn(motionScheme.fastEffectsSpec()) + expandHorizontally(motionScheme.fastSpatialSpec(), expandFrom = Alignment.End),
+                        exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkHorizontally(motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.End),
+                    ) {
+                        Row {
+                            verticalToolbar()
+                            Spacer(Modifier.size(ToolbarFabGap))
+                        }
+                    }
+                    importFab()
+                }
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(ToolbarFabGap),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = FloatingToolbarDefaults.ScreenOffset, bottom = FloatingToolbarDefaults.ScreenOffset)
+                        .width(FloatingToolbarDefaults.ContainerSize),
+                ) {
+                    AnimatedVisibility(
+                        visible = uiState.serverRunning,
+                        enter = fadeIn(motionScheme.fastEffectsSpec()) + expandVertically(motionScheme.fastSpatialSpec(), expandFrom = Alignment.Bottom),
+                        exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Bottom),
+                    ) {
+                        verticalToolbar()
+                    }
+                    importFab()
+                }
             }
         } else {
             Row(
