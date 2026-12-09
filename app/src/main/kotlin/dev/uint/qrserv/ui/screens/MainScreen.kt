@@ -1117,7 +1117,7 @@ private fun FabRow(
     }
     val shareButton = @Composable {
         ActionTooltip(shareLabel, tooltipPosition) {
-            IconButton(onClick = { shareText(context, url) }, shapes = IconButtonDefaults.shapes(), enabled = sharing) {
+            IconButton(onClick = { shareText(context, url, title = uiState.fileInfo.name.takeIf { uiState.fiuEnabled }) }, shapes = IconButtonDefaults.shapes(), enabled = sharing) {
                 Icon(Icons.Filled.Share, contentDescription = shareLabel)
             }
         }

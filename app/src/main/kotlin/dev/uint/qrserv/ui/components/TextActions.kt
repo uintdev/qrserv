@@ -17,10 +17,11 @@ fun openLink(context: Context, url: String) {
         .onFailure { Toast.makeText(context, R.string.info_exception_linkopenfailed, Toast.LENGTH_SHORT).show() }
 }
 
-fun shareText(context: Context, text: String) {
+fun shareText(context: Context, text: String, title: String? = null) {
     val shareIntent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
+        if (title != null) putExtra(Intent.EXTRA_TITLE, title)
     }
     context.startActivity(Intent.createChooser(shareIntent, null))
 }
