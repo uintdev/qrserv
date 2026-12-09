@@ -61,7 +61,6 @@ android {
         targetSdk = 37
         versionCode = 2079
         versionName = "4.4.0"
-        vectorDrawables { useSupportLibrary = true }
     }
 
     signingConfigs {
