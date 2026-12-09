@@ -238,6 +238,9 @@
     <string name="settings_drop_action_list_title">Trascina e rilascia</string>
     <string name="settings_keyboard_action_list_title">Scorciatoia da tastiera (Ctrl+O)</string>
     <string name="settings_quick_method_network">Rete attuale</string>
+    <string name="settings_tile_action_note">Usato quando non si condivide nulla. Durante una condivisione, il riquadro apre la condivisione attuale.</string>
+    <string name="settings_drop_action_note">Usato quando non si condivide nulla. Durante una condivisione, i file rilasciati sostituiscono il file condiviso sulla stessa rete.</string>
+    <string name="settings_keyboard_action_note">Usato quando non si condivide nulla. Durante una condivisione, i file scelti con Ctrl+O sostituiscono il file condiviso sulla stessa rete.</string>
     <string name="info_tile_already_added">QRServ è già nelle Impostazioni rapide</string>
     <string name="settings_general_defaults_list_title">Ripristina impostazioni predefinite</string>
     <string name="settings_general_defaults_success">Impostazioni predefinite ripristinate</string>

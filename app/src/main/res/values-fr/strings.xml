@@ -238,6 +238,9 @@
     <string name="settings_drop_action_list_title">Glisser-déposer</string>
     <string name="settings_keyboard_action_list_title">Raccourci clavier (Ctrl+O)</string>
     <string name="settings_quick_method_network">Réseau actuel</string>
+    <string name="settings_tile_action_note">Utilisé quand rien n’est partagé. Pendant un partage, le bloc ouvre le partage en cours.</string>
+    <string name="settings_drop_action_note">Utilisé quand rien n’est partagé. Pendant un partage, les fichiers déposés remplacent le fichier partagé sur le même réseau.</string>
+    <string name="settings_keyboard_action_note">Utilisé quand rien n’est partagé. Pendant un partage, les fichiers choisis avec Ctrl+O remplacent le fichier partagé sur le même réseau.</string>
     <string name="info_tile_already_added">QRServ est déjà dans les Réglages rapides</string>
     <string name="settings_general_defaults_list_title">Restaurer les paramètres par défaut</string>
     <string name="settings_general_defaults_success">Paramètres par défaut restaurés</string>

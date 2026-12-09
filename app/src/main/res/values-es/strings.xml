@@ -238,6 +238,9 @@
     <string name="settings_drop_action_list_title">Arrastrar y soltar</string>
     <string name="settings_keyboard_action_list_title">Atajo de teclado (Ctrl+O)</string>
     <string name="settings_quick_method_network">Red actual</string>
+    <string name="settings_tile_action_note">Se usa cuando no se comparte nada. Mientras se comparte, el icono abre lo que se comparte.</string>
+    <string name="settings_drop_action_note">Se usa cuando no se comparte nada. Mientras se comparte, los archivos soltados sustituyen al archivo compartido en la misma red.</string>
+    <string name="settings_keyboard_action_note">Se usa cuando no se comparte nada. Mientras se comparte, los archivos elegidos con Ctrl+O sustituyen al archivo compartido en la misma red.</string>
     <string name="info_tile_already_added">QRServ ya está en Ajustes rápidos</string>
     <string name="settings_general_defaults_list_title">Restaurar configuración predeterminada</string>
     <string name="settings_general_defaults_success">Restaurado configuración predeterminada</string>

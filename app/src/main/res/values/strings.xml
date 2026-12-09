@@ -232,6 +232,9 @@
     <string name="settings_drop_action_list_title">Drag and drop</string>
     <string name="settings_keyboard_action_list_title">Keyboard shortcut (Ctrl+O)</string>
     <string name="settings_quick_method_network">Current network</string>
+    <string name="settings_tile_action_note">Used when nothing is being shared. While sharing, the tile opens the current share.</string>
+    <string name="settings_drop_action_note">Used when nothing is being shared. While sharing, dropped files replace the shared file on the same network.</string>
+    <string name="settings_keyboard_action_note">Used when nothing is being shared. While sharing, files selected with Ctrl+O replace the shared file on the same network.</string>
     <string name="info_tile_already_added">QRServ is already in Quick Settings</string>
     <string name="settings_general_defaults_list_title">Restore default settings</string>
     <string name="settings_general_defaults_success">Default settings restored</string>

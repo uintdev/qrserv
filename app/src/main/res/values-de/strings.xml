@@ -231,6 +231,9 @@
     <string name="settings_drop_action_list_title">Ziehen und Ablegen</string>
     <string name="settings_keyboard_action_list_title">Tastenkürzel (Strg+O)</string>
     <string name="settings_quick_method_network">Aktuelles Netzwerk</string>
+    <string name="settings_tile_action_note">Gilt, wenn nichts geteilt wird. Während einer Freigabe öffnet die Kachel die aktuelle Freigabe.</string>
+    <string name="settings_drop_action_note">Gilt, wenn nichts geteilt wird. Während einer Freigabe ersetzen abgelegte Dateien die geteilte Datei im selben Netzwerk.</string>
+    <string name="settings_keyboard_action_note">Gilt, wenn nichts geteilt wird. Während einer Freigabe ersetzen mit Strg+O gewählte Dateien die geteilte Datei im selben Netzwerk.</string>
     <string name="info_tile_already_added">QRServ ist bereits in den Schnelleinstellungen</string>
     <string name="settings_general_defaults_list_title">Standardeinstellungen wiederherstellen</string>
     <string name="settings_general_defaults_success">Standardeinstellungen wiederhergestellt</string>

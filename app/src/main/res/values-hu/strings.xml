@@ -231,6 +231,9 @@
     <string name="settings_drop_action_list_title">Húzás és ejtés</string>
     <string name="settings_keyboard_action_list_title">Billentyűparancs (Ctrl+O)</string>
     <string name="settings_quick_method_network">Jelenlegi hálózat</string>
+    <string name="settings_tile_action_note">Akkor érvényes, ha nincs megosztás. Megosztás közben a csempe a jelenlegi megosztást nyitja meg.</string>
+    <string name="settings_drop_action_note">Akkor érvényes, ha nincs megosztás. Megosztás közben a behúzott fájlok ugyanazon a hálózaton lecserélik a megosztott fájlt.</string>
+    <string name="settings_keyboard_action_note">Akkor érvényes, ha nincs megosztás. Megosztás közben a Ctrl+O-val kiválasztott fájlok ugyanazon a hálózaton lecserélik a megosztott fájlt.</string>
     <string name="info_tile_already_added">A QRServ már a Gyorsbeállítások között van</string>
     <string name="settings_general_defaults_list_title">Alapértelmezett beállítások visszaállítása</string>
     <string name="settings_general_defaults_success">Alapértelmezett beállítások visszaállítva</string>

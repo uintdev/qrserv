@@ -231,6 +231,9 @@
     <string name="settings_drop_action_list_title">Sürükle ve bırak</string>
     <string name="settings_keyboard_action_list_title">Klavye kısayolu (Ctrl+O)</string>
     <string name="settings_quick_method_network">Geçerli ağ</string>
+    <string name="settings_tile_action_note">Hiçbir şey paylaşılmıyorken kullanılır. Paylaşım sırasında kutu geçerli paylaşımı açar.</string>
+    <string name="settings_drop_action_note">Hiçbir şey paylaşılmıyorken kullanılır. Paylaşım sırasında bırakılan dosyalar aynı ağda paylaşılan dosyanın yerini alır.</string>
+    <string name="settings_keyboard_action_note">Hiçbir şey paylaşılmıyorken kullanılır. Paylaşım sırasında Ctrl+O ile seçilen dosyalar aynı ağda paylaşılan dosyanın yerini alır.</string>
     <string name="info_tile_already_added">QRServ zaten Hızlı Ayarlar’da</string>
     <string name="settings_general_defaults_list_title">Varsayılan ayarları geri yükle</string>
     <string name="settings_general_defaults_success">Varsayılan ayarlar geri yüklendi</string>

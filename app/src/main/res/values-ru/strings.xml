@@ -245,6 +245,9 @@
     <string name="settings_drop_action_list_title">Перетаскивание</string>
     <string name="settings_keyboard_action_list_title">Сочетание клавиш (Ctrl+O)</string>
     <string name="settings_quick_method_network">Текущая сеть</string>
+    <string name="settings_tile_action_note">Используется, когда ничего не раздаётся. Во время раздачи плитка открывает текущую раздачу.</string>
+    <string name="settings_drop_action_note">Используется, когда ничего не раздаётся. Во время раздачи перетащенные файлы заменяют раздаваемый файл в той же сети.</string>
+    <string name="settings_keyboard_action_note">Используется, когда ничего не раздаётся. Во время раздачи файлы, выбранные через Ctrl+O, заменяют раздаваемый файл в той же сети.</string>
     <string name="info_tile_already_added">QRServ уже есть в быстрых настройках</string>
     <string name="settings_general_defaults_list_title">Восстановить настройки по умолчанию</string>
     <string name="settings_general_defaults_success">Настройки по умолчанию восстановлены</string>

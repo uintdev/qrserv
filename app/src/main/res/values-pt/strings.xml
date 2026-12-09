@@ -238,6 +238,9 @@
     <string name="settings_drop_action_list_title">Arrastar e largar</string>
     <string name="settings_keyboard_action_list_title">Atalho de teclado (Ctrl+O)</string>
     <string name="settings_quick_method_network">Rede atual</string>
+    <string name="settings_tile_action_note">Usado quando nada está a ser partilhado. Durante uma partilha, o mosaico abre a partilha atual.</string>
+    <string name="settings_drop_action_note">Usado quando nada está a ser partilhado. Durante uma partilha, os ficheiros largados substituem o ficheiro partilhado na mesma rede.</string>
+    <string name="settings_keyboard_action_note">Usado quando nada está a ser partilhado. Durante uma partilha, os ficheiros escolhidos com Ctrl+O substituem o ficheiro partilhado na mesma rede.</string>
     <string name="info_tile_already_added">O QRServ já está nas Definições rápidas</string>
     <string name="settings_general_defaults_list_title">Repor as predefinições</string>
     <string name="settings_general_defaults_success">Predefinições repostas</string>

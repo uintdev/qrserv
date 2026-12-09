@@ -242,6 +242,9 @@
     <string name="settings_drop_action_list_title">גרירה ושחרור</string>
     <string name="settings_keyboard_action_list_title">קיצור מקשים (Ctrl+O)</string>
     <string name="settings_quick_method_network">הרשת הנוכחית</string>
+    <string name="settings_tile_action_note">חל כשלא משותף דבר. בזמן שיתוף, האריח פותח את השיתוף הנוכחי.</string>
+    <string name="settings_drop_action_note">חל כשלא משותף דבר. בזמן שיתוף, קבצים שנגררו מחליפים את הקובץ המשותף באותה רשת.</string>
+    <string name="settings_keyboard_action_note">חל כשלא משותף דבר. בזמן שיתוף, קבצים שנבחרו עם Ctrl+O מחליפים את הקובץ המשותף באותה רשת.</string>
     <string name="info_tile_already_added">QRServ כבר נמצא בהגדרות המהירות</string>
     <string name="settings_general_defaults_list_title">שחזור הגדרות ברירת מחדל</string>
     <string name="settings_general_defaults_success">הגדרות ברירת המחדל שוחזרו</string>

@@ -231,6 +231,9 @@
     <string name="settings_drop_action_list_title">کشیدن و رها کردن</string>
     <string name="settings_keyboard_action_list_title">میان‌بر صفحه‌کلید (Ctrl+O)</string>
     <string name="settings_quick_method_network">شبکهٔ فعلی</string>
+    <string name="settings_tile_action_note">وقتی چیزی هم‌رسانی نمی‌شود به کار می‌رود. هنگام هم‌رسانی، کاشی هم‌رسانی فعلی را باز می‌کند.</string>
+    <string name="settings_drop_action_note">وقتی چیزی هم‌رسانی نمی‌شود به کار می‌رود. هنگام هم‌رسانی، پرونده‌های رهاشده جایگزین پروندهٔ هم‌رسانی‌شده در همان شبکه می‌شوند.</string>
+    <string name="settings_keyboard_action_note">وقتی چیزی هم‌رسانی نمی‌شود به کار می‌رود. هنگام هم‌رسانی، پرونده‌هایی که با Ctrl+O انتخاب می‌شوند جایگزین پروندهٔ هم‌رسانی‌شده در همان شبکه می‌شوند.</string>
     <string name="info_tile_already_added">QRServ از قبل در تنظیمات سریع است</string>
     <string name="settings_general_defaults_list_title">بازگردانی به تنظیمات پیش‌فرض</string>
     <string name="settings_general_defaults_success">تنظیمات پیش‌فرض بازیابی شد</string>

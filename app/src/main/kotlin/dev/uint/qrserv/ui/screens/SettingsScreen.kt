@@ -446,6 +446,7 @@ fun SettingsScreen(
             label = { stringResource(quickShareMethodLabelRes(it)) },
             onDismiss = { methodDialogEntry = null },
             onSelect = { method -> viewModel.setQuickShareMethod(entry, method) },
+            note = stringResource(entry.noteRes),
         )
     }
 
@@ -748,6 +749,13 @@ private val QuickShareEntry.titleRes: Int
         QuickShareEntry.TILE -> R.string.settings_tile_action_list_title
         QuickShareEntry.DROP -> R.string.settings_drop_action_list_title
         QuickShareEntry.KEYBOARD -> R.string.settings_keyboard_action_list_title
+    }
+
+private val QuickShareEntry.noteRes: Int
+    get() = when (this) {
+        QuickShareEntry.TILE -> R.string.settings_tile_action_note
+        QuickShareEntry.DROP -> R.string.settings_drop_action_note
+        QuickShareEntry.KEYBOARD -> R.string.settings_keyboard_action_note
     }
 
 private fun zipCompressionLabelRes(compression: ZipCompression): Int = when (compression) {
