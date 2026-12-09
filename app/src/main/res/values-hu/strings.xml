@@ -76,6 +76,7 @@
     <string name="notification_preparing_title">Megosztás előkészítése…</string>
     <string name="notification_public_title">Fájl megosztása</string>
     <string name="notification_action_stop">Leállítás</string>
+    <string name="notification_qr_description">A letöltési hivatkozás QR-kódja</string>
     <string name="notification_starting_hotspot">Privát hotspot indítása…</string>
     <string name="notification_hotspot_detail">Privát hotspot · %1$s</string>
     <plurals name="notification_downloads_active">

@@ -76,6 +76,7 @@
     <string name="notification_preparing_title">Teilen wird vorbereitet…</string>
     <string name="notification_public_title">Eine Datei wird geteilt</string>
     <string name="notification_action_stop">Beenden</string>
+    <string name="notification_qr_description">QR-Code des Download-Links</string>
     <string name="notification_starting_hotspot">Privater Hotspot wird gestartet…</string>
     <string name="notification_hotspot_detail">Privater Hotspot · %1$s</string>
     <plurals name="notification_downloads_active">

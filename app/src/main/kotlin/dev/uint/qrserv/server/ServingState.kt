@@ -18,7 +18,13 @@ sealed interface ServingNotice {
 
     data object StartingHotspot : ServingNotice
 
-    data class Sharing(val fileName: String, val filePath: String, val address: String, val hotspotSsid: String? = null) : ServingNotice
+    data class Sharing(
+        val fileName: String,
+        val filePath: String,
+        val address: String,
+        val url: String,
+        val hotspotSsid: String? = null,
+    ) : ServingNotice
 }
 
 object ServingState {

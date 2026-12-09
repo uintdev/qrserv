@@ -76,6 +76,7 @@
     <string name="notification_preparing_title">Paylaşıma hazırlanıyor…</string>
     <string name="notification_public_title">Bir dosya paylaşılıyor</string>
     <string name="notification_action_stop">Durdur</string>
+    <string name="notification_qr_description">İndirme bağlantısının QR kodu</string>
     <string name="notification_starting_hotspot">Özel erişim noktası başlatılıyor…</string>
     <string name="notification_hotspot_detail">Özel erişim noktası · %1$s</string>
     <plurals name="notification_downloads_active">

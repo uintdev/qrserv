@@ -76,6 +76,7 @@
     <string name="notification_preparing_title">آماده‌سازی برای هم‌رسانی…</string>
     <string name="notification_public_title">در حال هم‌رسانی یک پرونده</string>
     <string name="notification_action_stop">توقف</string>
+    <string name="notification_qr_description">کد QR پیوند بارگیری</string>
     <string name="notification_starting_hotspot">در حال راه‌اندازی نقطه اتصال خصوصی…</string>
     <string name="notification_hotspot_detail">نقطه اتصال خصوصی · %1$s</string>
     <plurals name="notification_downloads_active">

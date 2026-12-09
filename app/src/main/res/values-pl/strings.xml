@@ -80,6 +80,7 @@
     <string name="notification_preparing_title">Przygotowywanie do udostępnienia…</string>
     <string name="notification_public_title">Udostępnianie pliku</string>
     <string name="notification_action_stop">Zatrzymaj</string>
+    <string name="notification_qr_description">Kod QR linku do pobrania</string>
     <string name="notification_starting_hotspot">Uruchamianie prywatnego hotspotu…</string>
     <string name="notification_hotspot_detail">Prywatny hotspot · %1$s</string>
     <plurals name="notification_downloads_active">

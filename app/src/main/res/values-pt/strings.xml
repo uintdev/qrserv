@@ -78,6 +78,7 @@
     <string name="notification_preparing_title">A preparar a partilha…</string>
     <string name="notification_public_title">A partilhar um ficheiro</string>
     <string name="notification_action_stop">Parar</string>
+    <string name="notification_qr_description">Código QR da ligação de transferência</string>
     <string name="notification_starting_hotspot">A iniciar a zona Wi-Fi privada…</string>
     <string name="notification_hotspot_detail">Zona Wi-Fi privada · %1$s</string>
     <plurals name="notification_downloads_active">

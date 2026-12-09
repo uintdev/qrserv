@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -18,10 +19,12 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import dev.uint.qrserv.MainActivity
 import dev.uint.qrserv.R
+import dev.uint.qrserv.ui.components.copyToClipboard
 import dev.uint.qrserv.util.canPostNotifications
 import dev.uint.qrserv.util.downloadStatus
 import dev.uint.qrserv.util.fileCountLabel
 import dev.uint.qrserv.util.notifyIfAllowed
+import dev.uint.qrserv.util.paddedQrBitmap
 import dev.uint.qrserv.util.percentFormat
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -48,6 +51,7 @@ class ServingService : Service() {
     private var lastStartId = 0
     private var stopJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private var qr: Pair<String, Bitmap>? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -60,6 +64,11 @@ class ServingService : Service() {
         }
         if (intent?.action == ACTION_CANCEL_IMPORT) {
             ServingState.requestCancelImport()
+            return START_NOT_STICKY
+        }
+        if (intent?.action == ACTION_COPY_LINK) {
+            (ServingState.notice.value as? ServingNotice.Sharing)?.let { copyToClipboard(this, it.url, label = "URL") }
+            if (!observing) stopSelf(startId)
             return START_NOT_STICKY
         }
 
@@ -164,6 +173,9 @@ class ServingService : Service() {
         }
     }
 
+    private fun qrFor(url: String): Bitmap =
+        qr?.takeIf { it.first == url }?.second ?: paddedQrBitmap(url, QR_SIZE_PX, widthRatio = 2).also { qr = url to it }
+
     private fun buildNotification(notice: ServingNotice?, downloads: ServingState.Downloads): Notification {
         val channelId = ensureChannel(this)
         val openApp = PendingIntent.getActivity(
@@ -201,6 +213,12 @@ class ServingService : Service() {
             Intent(this, ServingService::class.java).setAction(ACTION_CANCEL_IMPORT),
             PendingIntent.FLAG_IMMUTABLE,
         )
+        val copyLink = PendingIntent.getService(
+            this,
+            3,
+            Intent(this, ServingService::class.java).setAction(ACTION_COPY_LINK),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
         when (notice) {
             is ServingNotice.Sharing -> {
                 builder
@@ -209,7 +227,13 @@ class ServingService : Service() {
                         notice.hotspotSsid?.let { getString(R.string.notification_hotspot_detail, it) }
                             ?: notice.address,
                     )
+                    .setStyle(
+                        NotificationCompat.BigPictureStyle().bigPicture(qrFor(notice.url)).also {
+                            if (Build.VERSION.SDK_INT >= 31) it.setContentDescription(getString(R.string.notification_qr_description))
+                        },
+                    )
                     .addAction(0, getString(R.string.notification_action_stop), stop)
+                    .addAction(0, getString(R.string.page_imported_copy_link_label), copyLink)
                 downloadStatus(resources, downloads)?.let(builder::setSubText)
             }
 
@@ -249,6 +273,8 @@ class ServingService : Service() {
         private const val PROBLEM_NOTIFICATION_ID = 3
         private const val ACTION_STOP = "dev.uint.qrserv.action.STOP_SHARING"
         private const val ACTION_CANCEL_IMPORT = "dev.uint.qrserv.action.CANCEL_IMPORT"
+        private const val ACTION_COPY_LINK = "dev.uint.qrserv.action.COPY_LINK"
+        private const val QR_SIZE_PX = 400
 
         // Safety net against a lost release.
         private val WAKE_LOCK_TIMEOUT = 1.hours

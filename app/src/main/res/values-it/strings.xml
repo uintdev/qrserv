@@ -78,6 +78,7 @@
     <string name="notification_preparing_title">Preparazione della condivisione…</string>
     <string name="notification_public_title">Condivisione di un file</string>
     <string name="notification_action_stop">Interrompi</string>
+    <string name="notification_qr_description">Codice QR del link di download</string>
     <string name="notification_starting_hotspot">Avvio dell’hotspot privato…</string>
     <string name="notification_hotspot_detail">Hotspot privato · %1$s</string>
     <plurals name="notification_downloads_active">

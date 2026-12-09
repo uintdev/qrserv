@@ -44,6 +44,7 @@ import dev.uint.qrserv.server.ServerController
 import dev.uint.qrserv.server.ServingNotice
 import dev.uint.qrserv.server.ServingService
 import dev.uint.qrserv.server.ServingState
+import dev.uint.qrserv.server.shareUrl
 import dev.uint.qrserv.util.AppShortcut
 import dev.uint.qrserv.util.SleepCountingDelay
 import dev.uint.qrserv.util.ManifestUtils
@@ -349,6 +350,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                 state.fileInfo.name,
                 state.fileInfo.path,
                 "${NetworkUtils.urlHost(state.selectedIp)}:${state.port}",
+                shareUrl(state.selectedIp, state.port, state.fileInfo.name.takeIf { state.fiuEnabled }),
                 state.hotspot?.ssid,
             )
         }
