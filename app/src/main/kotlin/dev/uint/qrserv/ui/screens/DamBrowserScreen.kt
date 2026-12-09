@@ -44,16 +44,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOff
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
@@ -125,6 +115,7 @@ import dev.uint.qrserv.ui.components.StatusCard
 import dev.uint.qrserv.ui.components.TonalIconButton
 import dev.uint.qrserv.ui.components.rememberAppHaptics
 import dev.uint.qrserv.ui.components.selectableMenuItemColors
+import dev.uint.qrserv.ui.icons.AppIcons
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
@@ -247,7 +238,7 @@ private fun DamSearchField(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.Filled.Search,
+            AppIcons.Search,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
@@ -285,7 +276,7 @@ private fun DamSearchField(
                     ) { state.clearText() },
             ) {
                 Icon(
-                    Icons.Filled.Close,
+                    AppIcons.Close,
                     contentDescription = stringResource(R.string.dam_browser_search_clear),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
@@ -318,7 +309,7 @@ private fun DamSearchToggle(expanded: Boolean, onToggle: () -> Unit, modifier: M
                         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                         label = "damSearchIcon",
                     ) { open ->
-                        Icon(if (open) Icons.Filled.Close else Icons.Filled.Search, contentDescription = label)
+                        Icon(if (open) AppIcons.Close else AppIcons.Search, contentDescription = label)
                     }
                 }
             },
@@ -493,7 +484,7 @@ private fun DamSortControlsRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                    Icon(AppIcons.ArrowDropDown, contentDescription = null)
                 }
                 DropdownMenuPopup(
                     expanded = fieldMenuExpanded,
@@ -520,9 +511,9 @@ private fun DamSortControlsRow(
             Box(modifier = Modifier.weight(1f))
             DamActionGroup(
                 listOf(
-                    DamAction(Icons.Filled.Refresh, stringResource(R.string.dam_browser_refresh), onRefresh),
+                    DamAction(AppIcons.Refresh, stringResource(R.string.dam_browser_refresh), onRefresh),
                     DamAction(
-                        if (sortOrder == DamSortOrder.ASCENDING) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward,
+                        if (sortOrder == DamSortOrder.ASCENDING) AppIcons.ArrowUpward else AppIcons.ArrowDownward,
                         stringResource(
                             if (sortOrder == DamSortOrder.ASCENDING) {
                                 R.string.dam_browser_sort_order_ascending
@@ -766,14 +757,14 @@ fun DamBrowserScreen(
                         shown.isEmpty() -> PullableCentered {
                             if (searchQuery.isNotBlank()) {
                                 StatusCard(
-                                    icon = Icons.Filled.SearchOff,
+                                    icon = AppIcons.SearchOff,
                                     label = stringResource(R.string.dam_browser_search_noresults_label),
                                     message = stringResource(R.string.dam_browser_search_noresults_msg),
                                     morphIn = false,
                                 )
                             } else {
                                 StatusCard(
-                                    icon = Icons.Filled.FolderOff,
+                                    icon = AppIcons.FolderOff,
                                     label = stringResource(R.string.dam_browser_empty_folder_label),
                                     message = stringResource(R.string.dam_browser_empty_folder_msg),
                                     morphIn = false,
@@ -815,7 +806,7 @@ fun DamBrowserScreen(
                                     },
                                     leadingContent = {
                                         Icon(
-                                            if (isDirectory) Icons.Filled.Folder else iconForFileName(entry.name),
+                                            if (isDirectory) AppIcons.Folder else iconForFileName(entry.name),
                                             contentDescription = null,
                                             tint = if (isDirectory) {
                                                 MaterialTheme.colorScheme.primary

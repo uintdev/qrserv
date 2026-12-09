@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.WifiLock
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -20,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import dev.uint.qrserv.R
 import dev.uint.qrserv.net.HotspotAvailability
 import dev.uint.qrserv.net.messageRes
+import dev.uint.qrserv.ui.icons.AppIcons
 
 @Composable
 fun hotspotNote(availability: HotspotAvailability): String? = when (val unavailable = availability.unavailable) {
@@ -30,7 +29,7 @@ fun hotspotNote(availability: HotspotAvailability): String? = when (val unavaila
 @Composable
 fun HotspotOption(availability: HotspotAvailability, starting: Boolean, onClick: () -> Unit) {
     HotspotButton(
-        icon = Icons.Filled.WifiLock,
+        icon = AppIcons.WifiLock,
         text = stringResource(R.string.hotspot_share_button),
         enabled = availability.unavailable == null,
         loading = starting,

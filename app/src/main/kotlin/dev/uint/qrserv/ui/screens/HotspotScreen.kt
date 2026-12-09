@@ -12,13 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.PortableWifiOff
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -77,6 +70,7 @@ import dev.uint.qrserv.ui.components.rememberAppHaptics
 import dev.uint.qrserv.ui.components.rememberCopyFeedback
 import dev.uint.qrserv.ui.components.rememberIsWideScreen
 import dev.uint.qrserv.ui.components.rememberMaxQrSize
+import dev.uint.qrserv.ui.icons.AppIcons
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
@@ -257,7 +251,7 @@ private fun HotspotDetailsList(
                 onClick = copyNetwork,
                 shapes = ListItemDefaults.segmentedShapes(index++, count),
                 colors = colors,
-                leadingContent = { Icon(Icons.Filled.Wifi, contentDescription = null) },
+                leadingContent = { Icon(AppIcons.Wifi, contentDescription = null) },
                 overlineContent = { Text(stringResource(R.string.hotspot_network)) },
                 supportingContent = if (compact) {
                     { Text(listOfNotNull(securityName, bandName).joinToString(" · ")) }
@@ -273,13 +267,13 @@ private fun HotspotDetailsList(
                     onClick = onTogglePassword,
                     shapes = ListItemDefaults.segmentedShapes(index++, count),
                     colors = colors,
-                    leadingContent = { Icon(Icons.Filled.Key, contentDescription = null) },
+                    leadingContent = { Icon(AppIcons.Key, contentDescription = null) },
                     overlineContent = { Text(stringResource(R.string.hotspot_password)) },
                     trailingContent = {
                         Row {
                             IconButton(onClick = onTogglePassword, shapes = IconButtonDefaults.shapes()) {
                                 Icon(
-                                    if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                    if (passwordVisible) AppIcons.VisibilityOff else AppIcons.Visibility,
                                     contentDescription = stringResource(
                                         if (passwordVisible) R.string.hotspot_password_hide else R.string.hotspot_password_show,
                                     ),
@@ -309,7 +303,7 @@ private fun HotspotDetailsList(
                     onClick = null,
                     shapes = ListItemDefaults.segmentedShapes(index++, count),
                     colors = colors,
-                    leadingContent = { Icon(Icons.Filled.Security, contentDescription = null) },
+                    leadingContent = { Icon(AppIcons.Security, contentDescription = null) },
                 ) {
                     Column {
                         InfoRow(stringResource(R.string.hotspot_security), securityName)
@@ -328,7 +322,7 @@ private fun HotspotDetailsList(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight, hasStartIcon = true),
         ) {
-            Icon(Icons.Filled.PortableWifiOff, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(AppIcons.PortableWifiOff, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.hotspot_stop), textAlign = TextAlign.Center)
         }

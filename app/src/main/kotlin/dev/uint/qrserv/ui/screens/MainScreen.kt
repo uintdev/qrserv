@@ -40,31 +40,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.HourglassEmpty
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lan
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.PortableWifiOff
-import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SignalWifiOff
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TimerOff
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.WifiLock
-import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -183,6 +158,7 @@ import dev.uint.qrserv.ui.components.rememberIsWideScreen
 import dev.uint.qrserv.ui.components.rememberMaxQrSize
 import dev.uint.qrserv.ui.components.selectableMenuItemColors
 import dev.uint.qrserv.ui.components.shareText
+import dev.uint.qrserv.ui.icons.AppIcons
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
 import dev.uint.qrserv.ui.theme.subtleContainerColor
 import dev.uint.qrserv.ui.theme.transparentTopAppBarColors
@@ -302,13 +278,13 @@ fun MainScreen(
                                 Toast.makeText(context, debugBuildToastMessage, Toast.LENGTH_LONG).show()
                             },
                         ) {
-                            Icon(Icons.Filled.BugReport, contentDescription = debugBuildToastMessage)
+                            Icon(AppIcons.BugReport, contentDescription = debugBuildToastMessage)
                         }
                         Spacer(Modifier.width(4.dp))
                     }
                     Box {
                         TonalIconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.menu_more_options))
+                            Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.menu_more_options))
                         }
                         DropdownMenuPopup(
                             expanded = menuExpanded,
@@ -319,13 +295,13 @@ fun MainScreen(
                                     onClick = { menuExpanded = false; onOpenAbout() },
                                     text = { Text(stringResource(R.string.about_title)) },
                                     shape = MenuDefaults.itemShape(0, 2).shape,
-                                    leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
+                                    leadingIcon = { Icon(AppIcons.Info, contentDescription = null) },
                                 )
                                 DropdownMenuItem(
                                     onClick = { menuExpanded = false; onOpenSettings() },
                                     text = { Text(stringResource(R.string.settings_title)) },
                                     shape = MenuDefaults.itemShape(1, 2).shape,
-                                    leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                                    leadingIcon = { Icon(AppIcons.Settings, contentDescription = null) },
                                 )
                             }
                         }
@@ -468,7 +444,7 @@ private fun MessageForPageType(uiState: AppUiState, viewModel: QRServViewModel) 
     }
     if (uiState.pageType == PageType.IDLE_STOPPED) {
         StatusCard(
-            icon = Icons.Filled.TimerOff,
+            icon = AppIcons.TimerOff,
             label = stringResource(R.string.page_info_idlestopped_label),
             message = pluralStringResource(R.plurals.page_info_idlestopped_msg, uiState.idleStoppedMinutes, uiState.idleStoppedMinutes),
             footer = { HotspotOption(uiState.hotspotAvailability, uiState.hotspotStarting, onClick = viewModel.hotspot::onHotspotClicked) },
@@ -476,16 +452,16 @@ private fun MessageForPageType(uiState: AppUiState, viewModel: QRServViewModel) 
         return
     }
     val (icon, labelRes, msgRes) = when (uiState.pageType) {
-        PageType.LANDING -> Triple(Icons.AutoMirrored.Filled.InsertDriveFile, R.string.page_landing_label, R.string.page_landing_msg)
-        PageType.NO_CONNECTION -> Triple(Icons.Filled.SignalWifiOff, R.string.page_info_noconnection_label, R.string.page_info_noconnection_msg)
-        PageType.INTERFACE_LOOKUP_ERROR -> Triple(Icons.Filled.Error, R.string.page_info_interfacelookuperror_label, R.string.page_info_interfacelookuperror_msg)
-        PageType.FILE_REMOVED -> Triple(Icons.Filled.Block, R.string.page_info_fileremoved_label, R.string.page_info_fileremoved_msg)
-        PageType.FILE_MODIFIED -> Triple(Icons.Filled.Edit, R.string.page_info_filemodified_label, R.string.page_info_filemodified_msg)
-        PageType.FILE_INCOMPLETE -> Triple(Icons.Filled.Error, R.string.page_info_incomplete_label, R.string.page_info_incomplete_msg)
-        PageType.INSUFFICIENT_STORAGE -> Triple(Icons.Filled.Storage, R.string.page_info_insufficientstorage_label, R.string.page_info_insufficientstorage_msg)
-        PageType.PORT_IN_USE -> Triple(Icons.Filled.Error, R.string.page_info_portinuse_label, R.string.page_info_portinuse_msg)
+        PageType.LANDING -> Triple(AppIcons.InsertDriveFile, R.string.page_landing_label, R.string.page_landing_msg)
+        PageType.NO_CONNECTION -> Triple(AppIcons.SignalWifiOff, R.string.page_info_noconnection_label, R.string.page_info_noconnection_msg)
+        PageType.INTERFACE_LOOKUP_ERROR -> Triple(AppIcons.Error, R.string.page_info_interfacelookuperror_label, R.string.page_info_interfacelookuperror_msg)
+        PageType.FILE_REMOVED -> Triple(AppIcons.Block, R.string.page_info_fileremoved_label, R.string.page_info_fileremoved_msg)
+        PageType.FILE_MODIFIED -> Triple(AppIcons.Edit, R.string.page_info_filemodified_label, R.string.page_info_filemodified_msg)
+        PageType.FILE_INCOMPLETE -> Triple(AppIcons.Error, R.string.page_info_incomplete_label, R.string.page_info_incomplete_msg)
+        PageType.INSUFFICIENT_STORAGE -> Triple(AppIcons.Storage, R.string.page_info_insufficientstorage_label, R.string.page_info_insufficientstorage_msg)
+        PageType.PORT_IN_USE -> Triple(AppIcons.Error, R.string.page_info_portinuse_label, R.string.page_info_portinuse_msg)
         PageType.IMPORTED, PageType.UNHANDLED_ERROR ->
-            Triple(Icons.Filled.Error, R.string.page_info_unhandlederror_label, R.string.page_info_unhandlederror_msg)
+            Triple(AppIcons.Error, R.string.page_info_unhandlederror_label, R.string.page_info_unhandlederror_msg)
     }
     StatusCard(
         icon = icon,
@@ -503,7 +479,7 @@ private fun MessageForPageType(uiState: AppUiState, viewModel: QRServViewModel) 
 private fun HotspotFailedContent(uiState: AppUiState, viewModel: QRServViewModel) {
     val reason = uiState.hotspotFailure ?: HotspotFailure.GENERIC
     StatusCard(
-        icon = Icons.Filled.PortableWifiOff,
+        icon = AppIcons.PortableWifiOff,
         label = stringResource(R.string.hotspot_failed_label),
         message = stringResource(hotspotFailureMessageRes(reason)),
         footer = if (reason == HotspotFailure.TETHERING_DISALLOWED) {
@@ -511,7 +487,7 @@ private fun HotspotFailedContent(uiState: AppUiState, viewModel: QRServViewModel
         } else {
             {
                 HotspotButton(
-                    icon = Icons.Filled.Refresh,
+                    icon = AppIcons.Refresh,
                     text = stringResource(R.string.hotspot_try_again),
                     enabled = uiState.hotspotAvailability.unavailable == null,
                     loading = uiState.hotspotStarting,
@@ -592,7 +568,7 @@ private val UnhandledErrorHintAllowance = 28.dp
 
 @Composable
 private fun UnhandledErrorHeader() {
-    StatusIcon(Icons.Filled.Error, contentDescription = stringResource(R.string.page_info_unhandlederror_label))
+    StatusIcon(AppIcons.Error, contentDescription = stringResource(R.string.page_info_unhandlederror_label))
     Spacer(Modifier.size(20.dp))
     Text(
         text = stringResource(R.string.page_info_unhandlederror_msg),
@@ -730,7 +706,7 @@ private fun ShareDetailsList(
                         leadingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 },
-                leadingContent = { Icon(Icons.Filled.SwapHoriz, contentDescription = null) },
+                leadingContent = { Icon(AppIcons.SwapHoriz, contentDescription = null) },
             ) {
                 Text(
                     stringResource(R.string.page_imported_iface_suggestion, suggestedIp),
@@ -752,7 +728,7 @@ private fun ShareDetailsList(
                         leadingContentColor = MaterialTheme.colorScheme.onErrorContainer,
                     )
                 },
-                leadingContent = { Icon(Icons.Filled.Warning, contentDescription = null) },
+                leadingContent = { Icon(AppIcons.Warning, contentDescription = null) },
             ) {
                 Text(stringResource(R.string.page_imported_vpn_lockdown), style = MaterialTheme.typography.bodyMedium)
             }
@@ -817,7 +793,7 @@ private fun FileItem(
                 ) { activity ->
                     when (activity) {
                         FileActivity.Sending -> SmallWavyProgressIndicator(24.dp)
-                        FileActivity.Waiting -> Icon(Icons.Filled.HourglassEmpty, contentDescription = null)
+                        FileActivity.Waiting -> Icon(AppIcons.HourglassEmpty, contentDescription = null)
                         FileActivity.Idle -> Icon(iconForFileName(name), contentDescription = null)
                     }
                 }
@@ -881,9 +857,9 @@ private fun HotspotNetworkItem(ssid: String, address: String, onClick: () -> Uni
         shapes = shapes,
         colors = colors,
         modifier = Modifier.semantics { onClick(label = description) { onClick(); true } },
-        leadingContent = { Icon(Icons.Filled.WifiLock, contentDescription = null) },
+        leadingContent = { Icon(AppIcons.WifiLock, contentDescription = null) },
         supportingContent = { MiddleEllipsisText(text = wrappableHostWithPort(address), textAlign = TextAlign.Start, wrapLines = 2, keepExtension = false) },
-        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        trailingContent = { Icon(AppIcons.KeyboardArrowRight, contentDescription = null) },
     ) {
         MiddleEllipsisText(text = ssid, textAlign = TextAlign.Start, wrapLines = 2, keepExtension = false)
     }
@@ -909,10 +885,10 @@ private fun addressGroupLabel(group: AddressGroup): Int = when (group) {
 }
 
 private fun addressGroupIcon(group: AddressGroup?): ImageVector = when (group) {
-    AddressGroup.HOSTED -> Icons.Filled.WifiTethering
-    AddressGroup.LINK_LOCAL -> Icons.Filled.Link
-    AddressGroup.LOOPBACK -> Icons.Filled.PhoneAndroid
-    AddressGroup.ROUTABLE, null -> Icons.Filled.Lan
+    AddressGroup.HOSTED -> AppIcons.WifiTethering
+    AddressGroup.LINK_LOCAL -> AppIcons.Link
+    AddressGroup.LOOPBACK -> AppIcons.PhoneAndroid
+    AddressGroup.ROUTABLE, null -> AppIcons.Lan
 }
 
 private fun hostWithPort(ip: String, port: Int): String = if (':' in ip) "[$ip]:$port" else "$ip:$port"
@@ -1039,7 +1015,7 @@ private fun AddressItem(uiState: AppUiState, viewModel: QRServViewModel, shapes:
                             }
                         },
                         shape = MenuDefaults.itemShape(0, 1).shape,
-                        leadingIcon = { Icon(Icons.Filled.WifiLock, contentDescription = null) },
+                        leadingIcon = { Icon(AppIcons.WifiLock, contentDescription = null) },
                         enabled = uiState.hotspotAvailability.unavailable == null,
                         onClick = {
                             expanded = false
@@ -1090,7 +1066,7 @@ private fun FabRow(
                     }
                 } else {
                     Icon(
-                        Icons.AutoMirrored.Filled.InsertDriveFile,
+                        AppIcons.InsertDriveFile,
                         contentDescription = selectFileLabel,
                         modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                     )
@@ -1111,14 +1087,14 @@ private fun FabRow(
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ),
             ) {
-                Icon(Icons.Filled.PowerSettingsNew, contentDescription = shutdownLabel)
+                Icon(AppIcons.PowerSettingsNew, contentDescription = shutdownLabel)
             }
         }
     }
     val shareButton = @Composable {
         ActionTooltip(shareLabel, tooltipPosition) {
             IconButton(onClick = { shareText(context, url, title = uiState.fileInfo.name.takeIf { uiState.fiuEnabled }) }, shapes = IconButtonDefaults.shapes(), enabled = sharing) {
-                Icon(Icons.Filled.Share, contentDescription = shareLabel)
+                Icon(AppIcons.Share, contentDescription = shareLabel)
             }
         }
     }

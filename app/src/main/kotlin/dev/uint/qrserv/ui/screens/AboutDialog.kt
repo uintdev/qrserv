@@ -11,10 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -37,6 +33,7 @@ import dev.uint.qrserv.BuildConfig
 import dev.uint.qrserv.R
 import dev.uint.qrserv.ui.components.AppSegmentedListItem
 import dev.uint.qrserv.ui.components.openLink
+import dev.uint.qrserv.ui.icons.AppIcons
 import dev.uint.qrserv.ui.theme.recessedGroupColor
 import dev.uint.qrserv.ui.theme.ReducedDialogScrim
 import dev.uint.qrserv.ui.theme.subtleContainerColor
@@ -82,9 +79,9 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 Spacer(Modifier.height(20.dp))
 
                 val links = listOf(
-                    AboutLink(Icons.Filled.Archive, stringResource(R.string.about_releases_title), RELEASES_URL),
-                    AboutLink(Icons.Filled.Code, stringResource(R.string.about_opensource_title), "https://github.com/uintdev/qrserv"),
-                    AboutLink(Icons.Filled.LocalCafe, stringResource(R.string.about_donate_title), "https://ko-fi.com/uintdev"),
+                    AboutLink(AppIcons.Archive, stringResource(R.string.about_releases_title), RELEASES_URL),
+                    AboutLink(AppIcons.Code, stringResource(R.string.about_opensource_title), "https://github.com/uintdev/qrserv"),
+                    AboutLink(AppIcons.LocalCafe, stringResource(R.string.about_donate_title), "https://ko-fi.com/uintdev"),
                 )
                 val linkColors: @Composable () -> ListItemColors = {
                     ListItemDefaults.segmentedColors(containerColor = recessedGroupColor())

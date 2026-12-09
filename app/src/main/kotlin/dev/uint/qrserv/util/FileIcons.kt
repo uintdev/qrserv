@@ -1,13 +1,7 @@
 package dev.uint.qrserv.util
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.FolderZip
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.uint.qrserv.ui.icons.AppIcons
 
 private val archiveExt = setOf("7z", "xz", "bz2", "gz", "tar", "zip", "rar", "cab")
 private val imageExt = setOf(
@@ -20,15 +14,15 @@ private val audioExt = setOf(
 
 fun iconForFileName(fileName: String): ImageVector {
     val dotIndex = fileName.lastIndexOf('.')
-    if (dotIndex == -1) return Icons.AutoMirrored.Filled.InsertDriveFile
+    if (dotIndex == -1) return AppIcons.InsertDriveFile
     val ext = fileName.substring(dotIndex + 1).lowercase()
 
     return when (ext) {
-        in archiveExt -> Icons.Filled.FolderZip
-        in imageExt -> Icons.Filled.Image
-        in videoExt -> Icons.Filled.VideoFile
-        in audioExt -> Icons.Filled.AudioFile
-        "apk" -> Icons.Filled.Android
-        else -> Icons.AutoMirrored.Filled.InsertDriveFile
+        in archiveExt -> AppIcons.FolderZip
+        in imageExt -> AppIcons.Image
+        in videoExt -> AppIcons.VideoFile
+        in audioExt -> AppIcons.AudioFile
+        "apk" -> AppIcons.Android
+        else -> AppIcons.InsertDriveFile
     }
 }

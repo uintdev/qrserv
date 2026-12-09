@@ -18,8 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
@@ -86,6 +84,7 @@ import dev.uint.qrserv.ui.components.BackNavigationIcon
 import dev.uint.qrserv.ui.components.SmallWavyProgressIndicator
 import dev.uint.qrserv.ui.components.openLink
 import dev.uint.qrserv.ui.components.rememberAppHaptics
+import dev.uint.qrserv.ui.icons.AppIcons
 import dev.uint.qrserv.ui.theme.ReducedDialogScrim
 import dev.uint.qrserv.ui.theme.recessedGroupColor
 import dev.uint.qrserv.ui.theme.reducedBottomInsetContentWindowInsets
@@ -713,7 +712,7 @@ private fun SettingsSwitch(checked: Boolean, enabled: Boolean = true) {
         onCheckedChange = null,
         enabled = enabled,
         thumbContent = if (checked) {
-            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
+            { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
         } else {
             null
         },
