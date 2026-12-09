@@ -90,6 +90,7 @@ sealed interface UiEvent {
     object ShowMainScreen : UiEvent
 
     object OpenHotspotScreen : UiEvent
+    object OpenSettings : UiEvent
     data class Toast(val event: ToastEvent) : UiEvent
 }
 
@@ -459,6 +460,10 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
     fun cancelUpdateCheck() {
         updateCheckJob?.cancel()
         _updateCheck.value = UpdateCheckState.Idle
+    }
+
+    fun onSettingsShortcut() {
+        _events.trySend(UiEvent.OpenSettings)
     }
 
     fun onFilesDropped(uris: List<Uri>) {

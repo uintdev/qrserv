@@ -127,6 +127,7 @@ fun QRServApp(
                 UiEvent.OpenSafPicker -> onOpenSafPicker()
                 UiEvent.OpenDamBrowser -> screen = Screen.DAM_BROWSER
                 UiEvent.RequestDamPermission -> onRequestDamPermission()
+                UiEvent.OpenSettings -> if (screen == Screen.MAIN && !showAbout) screen = Screen.SETTINGS
                 // Navigation only: the browser's cancel cleanup would undo the action that follows.
                 UiEvent.ShowMainScreen, UiEvent.OpenHotspotScreen -> {
                     showAbout = false

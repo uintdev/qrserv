@@ -13,6 +13,10 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.DragEvent
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.KeyboardShortcutInfo
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -38,8 +42,11 @@ import dev.uint.qrserv.data.LocalNetworkDialog
 import dev.uint.qrserv.data.Preferences
 import dev.uint.qrserv.data.ThemeMode
 import dev.uint.qrserv.data.readPersistedThemeMode
+import dev.uint.qrserv.server.ServingNotice
+import dev.uint.qrserv.server.ServingState
 import dev.uint.qrserv.ui.QRServApp
 import dev.uint.qrserv.ui.components.FileDropTarget
+import dev.uint.qrserv.ui.components.copyToClipboard
 import dev.uint.qrserv.ui.theme.QRServTheme
 import dev.uint.qrserv.ui.theme.isSystemActuallyInDarkTheme
 import dev.uint.qrserv.ui.theme.resolveIsDark
@@ -258,6 +265,37 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < 37) return
         Preferences.markAskedOnThisInstall(Preferences.PREF_LOCAL_NETWORK_ASKED)
         localNetworkPermissionLauncher.launch(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
+
+    override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
+        if (!event.hasModifiers(KeyEvent.META_CTRL_ON)) return super.onKeyShortcut(keyCode, event)
+        when (keyCode) {
+            KeyEvent.KEYCODE_O -> viewModel.onShortcut(AppShortcut.SHARE_FILE)
+            KeyEvent.KEYCODE_C -> {
+                val sharing = ServingState.notice.value as? ServingNotice.Sharing
+                    ?: return super.onKeyShortcut(keyCode, event)
+                copyToClipboard(this, sharing.url, label = "URL")
+            }
+            KeyEvent.KEYCODE_COMMA -> viewModel.onSettingsShortcut()
+            else -> return super.onKeyShortcut(keyCode, event)
+        }
+        return true
+    }
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += KeyboardShortcutGroup(
+            getString(R.string.app_name),
+            listOf(
+                KeyboardShortcutInfo(getString(R.string.page_landing_label), KeyEvent.KEYCODE_O, KeyEvent.META_CTRL_ON),
+                KeyboardShortcutInfo(
+                    getString(R.string.page_imported_copy_link_label),
+                    KeyEvent.KEYCODE_C,
+                    KeyEvent.META_CTRL_ON,
+                ),
+                KeyboardShortcutInfo(getString(R.string.settings_title), KeyEvent.KEYCODE_COMMA, KeyEvent.META_CTRL_ON),
+            ),
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
