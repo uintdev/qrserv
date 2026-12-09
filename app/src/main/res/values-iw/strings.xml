@@ -7,6 +7,7 @@
 
     <string name="page_landing_label">בחר קובץ(ים)</string>
     <string name="page_landing_msg">בחר קבצים לשיתוף…</string>
+    <string name="drop_to_share">שחרר כדי לשתף</string>
     <string name="page_info_noconnection_label">אין חיבור לרשת</string>
     <string name="page_info_noconnection_msg">התחבר לרשת ונסה שוב</string>
     <string name="page_info_interfacelookuperror_label">שגיאה</string>

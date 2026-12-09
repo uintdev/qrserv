@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.DragEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -38,6 +39,7 @@ import dev.uint.qrserv.data.Preferences
 import dev.uint.qrserv.data.ThemeMode
 import dev.uint.qrserv.data.readPersistedThemeMode
 import dev.uint.qrserv.ui.QRServApp
+import dev.uint.qrserv.ui.components.FileDropTarget
 import dev.uint.qrserv.ui.theme.QRServTheme
 import dev.uint.qrserv.ui.theme.isSystemActuallyInDarkTheme
 import dev.uint.qrserv.ui.theme.resolveIsDark
@@ -165,21 +167,23 @@ class MainActivity : ComponentActivity() {
                     )
                     onDispose {}
                 }
-                QRServApp(
-                    viewModel = viewModel,
-                    onOpenSafPicker = ::openSafPicker,
-                    onRequestDamPermission = ::requestDirectAccessPermission,
-                    onRequestNotificationPermission = {
-                        if (Build.VERSION.SDK_INT >= 33) {
-                            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    },
-                    onRequestNearbyPermission = ::handleNearbyPermissionRequest,
-                    onLaunchNearbyPrompt = ::launchNearbyPrompt,
-                    onRequestLocalNetworkPermission = ::handleLocalNetworkPermissionRequest,
-                    onLaunchLocalNetworkPrompt = ::launchLocalNetworkPrompt,
-                    onOpenAppSettings = ::openAppSettings,
-                )
+                FileDropTarget(onDrop = ::handleDrop) {
+                    QRServApp(
+                        viewModel = viewModel,
+                        onOpenSafPicker = ::openSafPicker,
+                        onRequestDamPermission = ::requestDirectAccessPermission,
+                        onRequestNotificationPermission = {
+                            if (Build.VERSION.SDK_INT >= 33) {
+                                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        },
+                        onRequestNearbyPermission = ::handleNearbyPermissionRequest,
+                        onLaunchNearbyPrompt = ::launchNearbyPrompt,
+                        onRequestLocalNetworkPermission = ::handleLocalNetworkPermissionRequest,
+                        onLaunchLocalNetworkPrompt = ::launchLocalNetworkPrompt,
+                        onOpenAppSettings = ::openAppSettings,
+                    )
+                }
             }
         }
     }
@@ -332,6 +336,25 @@ class MainActivity : ComponentActivity() {
         } else {
             legacyStoragePermissionLauncher.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE)
         }
+    }
+
+    private fun handleDrop(event: DragEvent): Boolean {
+        val clip = event.clipData ?: return false
+        val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }.filter(::isAcceptableShareUri)
+        if (uris.isNotEmpty()) {
+            val granted = requestDragAndDropPermissions(event) != null
+            if (!granted && uris.any { isMediaStoreAuthority(it.authority) }) {
+                viewModel.onShareRefused()
+                return false
+            }
+            viewModel.onFilesDropped(uris)
+            return true
+        }
+        val text = (0 until clip.itemCount).firstNotNullOfOrNull { index ->
+            clip.getItemAt(index).text?.toString()?.takeIf { it.isNotBlank() }
+        } ?: return false
+        viewModel.onTextDropped(text)
+        return true
     }
 
     private fun handleShareIntent(intent: Intent?): Boolean {

@@ -3,6 +3,7 @@
 
     <string name="page_landing_label">انتخاب پرونده(ها)</string>
     <string name="page_landing_msg">پرونده‌ها را برای هم‌رسانی انتخاب کنید…</string>
+    <string name="drop_to_share">برای هم‌رسانی رها کنید</string>
     <string name="page_info_noconnection_label">بدون اتصال شبکه</string>
     <string name="page_info_noconnection_msg">به یک شبکه متصل شده و دوباره امتحان کنید</string>
     <string name="page_info_interfacelookuperror_label">خطا</string>

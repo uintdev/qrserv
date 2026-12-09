@@ -31,6 +31,7 @@ import dev.uint.qrserv.files.CacheManager
 import dev.uint.qrserv.files.FileRepository
 import dev.uint.qrserv.files.ImportControl
 import dev.uint.qrserv.files.ImportResult
+import dev.uint.qrserv.files.ImportSource
 import dev.uint.qrserv.net.AddressChange
 import dev.uint.qrserv.net.HotspotInfo
 import dev.uint.qrserv.net.HotspotLoss
@@ -154,6 +155,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
 
     // Saved by the activity, as a picker can outlive this process.
     var pickerOpenedForHotspot = false
+    private var heldDrop: List<ImportSource>? = null
 
     var handledLoadingRun = 0
 
@@ -459,6 +461,36 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         _updateCheck.value = UpdateCheckState.Idle
     }
 
+    fun onFilesDropped(uris: List<Uri>) {
+        viewModelScope.launch {
+            val sources = fileRepo.openNow(uris)
+            releaseHeldDrop()
+            heldDrop = sources
+            importDropped(sources)
+        }
+    }
+
+    private fun importDropped(sources: List<ImportSource>) {
+        launchCacheHandled = true
+        pickerOpenedForHotspot = false
+        withLocalNetwork {
+            if (heldDrop !== sources) return@withLocalNetwork
+            heldDrop = null
+            if (rejectIfBusy()) {
+                sources.forEach { (it as? ImportSource.Opened)?.close() }
+                return@withLocalNetwork
+            }
+            importSources(sources)
+        }
+    }
+
+    private fun releaseHeldDrop() {
+        heldDrop?.forEach { (it as? ImportSource.Opened)?.close() }
+        heldDrop = null
+    }
+
+    fun onTextDropped(text: String) = onSharedTextReceived(text)
+
     /** Does what the matching button would, from whichever screen and state the app is in. */
     fun onShortcut(shortcut: AppShortcut) {
         viewModelScope.launch {
@@ -534,10 +566,14 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
             onPickerClosedEmpty()
             return
         }
+        importSources(uris.map(ImportSource::Link))
+    }
+
+    private fun importSources(sources: List<ImportSource>) {
         if (rejectIfBusy()) return
         val compression = _uiState.value.zipCompression
         runImport { control ->
-            fileRepo.importUris(uris, compression, control) { progress ->
+            fileRepo.importSources(sources, compression, control) { progress ->
                 if (!control.aborted) _uiState.update { it.copy(importProgress = progress) }
             }
         }
@@ -1282,6 +1318,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
 
     override fun onCleared() {
         cancelImport()
+        releaseHeldDrop()
         idleDelay.close()
         connectivityManager.unregisterNetworkCallback(networkCallback)
         stopFileObserver()

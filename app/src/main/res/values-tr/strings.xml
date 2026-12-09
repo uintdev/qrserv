@@ -3,6 +3,7 @@
 
     <string name="page_landing_label">Dosya seç</string>
     <string name="page_landing_msg">Paylaşılacak dosyaları seçin…</string>
+    <string name="drop_to_share">Paylaşmak için bırakın</string>
     <string name="page_info_noconnection_label">Ağ bağlantısı yok</string>
     <string name="page_info_noconnection_msg">Bir ağa bağlanın ve tekrar deneyin</string>
     <string name="page_info_interfacelookuperror_label">Hata</string>

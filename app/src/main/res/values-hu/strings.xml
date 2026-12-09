@@ -3,6 +3,7 @@
 
     <string name="page_landing_label">Fájl(ok) kiválasztása</string>
     <string name="page_landing_msg">Megosztható fájlok kiválasztása…</string>
+    <string name="drop_to_share">Engedje el a megosztáshoz</string>
     <string name="page_info_noconnection_label">Nincs hálózati kapcsolat</string>
     <string name="page_info_noconnection_msg">Ellenőrizd a hálózatot, és próbáld újra</string>
     <string name="page_info_interfacelookuperror_label">Hiba</string>

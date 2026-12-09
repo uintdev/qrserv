@@ -3,6 +3,7 @@
 
     <string name="page_landing_label">Выберите файл(ы)</string>
     <string name="page_landing_msg">Выберите файлы для обмена…</string>
+    <string name="drop_to_share">Отпустите, чтобы поделиться</string>
     <string name="page_info_noconnection_label">Нет подключения к сети</string>
     <string name="page_info_noconnection_msg">Подключитесь к сети и повторите попытку</string>
     <string name="page_info_interfacelookuperror_label">Ошибка</string>

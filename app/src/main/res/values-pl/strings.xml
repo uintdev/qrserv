@@ -3,6 +3,7 @@
 
     <string name="page_landing_label">Wybierz plik(i)</string>
     <string name="page_landing_msg">Wybierz plik(i) do wysłania…</string>
+    <string name="drop_to_share">Upuść, aby udostępnić</string>
     <string name="page_info_noconnection_label">Brak połączenia z siecią</string>
     <string name="page_info_noconnection_msg">połącz się z siecią i spróbuj ponownie</string>
     <string name="page_info_interfacelookuperror_label">Błąd</string>

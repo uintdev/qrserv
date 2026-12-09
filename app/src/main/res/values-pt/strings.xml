@@ -3,6 +3,7 @@
 
     <string name="page_landing_label">Selecione o(s) ficheiro(s)</string>
     <string name="page_landing_msg">Selecione ficheiros para partilhar…</string>
+    <string name="drop_to_share">Largue para partilhar</string>
     <string name="page_info_noconnection_label">Sem ligação de rede</string>
     <string name="page_info_noconnection_msg">Ligue-se a uma rede e tente novamente</string>
     <string name="page_info_interfacelookuperror_label">Erro</string>

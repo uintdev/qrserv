@@ -2,6 +2,7 @@ package dev.uint.qrserv.files
 
 import android.content.ContentResolver
 import android.content.Context
+import android.content.res.AssetFileDescriptor
 import android.net.Uri
 import android.os.Environment
 import android.os.storage.StorageManager
@@ -21,6 +22,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
+import java.io.Closeable
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -189,6 +191,15 @@ internal fun multiFileProgress(filesDone: Int, totalFiles: Int, bytesCopied: Lon
         ImportProgress(filesDone, totalFiles, filesDone.toLong(), totalFiles.toLong())
     }
 
+/** A file to import: a link read during the import, or one opened beforehand while it was readable. */
+sealed interface ImportSource {
+    data class Link(val uri: Uri) : ImportSource
+
+    class Opened(val name: String, val size: Long?, val descriptor: AssetFileDescriptor) : ImportSource, Closeable {
+        override fun close() = descriptor.close()
+    }
+}
+
 class FileRepository(private val context: Context) {
 
     companion object {
@@ -226,21 +237,63 @@ class FileRepository(private val context: Context) {
         }
     }
 
+    private fun metaOf(resolver: ContentResolver, source: ImportSource): Pair<String, Long?> = when (source) {
+        is ImportSource.Link -> resolveUriMeta(resolver, source.uri)
+        is ImportSource.Opened -> source.name to source.size
+    }
+
+    private fun openOf(resolver: ContentResolver, source: ImportSource): AssetFileDescriptor? = when (source) {
+        is ImportSource.Link -> resolver.openAssetFileDescriptor(source.uri, "r")
+        is ImportSource.Opened -> source.descriptor
+    }
+
+    /** Opens [uris] and reads their names and sizes now; any that can't be opened stay links. */
+    suspend fun openNow(uris: List<Uri>): List<ImportSource> = withContext(Dispatchers.IO) {
+        val resolver = context.contentResolver
+        uris.map { uri ->
+            async {
+                runCatching {
+                    val (name, size) = resolveUriMeta(resolver, uri)
+                    resolver.openAssetFileDescriptor(uri, "r")?.let { ImportSource.Opened(name, size, it) }
+                }.getOrNull() ?: ImportSource.Link(uri)
+            }
+        }.awaitAll()
+    }
+
     /** Imports files picked via the system document picker or received via a share intent. */
     suspend fun importUris(
         uris: List<Uri>,
         compression: ZipCompression = ZipCompression.NONE,
         control: ImportControl = ImportControl(),
         onProgress: (ImportProgress) -> Unit = {},
+    ): ImportResult = importSources(uris.map(ImportSource::Link), compression, control, onProgress)
+
+    /** As [importUris], closing any [ImportSource.Opened] once done. */
+    suspend fun importSources(
+        sources: List<ImportSource>,
+        compression: ZipCompression = ZipCompression.NONE,
+        control: ImportControl = ImportControl(),
+        onProgress: (ImportProgress) -> Unit = {},
+    ): ImportResult = try {
+        copySources(sources, compression, control, onProgress)
+    } finally {
+        sources.forEach { (it as? ImportSource.Opened)?.close() }
+    }
+
+    private suspend fun copySources(
+        sources: List<ImportSource>,
+        compression: ZipCompression,
+        control: ImportControl,
+        onProgress: (ImportProgress) -> Unit,
     ): ImportResult = withContext(Dispatchers.IO) {
-        if (uris.isEmpty()) return@withContext ImportResult.EmptySelection
+        if (sources.isEmpty()) return@withContext ImportResult.EmptySelection
 
         val dir = File(pickerDir())
         val resolver = context.contentResolver
 
-        if (uris.size == 1) {
-            val uri = uris.first()
-            val (fullName, reportedSize) = runCatching { resolveUriMeta(resolver, uri) }
+        if (sources.size == 1) {
+            val source = sources.first()
+            val (fullName, reportedSize) = runCatching { metaOf(resolver, source) }
                 .getOrElse { return@withContext importFailureResult(it) }
             val rawName = fittedEntryName(fullName)
             val size = reportedSize ?: 0L
@@ -255,7 +308,7 @@ class FileRepository(private val context: Context) {
             var finalBytes = 0L
             val partFile = File(dir, ".${TokenGenerator.generate("0123456789ABCDEF", 8)}.part")
             val copyResult = runCatching {
-                resolver.openAssetFileDescriptor(uri, "r")?.use { descriptor ->
+                openOf(resolver, source)?.use { descriptor ->
                     // Before the copy, so a file still growing isn't taken for a short one.
                     val expected = expectedBytes(descriptor.length, size)
                     totalBytes = expected
@@ -291,7 +344,7 @@ class FileRepository(private val context: Context) {
         // Sizes up front, so progress counts bytes rather than files.
         val metas = try {
             coroutineScope {
-                uris.map { uri -> async { uri to resolveUriMeta(resolver, uri) } }.awaitAll()
+                sources.map { source -> async { source to metaOf(resolver, source) } }.awaitAll()
             }
         } catch (e: Exception) {
             return@withContext importFailureResult(e)
@@ -307,7 +360,7 @@ class FileRepository(private val context: Context) {
                 zipOutputStream(file, compression).use { zos ->
                     val disk = DiskSync(file.channel)
                     for ((index, entry) in metas.withIndex()) {
-                        val (uri, meta) = entry
+                        val (source, meta) = entry
                         val (rawName, size) = meta
                         var finalName = fittedEntryName(rawName)
                         // Ignoring case, as a case-insensitive file system would have one overwrite the other.
@@ -317,20 +370,20 @@ class FileRepository(private val context: Context) {
                         }
                         val base = bytesCopiedSoFar
                         control.startingFile()
-                        resolver.openAssetFileDescriptor(uri, "r")?.use { descriptor ->
+                        openOf(resolver, source)?.use { descriptor ->
                             val expected = expectedBytes(descriptor.length, size ?: 0L)
                             descriptor.createInputStream().use { input ->
                                 control.attach(input)
                                 zos.putNextEntry(ZipEntry(finalName))
                                 bytesCopiedSoFar = base + copyWithProgress(input, zos, control::dataArrived, disk) { copied ->
-                                    onProgress(multiFileProgress(index, uris.size, base + copied, totalBytes))
+                                    onProgress(multiFileProgress(index, sources.size, base + copied, totalBytes))
                                 }
                                 zos.closeEntry()
                                 checkFullyCopied(bytesCopiedSoFar - base, expected)
                             }
                         } ?: throw FileNotFoundException()
                         archivedEntries.add(ArchivedEntry(finalName, bytesCopiedSoFar - base))
-                        onProgress(multiFileProgress(index + 1, uris.size, bytesCopiedSoFar, totalBytes))
+                        onProgress(multiFileProgress(index + 1, sources.size, bytesCopiedSoFar, totalBytes))
                     }
                 }
             }
