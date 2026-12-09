@@ -74,11 +74,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.uint.qrserv.BuildConfig
 import dev.uint.qrserv.R
+import dev.uint.qrserv.data.AppUiState
 import dev.uint.qrserv.data.IdleStopOptions
+import dev.uint.qrserv.data.QuickShareEntry
+import dev.uint.qrserv.data.QuickShareMethod
 import dev.uint.qrserv.data.ThemeMode
 import dev.uint.qrserv.data.ZipCompression
 import dev.uint.qrserv.net.HotspotBand
 import dev.uint.qrserv.net.labelRes
+import dev.uint.qrserv.net.messageRes
 import dev.uint.qrserv.ui.components.AppSegmentedListItem
 import dev.uint.qrserv.ui.components.BackNavigationIcon
 import dev.uint.qrserv.ui.components.SmallWavyProgressIndicator
@@ -96,6 +100,7 @@ import dev.uint.qrserv.util.UpdateCheckFailure
 import dev.uint.qrserv.util.UpdateCheckResult
 import dev.uint.qrserv.util.UpdateCheckState
 import dev.uint.qrserv.util.openAppLanguageSettings
+import dev.uint.qrserv.util.requestAddShareTile
 import dev.uint.qrserv.viewmodel.QRServViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -112,6 +117,7 @@ fun SettingsScreen(
     var showBandDialog by remember { mutableStateOf(false) }
     var showIdleDialog by remember { mutableStateOf(false) }
     var showZipDialog by remember { mutableStateOf(false) }
+    var methodDialogEntry by remember { mutableStateOf<QuickShareEntry?>(null) }
     var showRestoreConfirm by remember { mutableStateOf(false) }
     val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -302,6 +308,33 @@ fun SettingsScreen(
                 ) { Text(stringResource(R.string.settings_client_zip_list_title)) }
             }
 
+            SectionHeader(stringResource(R.string.settings_subheading_quick))
+            SettingsGroup {
+                val canAddTile = Build.VERSION.SDK_INT >= 33
+                val firstMethodIndex = if (canAddTile) 1 else 0
+                val quickCount = firstMethodIndex + QuickShareEntry.entries.size
+                if (canAddTile) {
+                    AppSegmentedListItem(
+                        onClick = { requestAddShareTile(context) },
+                        supportingContent = { Text(stringResource(R.string.settings_tile_add_list_subtitle)) },
+                        shapes = ListItemDefaults.segmentedShapes(0, quickCount),
+                        colors = groupItemColors,
+                    ) { Text(stringResource(R.string.settings_tile_add_list_title)) }
+                }
+                val hotspotUnavailable = uiState.hotspotAvailability.unavailable
+                QuickShareEntry.entries.forEachIndexed { index, entry ->
+                    AppSegmentedListItem(
+                        onClick = { methodDialogEntry = entry },
+                        enabled = hotspotUnavailable == null,
+                        supportingContent = {
+                            Text(stringResource(hotspotUnavailable?.messageRes ?: quickShareMethodLabelRes(uiState.quickShareMethod(entry))))
+                        },
+                        shapes = ListItemDefaults.segmentedShapes(firstMethodIndex + index, quickCount),
+                        colors = groupItemColors,
+                    ) { Text(stringResource(entry.titleRes)) }
+                }
+            }
+
             SectionHeader(stringResource(R.string.settings_subheading_general))
             SettingsGroup {
                 val showLanguage = Build.VERSION.SDK_INT >= 33
@@ -402,6 +435,17 @@ fun SettingsScreen(
             note = stringResource(R.string.settings_client_zip_note),
             onDismiss = { showZipDialog = false },
             onSelect = { compression -> viewModel.setZipCompression(compression) },
+        )
+    }
+
+    methodDialogEntry?.let { entry ->
+        ChoiceDialog(
+            title = stringResource(entry.titleRes),
+            options = QuickShareMethod.entries,
+            current = uiState.quickShareMethod(entry),
+            label = { stringResource(quickShareMethodLabelRes(it)) },
+            onDismiss = { methodDialogEntry = null },
+            onSelect = { method -> viewModel.setQuickShareMethod(entry, method) },
         )
     }
 
@@ -691,6 +735,21 @@ private fun <T> ChoiceDialog(
 }
 
 @StringRes
+private fun quickShareMethodLabelRes(method: QuickShareMethod): Int = when (method) {
+    QuickShareMethod.NETWORK -> R.string.settings_quick_method_network
+    QuickShareMethod.HOTSPOT -> R.string.hotspot_screen_title
+}
+
+private fun AppUiState.quickShareMethod(entry: QuickShareEntry): QuickShareMethod =
+    quickShareMethods[entry] ?: QuickShareMethod.NETWORK
+
+private val QuickShareEntry.titleRes: Int
+    get() = when (this) {
+        QuickShareEntry.TILE -> R.string.settings_tile_action_list_title
+        QuickShareEntry.DROP -> R.string.settings_drop_action_list_title
+        QuickShareEntry.KEYBOARD -> R.string.settings_keyboard_action_list_title
+    }
+
 private fun zipCompressionLabelRes(compression: ZipCompression): Int = when (compression) {
     ZipCompression.NONE -> R.string.settings_client_zip_none
     ZipCompression.FAST -> R.string.settings_client_zip_fast

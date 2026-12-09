@@ -23,8 +23,11 @@ import dev.uint.qrserv.data.InterfaceAddress
 import dev.uint.qrserv.data.LocalNetworkDialog
 import dev.uint.qrserv.data.PageType
 import dev.uint.qrserv.data.Preferences
+import dev.uint.qrserv.data.QuickShareEntry
+import dev.uint.qrserv.data.QuickShareMethod
 import dev.uint.qrserv.data.ThemeMode
 import dev.uint.qrserv.data.ZipCompression
+import dev.uint.qrserv.data.readPersistedQuickShareMethod
 import dev.uint.qrserv.data.readPersistedThemeMode
 import dev.uint.qrserv.data.readPersistedZipCompression
 import dev.uint.qrserv.files.CacheManager
@@ -56,6 +59,7 @@ import dev.uint.qrserv.util.canPostNotifications
 import dev.uint.qrserv.util.checkForUpdate
 import dev.uint.qrserv.util.hasDirectAccess
 import dev.uint.qrserv.util.isLocalNetworkGranted
+import dev.uint.qrserv.util.quickShareMethod
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -274,6 +278,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                 damDeviceUnsupported = damEligible && !damSupported,
                 themeMode = themeMode,
                 hapticsEnabled = Preferences.readBool(Preferences.PREF_HAPTICS, default = true),
+                quickShareMethods = QuickShareEntry.entries.associateWith(::readPersistedQuickShareMethod),
                 vpnLockdown = NetworkUtils.isVpnLockdownEnabled(application),
             )
         }
@@ -466,12 +471,28 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         _events.trySend(UiEvent.OpenSettings)
     }
 
+    /** Shows what's in progress, or starts a share as the Share file shortcut does. */
+    fun onTileClicked() {
+        val state = _uiState.value
+        when {
+            state.serverRunning && state.hotspot != null -> _events.trySend(UiEvent.OpenHotspotScreen)
+            state.serverRunning || state.actionButtonLoading || state.serverPoweringDown ||
+                state.hotspotStarting || state.hotspotStopping -> _events.trySend(UiEvent.ShowMainScreen)
+            else -> onShortcut(shortcutFor(QuickShareEntry.TILE))
+        }
+    }
+
+    /** Picks files for the current share's network, or by the keyboard setting when nothing is shared. */
+    fun onSelectFilesShortcut() {
+        onShortcut(if (sharingNothing()) shortcutFor(QuickShareEntry.KEYBOARD) else AppShortcut.SHARE_FILE)
+    }
+
     fun onFilesDropped(uris: List<Uri>) {
         viewModelScope.launch {
             val sources = fileRepo.openNow(uris)
             releaseHeldDrop()
             heldDrop = sources
-            importDropped(sources)
+            onDropped { importDropped(sources) }
         }
     }
 
@@ -494,7 +515,27 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         heldDrop = null
     }
 
-    fun onTextDropped(text: String) = onSharedTextReceived(text)
+    fun onTextDropped(text: String) = onDropped { onSharedTextReceived(text) }
+
+    private fun onDropped(import: () -> Unit) {
+        if (!sharingNothing() || shortcutFor(QuickShareEntry.DROP) != AppShortcut.SHARE_HOTSPOT) {
+            import()
+            return
+        }
+        _events.trySend(UiEvent.ShowMainScreen)
+        hotspot.onHotspotClicked(thenImport = import)
+    }
+
+    private fun sharingNothing(): Boolean = _uiState.value.let {
+        !it.serverRunning && it.hotspot == null && !it.actionButtonLoading && !it.serverPoweringDown &&
+            !it.hotspotStarting && !it.hotspotStopping
+    }
+
+    private fun shortcutFor(entry: QuickShareEntry): AppShortcut =
+        when (getApplication<Application>().quickShareMethod(entry)) {
+            QuickShareMethod.NETWORK -> AppShortcut.SHARE_FILE
+            QuickShareMethod.HOTSPOT -> AppShortcut.SHARE_HOTSPOT
+        }
 
     /** Does what the matching button would, from whichever screen and state the app is in. */
     fun onShortcut(shortcut: AppShortcut) {
@@ -1238,6 +1279,11 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(fiuEnabled = newValue) }
     }
 
+    fun setQuickShareMethod(entry: QuickShareEntry, method: QuickShareMethod) {
+        Preferences.writeString(entry.prefKey, method.name)
+        _uiState.update { it.copy(quickShareMethods = it.quickShareMethods + (entry to method)) }
+    }
+
     fun toggleHaptics() {
         val newValue = !_uiState.value.hapticsEnabled
         Preferences.writeBool(Preferences.PREF_HAPTICS, newValue)
@@ -1277,6 +1323,7 @@ class QRServViewModel(application: Application) : AndroidViewModel(application) 
                 idleStopMinutes = DEFAULT_IDLE_STOP_MINUTES,
                 savedPort = 0,
                 hapticsEnabled = true,
+                quickShareMethods = emptyMap(),
             )
         }
         applyThemeMode(ThemeMode.SYSTEM, themeAfter)

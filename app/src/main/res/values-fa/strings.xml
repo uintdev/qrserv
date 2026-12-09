@@ -224,6 +224,14 @@
     <string name="settings_general_theme_option_dark">تیره</string>
     <string name="settings_general_theme_option_light">روشن</string>
     <string name="settings_general_language_list_title">زبان برنامه</string>
+    <string name="settings_subheading_quick">دسترسی سریع</string>
+    <string name="settings_tile_add_list_title">افزودن به تنظیمات سریع</string>
+    <string name="settings_tile_add_list_subtitle">با یک لمس پرونده‌ای را هم‌رسانی کنید یا هم‌رسانی فعلی را باز کنید</string>
+    <string name="settings_tile_action_list_title">کاشی تنظیمات سریع</string>
+    <string name="settings_drop_action_list_title">کشیدن و رها کردن</string>
+    <string name="settings_keyboard_action_list_title">میان‌بر صفحه‌کلید (Ctrl+O)</string>
+    <string name="settings_quick_method_network">شبکهٔ فعلی</string>
+    <string name="info_tile_already_added">QRServ از قبل در تنظیمات سریع است</string>
     <string name="settings_general_defaults_list_title">بازگردانی به تنظیمات پیش‌فرض</string>
     <string name="settings_general_defaults_success">تنظیمات پیش‌فرض بازیابی شد</string>
     <string name="settings_update_version">نسخهٔ %1$s</string>

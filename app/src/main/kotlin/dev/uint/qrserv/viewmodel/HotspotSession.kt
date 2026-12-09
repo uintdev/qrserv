@@ -73,6 +73,7 @@ class HotspotSession internal constructor(
     private var pendingIntent: Intent? = null
 
     private var reuseFile: FileInfo? = null
+    private var importWhenUp: (() -> Unit)? = null
 
     private var screenShown = false
 
@@ -146,15 +147,20 @@ class HotspotSession internal constructor(
     internal fun isNearbyGranted(): Boolean = app.isNearbyWifiGranted()
 
     // Asked ahead of Nearby devices; from Android 17 granting one grants the other without a second prompt.
-    fun onHotspotClicked() = host.withLocalNetwork {
-        val state = uiState.value
-        if (state.pageType != PageType.HOTSPOT_FAILED) bandOnce = null
-        reuseFile = when (state.pageType) {
-            in ReusableFilePages -> state.fileInfo.takeIf { it.path.isNotEmpty() }
-            PageType.HOTSPOT_FAILED -> reuseFile
-            else -> null
+    /** [thenImport] runs once the hotspot is up, in place of the picker. */
+    fun onHotspotClicked(thenImport: (() -> Unit)? = null) {
+        importWhenUp = thenImport
+        host.withLocalNetwork {
+            val state = uiState.value
+            if (state.pageType != PageType.HOTSPOT_FAILED) bandOnce = null
+            reuseFile = when {
+                thenImport != null -> null
+                state.pageType in ReusableFilePages -> state.fileInfo.takeIf { it.path.isNotEmpty() }
+                state.pageType == PageType.HOTSPOT_FAILED -> reuseFile
+                else -> null
+            }
+            request(Intent.FROM_IDLE)
         }
-        request(Intent.FROM_IDLE)
     }
 
     fun onSwitchToHotspotClicked() {
@@ -291,10 +297,15 @@ class HotspotSession internal constructor(
     private suspend fun continueFromIdle() {
         val reuse = reuseFile?.takeIf { File(it.path).exists() }
         reuseFile = null
+        val import = importWhenUp
+        importWhenUp = null
         if (reuse != null) {
             uiState.update { it.copy(fileInfo = reuse) }
             host.startServing(reuse)
             host.setLoading(false)
+        } else if (import != null) {
+            host.setLoading(false)
+            import()
         } else {
             // Not busy while picking, or the picker's result would be refused as a second import.
             host.setLoading(false)

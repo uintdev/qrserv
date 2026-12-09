@@ -231,6 +231,14 @@
     <string name="settings_general_theme_option_dark">Escuro</string>
     <string name="settings_general_theme_option_light">Claro</string>
     <string name="settings_general_language_list_title">Idioma da aplicação</string>
+    <string name="settings_subheading_quick">Acesso rápido</string>
+    <string name="settings_tile_add_list_title">Adicionar às Definições rápidas</string>
+    <string name="settings_tile_add_list_subtitle">Partilhe um ficheiro ou abra a partilha atual com um toque</string>
+    <string name="settings_tile_action_list_title">Mosaico das Definições rápidas</string>
+    <string name="settings_drop_action_list_title">Arrastar e largar</string>
+    <string name="settings_keyboard_action_list_title">Atalho de teclado (Ctrl+O)</string>
+    <string name="settings_quick_method_network">Rede atual</string>
+    <string name="info_tile_already_added">O QRServ já está nas Definições rápidas</string>
     <string name="settings_general_defaults_list_title">Repor as predefinições</string>
     <string name="settings_general_defaults_success">Predefinições repostas</string>
     <string name="settings_update_version">Versão %1$s</string>

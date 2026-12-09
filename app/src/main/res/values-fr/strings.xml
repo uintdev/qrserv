@@ -231,6 +231,14 @@
     <string name="settings_general_theme_option_dark">Sombre</string>
     <string name="settings_general_theme_option_light">Clair</string>
     <string name="settings_general_language_list_title">Langue de l’application</string>
+    <string name="settings_subheading_quick">Accès rapide</string>
+    <string name="settings_tile_add_list_title">Ajouter aux Réglages rapides</string>
+    <string name="settings_tile_add_list_subtitle">Partagez un fichier ou ouvrez le partage en cours d’un simple appui</string>
+    <string name="settings_tile_action_list_title">Bloc des Réglages rapides</string>
+    <string name="settings_drop_action_list_title">Glisser-déposer</string>
+    <string name="settings_keyboard_action_list_title">Raccourci clavier (Ctrl+O)</string>
+    <string name="settings_quick_method_network">Réseau actuel</string>
+    <string name="info_tile_already_added">QRServ est déjà dans les Réglages rapides</string>
     <string name="settings_general_defaults_list_title">Restaurer les paramètres par défaut</string>
     <string name="settings_general_defaults_success">Paramètres par défaut restaurés</string>
     <string name="settings_update_version">Version %1$s</string>

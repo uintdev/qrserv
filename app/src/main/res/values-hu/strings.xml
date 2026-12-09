@@ -224,6 +224,14 @@
     <string name="settings_general_theme_option_dark">Sötét</string>
     <string name="settings_general_theme_option_light">Világos</string>
     <string name="settings_general_language_list_title">Alkalmazás nyelve</string>
+    <string name="settings_subheading_quick">Gyors hozzáférés</string>
+    <string name="settings_tile_add_list_title">Hozzáadás a Gyorsbeállításokhoz</string>
+    <string name="settings_tile_add_list_subtitle">Egy érintéssel fájlt oszthat meg, vagy megnyithatja a jelenlegi megosztást</string>
+    <string name="settings_tile_action_list_title">Gyorsbeállítások csempe</string>
+    <string name="settings_drop_action_list_title">Húzás és ejtés</string>
+    <string name="settings_keyboard_action_list_title">Billentyűparancs (Ctrl+O)</string>
+    <string name="settings_quick_method_network">Jelenlegi hálózat</string>
+    <string name="info_tile_already_added">A QRServ már a Gyorsbeállítások között van</string>
     <string name="settings_general_defaults_list_title">Alapértelmezett beállítások visszaállítása</string>
     <string name="settings_general_defaults_success">Alapértelmezett beállítások visszaállítva</string>
     <string name="settings_update_version">%1$s verzió</string>

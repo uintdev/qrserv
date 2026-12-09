@@ -73,6 +73,20 @@ fun readPersistedThemeMode(): ThemeMode =
         ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
         ?: ThemeMode.SYSTEM
 
+/** How a quick way in starts a share when nothing is being shared; an ongoing share keeps its own. */
+enum class QuickShareMethod { NETWORK, HOTSPOT }
+
+enum class QuickShareEntry(val prefKey: String) {
+    TILE(Preferences.PREF_TILE_ACTION),
+    DROP(Preferences.PREF_DROP_ACTION),
+    KEYBOARD(Preferences.PREF_KEYBOARD_ACTION),
+}
+
+fun readPersistedQuickShareMethod(entry: QuickShareEntry): QuickShareMethod =
+    Preferences.readString(entry.prefKey)
+        ?.let { runCatching { QuickShareMethod.valueOf(it) }.getOrNull() }
+        ?: QuickShareMethod.NETWORK
+
 enum class ZipCompression(val level: Int) {
     NONE(Deflater.NO_COMPRESSION),
     FAST(Deflater.BEST_SPEED),
@@ -141,6 +155,7 @@ data class AppUiState(
     val errorDetail: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val hapticsEnabled: Boolean = true,
+    val quickShareMethods: Map<QuickShareEntry, QuickShareMethod> = emptyMap(),
     /** Null when following the system. */
     val appLanguage: String? = null,
     val notificationPermissionPending: Boolean = false,

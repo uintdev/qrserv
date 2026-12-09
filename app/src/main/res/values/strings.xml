@@ -225,6 +225,14 @@
     <string name="settings_general_theme_option_dark">Dark</string>
     <string name="settings_general_theme_option_light">Light</string>
     <string name="settings_general_language_list_title">App language</string>
+    <string name="settings_subheading_quick">Quick access</string>
+    <string name="settings_tile_add_list_title">Add to Quick Settings</string>
+    <string name="settings_tile_add_list_subtitle">Share a file or open the current share in one tap</string>
+    <string name="settings_tile_action_list_title">Quick Settings tile</string>
+    <string name="settings_drop_action_list_title">Drag and drop</string>
+    <string name="settings_keyboard_action_list_title">Keyboard shortcut (Ctrl+O)</string>
+    <string name="settings_quick_method_network">Current network</string>
+    <string name="info_tile_already_added">QRServ is already in Quick Settings</string>
     <string name="settings_general_defaults_list_title">Restore default settings</string>
     <string name="settings_general_defaults_success">Default settings restored</string>
     <string name="settings_update_version">Version %1$s</string>

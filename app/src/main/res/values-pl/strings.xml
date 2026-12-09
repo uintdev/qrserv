@@ -238,6 +238,14 @@
     <string name="settings_general_theme_option_dark">Ciemny</string>
     <string name="settings_general_theme_option_light">Jasny</string>
     <string name="settings_general_language_list_title">Język aplikacji</string>
+    <string name="settings_subheading_quick">Szybki dostęp</string>
+    <string name="settings_tile_add_list_title">Dodaj do Szybkich ustawień</string>
+    <string name="settings_tile_add_list_subtitle">Udostępnij plik lub otwórz bieżące udostępnianie jednym dotknięciem</string>
+    <string name="settings_tile_action_list_title">Kafelek Szybkich ustawień</string>
+    <string name="settings_drop_action_list_title">Przeciągnij i upuść</string>
+    <string name="settings_keyboard_action_list_title">Skrót klawiszowy (Ctrl+O)</string>
+    <string name="settings_quick_method_network">Bieżąca sieć</string>
+    <string name="info_tile_already_added">QRServ jest już w Szybkich ustawieniach</string>
     <string name="settings_general_defaults_list_title">Przywróć ustawienia domyślne</string>
     <string name="settings_general_defaults_success">Przywrócono ustawienia domyślne</string>
     <string name="settings_update_version">Wersja %1$s</string>

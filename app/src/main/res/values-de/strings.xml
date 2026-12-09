@@ -224,6 +224,14 @@
     <string name="settings_general_theme_option_dark">Dunkel</string>
     <string name="settings_general_theme_option_light">Hell</string>
     <string name="settings_general_language_list_title">App-Sprache</string>
+    <string name="settings_subheading_quick">Schnellzugriff</string>
+    <string name="settings_tile_add_list_title">Zu Schnelleinstellungen hinzufügen</string>
+    <string name="settings_tile_add_list_subtitle">Mit einem Tipp eine Datei teilen oder die aktuelle Freigabe öffnen</string>
+    <string name="settings_tile_action_list_title">Kachel in Schnelleinstellungen</string>
+    <string name="settings_drop_action_list_title">Ziehen und Ablegen</string>
+    <string name="settings_keyboard_action_list_title">Tastenkürzel (Strg+O)</string>
+    <string name="settings_quick_method_network">Aktuelles Netzwerk</string>
+    <string name="info_tile_already_added">QRServ ist bereits in den Schnelleinstellungen</string>
     <string name="settings_general_defaults_list_title">Standardeinstellungen wiederherstellen</string>
     <string name="settings_general_defaults_success">Standardeinstellungen wiederhergestellt</string>
     <string name="settings_update_version">Version %1$s</string>

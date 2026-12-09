@@ -50,6 +50,7 @@ import dev.uint.qrserv.ui.components.copyToClipboard
 import dev.uint.qrserv.ui.theme.QRServTheme
 import dev.uint.qrserv.ui.theme.isSystemActuallyInDarkTheme
 import dev.uint.qrserv.ui.theme.resolveIsDark
+import dev.uint.qrserv.util.ACTION_TILE
 import dev.uint.qrserv.util.AppShortcut
 import dev.uint.qrserv.util.SHORTCUT_LAUNCHER
 import dev.uint.qrserv.util.directAccessSettingsIntents
@@ -270,7 +271,7 @@ class MainActivity : ComponentActivity() {
     override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
         if (!event.hasModifiers(KeyEvent.META_CTRL_ON)) return super.onKeyShortcut(keyCode, event)
         when (keyCode) {
-            KeyEvent.KEYCODE_O -> viewModel.onShortcut(AppShortcut.SHARE_FILE)
+            KeyEvent.KEYCODE_O -> viewModel.onSelectFilesShortcut()
             KeyEvent.KEYCODE_C -> {
                 val sharing = ServingState.notice.value as? ServingNotice.Sharing
                     ?: return super.onKeyShortcut(keyCode, event)
@@ -338,6 +339,11 @@ class MainActivity : ComponentActivity() {
         // Only the non-exported alias can carry these: MainActivity itself is open to other apps.
         if (intent.component?.className != SHORTCUT_LAUNCHER) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action == ACTION_TILE) {
+            intent.action = null
+            lifecycleScope.launch { lifecycle.withResumed { viewModel.onTileClicked() } }
+            return
+        }
         val shortcut = AppShortcut.fromAction(intent.action) ?: return
         // Clear the action so a recreation within this process doesn't run it again.
         intent.action = null

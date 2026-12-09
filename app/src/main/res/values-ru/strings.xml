@@ -238,6 +238,14 @@
     <string name="settings_general_theme_option_dark">Тёмная</string>
     <string name="settings_general_theme_option_light">Светлая</string>
     <string name="settings_general_language_list_title">Язык приложения</string>
+    <string name="settings_subheading_quick">Быстрый доступ</string>
+    <string name="settings_tile_add_list_title">Добавить в быстрые настройки</string>
+    <string name="settings_tile_add_list_subtitle">Поделиться файлом или открыть текущую раздачу одним нажатием</string>
+    <string name="settings_tile_action_list_title">Плитка быстрых настроек</string>
+    <string name="settings_drop_action_list_title">Перетаскивание</string>
+    <string name="settings_keyboard_action_list_title">Сочетание клавиш (Ctrl+O)</string>
+    <string name="settings_quick_method_network">Текущая сеть</string>
+    <string name="info_tile_already_added">QRServ уже есть в быстрых настройках</string>
     <string name="settings_general_defaults_list_title">Восстановить настройки по умолчанию</string>
     <string name="settings_general_defaults_success">Настройки по умолчанию восстановлены</string>
     <string name="settings_update_version">Версия %1$s</string>
